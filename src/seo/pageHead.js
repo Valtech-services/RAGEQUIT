@@ -7,6 +7,7 @@
    ===================================================================== */
 import { getGames, getCategories, getPosts, getSiteSeo } from '../data/localized'
 import { legalFor } from '../data/legalSource'
+import { gamesInCategory } from '../data/gameLists'
 import { ALL_CONTENT_LANGS, LOCALES, RTL_LANGS, langFromPath, stripLang, withLang } from '../i18n/locale'
 
 export const SITE_URL = 'https://ragequit-arcade.com'
@@ -56,6 +57,8 @@ export function pageHead(url) {
   } else if (section === 'category' && id) {
     const c = getCategories(lang).find(x => x.id === id && x.id !== 'all')
     if (c) h = { title: c.seo?.title || c.label + ' | ' + BRAND, description: c.seo?.metaDescription || def.description, image: c.image || def.image }
+    // A-028 : une catégorie de moins de 2 jeux n'est pas proposée à l'indexation.
+    if (c && gamesInCategory(getGames(lang), id).length < 2) h.robots = 'noindex, follow'
   } else if (section === 'blog' && id) {
     const p = getPosts(lang).find(x => x.slug === id)
     if (p) h = { title: p.seo?.title || p.title + ' | ' + BRAND, description: p.seo?.metaDescription || p.excerpt, image: p.image || def.image }
@@ -140,7 +143,7 @@ export function structuredData(url) {
     graph.push(organization())
   } else if (section === 'category') {
     const c = getCategories(lang).find(x => x.id === id)
-    const list = getGames(lang).filter(g => g.category === id)
+    const list = gamesInCategory(getGames(lang), id)
     graph.push({
       '@type': 'CollectionPage', url: pageUrl, name: h.title, description: h.description, inLanguage: lang, isPartOf: { '@id': SITE_ID },
       mainEntity: { '@type': 'ItemList', itemListElement: list.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_URL + withLang('/game/' + g.id, lang), name: g.title })) },
