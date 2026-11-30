@@ -40,6 +40,8 @@ export const LANGUAGES = [
   { code: 'ru', label: 'Русский',    country: 'ru' },
   { code: 'ar', label: 'العربية',    country: 'sa' },
   { code: 'ja', label: '日本語',      country: 'jp' },
+  { code: 'ko', label: '한국어',      country: 'kr' },
+  { code: 'id', label: 'Indonesia',  country: 'id' },
 ]
 
 /* Vrai si le visiteur n'a encore jamais choisi de langue (avant que le

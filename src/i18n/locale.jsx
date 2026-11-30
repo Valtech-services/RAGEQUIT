@@ -8,10 +8,10 @@
 import { forwardRef } from 'react'
 import { Link as RRLink, NavLink as RRNavLink, useLocation, useNavigate as rrUseNavigate } from 'react-router-dom'
 
-export const CONTENT_LANGS = ['fr', 'es', 'pt', 'de', 'it', 'nl', 'pl', 'tr', 'ru', 'ja', 'ar']
+export const CONTENT_LANGS = ['fr', 'es', 'pt', 'de', 'it', 'nl', 'pl', 'tr', 'ru', 'ja', 'ko', 'id', 'ar']
 export const ALL_CONTENT_LANGS = ['en', ...CONTENT_LANGS]
 /* Code régional (dates, og:locale) et sens d'écriture de chaque langue. */
-export const LOCALES = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', ja: 'ja-JP' }
+export const LOCALES = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL', tr: 'tr-TR', ru: 'ru-RU', ar: 'ar', ja: 'ja-JP', ko: 'ko-KR', id: 'id-ID' }
 export const RTL_LANGS = ['ar']
 const PREFIX_RE = new RegExp(`^/(${CONTENT_LANGS.join('|')})(?=/|$)`)
 
