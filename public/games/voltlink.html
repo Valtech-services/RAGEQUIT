@@ -174,7 +174,7 @@
   .sector__stars { font-weight: 900; font-size: 13px; color: #ffd84d; display: flex; align-items: center; gap: 3px; }
   .sector__stars svg { width: 14px; height: 14px; }
   .sector__desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-  .lvgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
+  .lvgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px 7px; padding-bottom: 10px; }
   .lv { position: relative; aspect-ratio: 1; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--sc) 70%, transparent); background: rgba(7,5,18,.8);
     color: #fff; font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; transition: transform .12s; }
   .lv:active { transform: scale(.9); }
@@ -182,14 +182,22 @@
   .lv.cur { box-shadow: 0 0 0 3px #fff, 0 0 18px var(--sc); animation: lvPulse 1.2s ease-in-out infinite; }
   .lv.boss { border-radius: 14px; border-width: 3px; }
   .lv.lock { opacity: .35; cursor: default; }
-  .lv .ls { position: absolute; left: 0; right: 0; bottom: -7px; display: flex; justify-content: center; gap: 0; }
-  .lv .ls i { width: 9px; height: 9px; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: rgba(255,255,255,.22); }
-  .lv .ls i.on { background: #ffd84d; }
+  .lv .ls { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); display: flex; justify-content: center; gap: 0; padding: 2px 3px;
+    border-radius: 999px; background: rgba(7,5,18,.92); border: 1px solid rgba(255,255,255,.16); pointer-events: none; }
+  .lv .ls i { width: 12px; height: 12px; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); background: #5b5078; }
+  .lv .ls i.on { background: linear-gradient(180deg, #fff6c0, #ffd84d 55%, #ff9a2b); }
+  .lv .ls:has(i.on) { border-color: rgba(255,216,77,.55); box-shadow: 0 0 10px rgba(255,216,77,.45); }
+  .lv.lock .ls { display: none; }
   @keyframes lvPulse { 50% { transform: scale(1.08); } }
   .objlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
   .obj { display: flex; align-items: center; gap: 5px; padding: 3px 9px 3px 4px; border-radius: 999px; background: rgba(7,5,18,.7); border: 1px solid rgba(255,255,255,.18);
     font-weight: 900; font-size: 15px; font-variant-numeric: tabular-nums; color: #fff; transition: transform .15s; }
   .obj canvas { width: 26px; height: 26px; }
+  .obj__l { font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .obj.done .obj__l { color: var(--mint); }
+  .objlist--big .obj { padding: 6px 14px 6px 6px; font-size: 20px; gap: 8px; }
+  .objlist--big .obj canvas { width: 34px; height: 34px; }
+  .objlist--big .obj__l { font-size: 14px; color: #fff; }
   .obj.done { border-color: var(--mint); color: var(--mint); }
   .obj.bump { animation: pop .3s ease-out; }
   .hud .objlist { margin: 6px 0 0; gap: 6px; }
@@ -352,7 +360,7 @@
     <div class="phead"><button class="back" id="lvBack">&lsaquo;</button><h2 id="lvTitle">CIRCUIT 1-1</h2></div>
     <div class="sub" id="lvSector">POWER GRID</div>
     <div class="lbl">Objectives</div>
-    <div class="objlist" id="lvObjs"></div>
+    <div class="objlist objlist--big" id="lvObjs"></div>
     <div class="lvinfo"><div>Moves<b id="lvMoves">20</b></div><div>3 stars<b id="lvTarget">0</b></div><div>Best<b id="lvBest">-</b></div></div>
     <div class="lbl">Boosters</div>
     <div class="boosts" id="levelBoosts"></div>
@@ -482,7 +490,7 @@
 
   var SECTORS = [
     { name: 'POWER GRID', color: '#ffe14d', mech: 'glitch', boss: 'core', desc: 'Link, loop, blow up glitches. The Overload Core waits at the end.' },
-    { name: 'FROSTLINE', color: '#8fe3ff', mech: 'ice', boss: 'firewall', desc: 'Link frozen nodes or clear next to them to crack the ice. Deliver power cells to the bottom.' },
+    { name: 'FROSTLINE', color: '#8fe3ff', mech: 'ice', boss: 'firewall', desc: 'Link frozen nodes or clear next to them to crack the ice. Power cells at the bottom pay bonus points.' },
     { name: 'CHAINWORKS', color: '#ff9a2b', mech: 'chain', boss: 'swarm', desc: 'Chained nodes cannot be linked: clear next to them to set them free.' },
     { name: 'VIRUS LAB', color: '#7dff3a', mech: 'virus', boss: 'mirror', desc: 'Viruses spread every move you do not destroy one. Stop the outbreak.' },
     { name: 'THE CORE', color: '#ff4f6d', mech: 'tbomb', boss: 'leech', desc: 'Time bombs link with any color: defuse them before their counter hits zero.' }
@@ -982,7 +990,7 @@
   };
   var SECTOR_TIPS = [
     '',
-    'FROSTLINE: link frozen nodes or clear next to them to crack the ice. Power cells sink each move: get them to the bottom.',
+    'FROSTLINE: link frozen nodes or clear next to them to crack the ice. Power cells sink each move: bring them to the bottom for bonus points.',
     'CHAINWORKS: chained nodes cannot be linked. Clear right next to them to break the chain.',
     'VIRUS LAB: a virus spreads after every move that does not destroy one. Clear next to it.',
     'THE CORE: time bombs link with any color. Include them in a link before their counter reaches zero.'
@@ -997,32 +1005,35 @@
     function amount(k, tier, flat) { return AMOUNT[k][tier] + (flat || k === 'virus' || k === 'tbomb' ? 0 : s); }
     function mech(k, tier, flat) { var n = amount(k, tier, flat); d.place[k] = (d.place[k] || 0) + n; d.obj.push({ type: k, need: n }); }
     function color(n, not) { var c = pickCol(not); d.obj.push({ type: 'color', col: c, need: n }); return c; }
-    var c1, c2;
+    // One objective per circuit (Laurent, 2026-11-30): break N obstacles, link N nodes of one color, or beat the boss.
+    // Spreading viruses and time bombs only appear when they are the objective (no hidden way to lose).
+    function safe(k) { return k === 'virus' || k === 'tbomb' ? (s >= 2 ? 'chain' : 'glitch') : k; }
+    function obstacle(k, n) { k = safe(k); d.place[k] = (d.place[k] || 0) + n; }
     switch (i) {
-      case 1: mech(M, 0); color(10); d.moves = s ? 20 : 18; break;
-      case 2: c1 = color(14); color(14, [c1]); if (s) d.place[M] = 3; d.moves = s ? 22 : 20; break;
+      case 1: mech(M, 0); d.moves = s ? 20 : 18; break;
+      case 2: color(14); if (s) obstacle(M, 3); d.moves = s ? 22 : 20; break;
       case 3: mech(M, 1); d.mask = 'corners'; d.moves = 20; break;
-      case 4: if (s) d.obj.push({ type: 'cells', need: 2 }); else { d.obj.push({ type: 'loops', need: 2 }); d.colors = 4; } d.place[M] = 3; d.moves = 20; break;
-      case 5: mech(M, 1); color(15); d.moves = s ? 24 : 22; break;
-      case 6: mech(M, s ? 2 : 1); d.mask = 'hole'; if (s) d.place[mechs[s - 1]] = 4; d.moves = 24; break;
-      case 7: d.obj.push({ type: 'loops', need: 2 }); mech(M, 0); d.colors = 4; d.mask = 'stairs'; d.moves = 22; break;
-      case 8: if (s) { d.obj.push({ type: 'cells', need: 3 }); mech(M, 0, true); } else mech('glitch', 0); d.mask = 'pillars'; d.moves = s ? 28 : 25; break;
-      case 9: c1 = color(10); c2 = color(10, [c1]); color(10, [c1, c2]); d.mask = 'diamond'; d.place[M] = 3; d.moves = 24; break;
+      case 4: color(12); obstacle(M, 3); if (s) d.cells = 2; d.moves = 20; break;
+      case 5: mech(M, 1); d.moves = s ? 24 : 22; break;
+      case 6: mech(M, s ? 2 : 1); d.mask = 'hole'; if (s) obstacle(mechs[s - 1], 4); d.moves = 24; break;
+      case 7: d.colors = 4; color(13); obstacle(M, 3); d.mask = 'stairs'; d.moves = 22; break;
+      case 8: mech(M, 0, true); if (s) d.cells = 2; d.mask = 'pillars'; d.moves = s ? 28 : 25; break;
+      case 9: color(14); obstacle(M, 3); d.mask = 'diamond'; d.moves = 24; break;
       case 10: mech(M, s ? 2 : 1); d.mask = 'hourglass'; d.moves = 27; break;
-      case 11: mechs.slice(-3).forEach(function (k) { mech(k, 0, true); }); color(10); d.moves = 30 + s; break;
+      case 11: mech(M, 2); mechs.slice(-3, -1).forEach(function (k) { if (safe(k) === k && k !== M) obstacle(k, 3); }); d.moves = 30 + s; break;
       default: d.boss = sec.boss; d.obj.push({ type: 'boss', need: 1 }); d.place[M] = M === 'virus' ? 2 : M === 'tbomb' ? 0 : 4; d.moves = 26 + s;
     }
     if (L === 1) { d.obj = [{ type: 'color', col: 0, need: 12 }]; d.place = {}; d.moves = 15; }
-    if (L === 2) { d.obj = [{ type: 'loops', need: 2 }, { type: 'color', col: 1, need: 14 }]; d.place = {}; d.moves = 16; }
+    if (L === 2) { d.obj = [{ type: 'color', col: 1, need: 14 }]; d.place = {}; d.moves = 16; }
     if (L === 3) { d.obj = [{ type: 'glitch', need: 5 }]; d.place = { glitch: 5 }; d.moves = 16; }
-    if (L === 4) { d.obj = [{ type: 'color', col: 3, need: 18 }, { type: 'glitch', need: 4 }]; d.place = { glitch: 4 }; d.moves = 17; d.mask = 'full'; }
+    if (L === 4) { d.obj = [{ type: 'glitch', need: 6 }]; d.place = { glitch: 6 }; d.moves = 17; d.mask = 'full'; }
     d.bossHp = 12 + s * 5;
     d.star2 = STARS[L - 1][0];
     d.star3 = STARS[L - 1][1];
     return d;
   }
-  // [2 stars, 3 stars] per circuit: 75 % and 110 % of the median score of an automated greedy player
-  var STARS = [[4050,5900],[5200,7650],[4800,7050],[5050,7350],[3300,4800],[4400,6400],[5450,8000],[4700,6900],[3850,5650],[5300,7750],[6100,8900],[5050,7400],[3850,5600],[4600,6750],[3900,5750],[4400,6450],[3650,5400],[4000,5850],[5650,8300],[5150,7550],[2850,4200],[4750,7000],[7300,10700],[4100,6050],[2900,4250],[5800,8450],[3950,5800],[4350,6400],[3850,5700],[4150,6100],[6250,9150],[5600,8200],[3150,4600],[5200,7600],[5800,8500],[5150,7600],[3450,5050],[4850,7150],[4150,6050],[4200,6150],[4400,6450],[4500,6600],[6350,9300],[5750,8450],[3300,4800],[5500,8050],[6000,8800],[4300,6350],[6600,9700],[4950,7250],[4350,6400],[4900,7150],[3600,5250],[5100,7500],[6550,9600],[5950,8700],[4350,6400],[5150,7550],[8150,11950],[3400,4950]];
+  // [2 stars, 3 stars] per circuit: 75 % and 110 % of the median score of an automated greedy player (rescaled 2026-11-30 for the one-objective circuits)
+  var STARS = [[4050,5900],[4400,6450],[4800,7050],[3550,5150],[3400,4950],[4400,6400],[5100,7500],[4700,6900],[3150,4650],[5300,7750],[6900,10050],[5050,7400],[4150,6050],[4400,6450],[3900,5750],[3950,5800],[3750,5550],[4000,5850],[5350,7850],[4950,7250],[3600,5300],[4750,7000],[8300,12150],[4100,6050],[3000,4400],[4750,6950],[3950,5800],[3700,5400],[4300,6350],[4150,6100],[6650,9700],[5950,8700],[4100,6000],[5200,7600],[5850,8550],[5150,7600],[4050,5900],[5700,8400],[4150,6050],[3050,4450],[5550,8100],[4500,6600],[5400,7900],[6600,9700],[4000,5800],[5500,8050],[5500,8050],[4300,6350],[6300,9300],[4000,5850],[4350,6400],[4500,6600],[4150,6050],[5100,7500],[4600,6700],[6450,9450],[4300,6300],[5150,7550],[9400,13800],[3400,4950]];
   function levelUnlocked(L) { return L === 1 || !!SV.lv[L - 1]; }
   function sectorUnlocked(s) { return s === 0 || !!SV.lv[s * LEVELS_PER]; }
   function nextLevel() { for (var L = 1; L <= LEVEL_COUNT; L++) if (!SV.lv[L]) return L; return LEVEL_COUNT; }
@@ -1087,10 +1098,9 @@
     for (n = 0; n < (P.virus || 0); n++) { x = takeRandom(pool); if (x) x.k = 'virus'; }
     var fuses = Math.min(3, P.tbomb || 0);
     for (n = 0; n < fuses; n++) { x = takeRandom(pool); if (x) x.fuse = 10 + Math.floor(R() * 4); }
-    var cells = objOf('cells');
-    if (cells) {
+    if (def.cells) {   // power cells: bonus points when they reach the bottom, never an objective
       var top = pool.filter(function (q) { return q.r >= 2 && q.r <= 4; });
-      for (n = 0; n < Math.min(2, cells.need); n++) { x = takeRandom(top); if (x) { pool.splice(pool.indexOf(x), 1); toCell(x); } }
+      for (n = 0; n < Math.min(2, def.cells); n++) { x = takeRandom(top); if (x) { pool.splice(pool.indexOf(x), 1); toCell(x); } }
     }
   }
   function toCell(x) { x.k = 'cell'; x.pow = null; x.ice = 0; x.chain = 0; x.fuse = 0; }
@@ -2308,11 +2318,24 @@
     list.forEach(function (o) {
       var el = document.createElement('div'); el.className = 'obj';
       el.appendChild(iconCanvas(o.type, o.col, px));
-      var b = document.createElement('span'); b.textContent = objText(o, live); el.appendChild(b);
+      var b = document.createElement('span'); b.className = 'obj__n'; b.textContent = objText(o, live); el.appendChild(b);
+      var l = document.createElement('span'); l.className = 'obj__l'; l.textContent = objLabel(o, live); el.appendChild(l);
       if (live) { o.el = el; o.txt = b; }
       if (o.done) el.classList.add('done');
       box.appendChild(el);
     });
+  }
+  // Plain words next to every objective icon, so nobody has to guess what it means.
+  function objLabel(o, live) {
+    var t = o.type, many = o.need !== 1;
+    if (t === 'boss' || BOSSES[t]) { var bk = BOSSES[t] ? t : G && G.def ? G.def.boss : null; return live ? 'boss' : bk ? BOSSES[bk].name : 'the boss'; }
+    if (t === 'color') return NODE[o.col].name + (live ? ' left' : ' nodes to link');
+    if (t === 'glitch') return live ? 'glitches' : 'glitches to break';
+    if (t === 'ice') return live ? 'ice' : 'ice to crack';
+    if (t === 'chain') return live ? 'chains' : 'chains to break';
+    if (t === 'virus') return live ? 'viruses' : 'viruses to wipe out';
+    if (t === 'tbomb') return live ? 'bombs' : (many ? 'time bombs' : 'time bomb') + ' to defuse';
+    return '';
   }
   function objText(o, live) {
     if (!live) return o.type === 'boss' ? 'DEFEAT' : o.type === 'virus' ? 'ALL' : String(o.need);
@@ -2620,7 +2643,7 @@
     if (reason === 'moves') Snd.over();
     $('failTitle').textContent = reason === 'bomb' ? 'CIRCUIT FRIED' : 'OUT OF MOVES';
     var left = G.obj.filter(function (o) { return !o.done; });
-    $('failSub').textContent = reason === 'bomb' ? 'A time bomb went off.' : left.length === 1 ? 'One objective left.' : left.length + ' objectives left.';
+    $('failSub').textContent = reason === 'bomb' ? 'A time bomb went off.' : left.length === 1 ? (left[0].type === 'boss' ? 'The boss still has ' + objText(left[0], true) + '.' : 'Still ' + objText(left[0], true) + ' ' + objLabel(left[0], true) + '.') : left.length + ' objectives left.';
     buildObjChips($('failObjs'), left, 26, true);
     G.obj.forEach(function (o) { o.el = null; o.txt = null; });
     $('btnMoreMoves').style.display = G.revived ? 'none' : 'block';
@@ -2793,7 +2816,7 @@
     $('btnEndZen').style.display = G.zen ? 'block' : 'none';
     $('btnRestart').style.display = G.zen ? 'none' : 'block';
     var po = $('pauseObjs');
-    if (G.circuit) { buildObjChips(po, G.obj, 26, false); Array.prototype.forEach.call(po.children, function (el, i) { el.lastChild.textContent = objText(G.obj[i], true); el.classList.toggle('done', !!G.obj[i].done); }); }
+    if (G.circuit) { buildObjChips(po, G.obj, 26, false); Array.prototype.forEach.call(po.children, function (el, i) { el.querySelector('.obj__n').textContent = objText(G.obj[i], true); el.querySelector('.obj__l').textContent = objLabel(G.obj[i], true); el.classList.toggle('done', !!G.obj[i].done); }); }
     else po.innerHTML = '';
     screen('ovPause');
   }
