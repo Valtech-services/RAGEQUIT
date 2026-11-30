@@ -94,7 +94,7 @@ export default {
       },
       {
         "type": "p",
-        "text": "Bintang bergantung pada skormu di akhir sirkuit, jadi menyelesaikan target hanyalah separuh pekerjaan. Siapkan satu loop untuk langkah-langkah terakhirmu, usahakan sambungan panjang daripada banyak sambungan pendek, dan gunakan booster di sirkuit tempat kamu terjebak. PRISM di awal adalah pilihan paling fleksibel."
+        "text": "Bintang bergantung pada sisa langkahmu saat target selesai: selesaikan dengan banyak langkah tersisa dan kamu dapat ketiganya, sementara langkah sisa meledak sendiri untuk poin bonus. Siapkan satu loop untuk langkah-langkah terakhirmu, usahakan sambungan panjang daripada banyak sambungan pendek, dan gunakan booster di sirkuit tempat kamu terjebak. PRISM di awal adalah pilihan paling fleksibel."
       },
       {
         "type": "h2",

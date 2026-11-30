@@ -94,7 +94,7 @@ export default {
       },
       {
         "type": "p",
-        "text": "Las estrellas dependen de tu puntuación al final del circuito, así que cumplir el objetivo es solo la mitad del trabajo. Guarda un bucle para tus últimos movimientos, apuesta por cadenas largas en vez de muchas cortas y usa potenciadores en los circuitos en los que te atasques. Un PRISM al empezar es la opción más versátil."
+        "text": "Las estrellas dependen de los movimientos que te queden al completar los objetivos: termina con margen de sobra y te llevas las tres, mientras los movimientos sobrantes explotan solos para darte puntos extra. Guarda un bucle para tus últimos movimientos, apuesta por cadenas largas en vez de muchas cortas y usa potenciadores en los circuitos en los que te atasques. Un PRISM al empezar es la opción más versátil."
       },
       {
         "type": "h2",

@@ -41,7 +41,7 @@ export default {
         "Leech: süreni ve hamlelerini çalar. Seni tüketmeden önce en güçlü güçlendiricilerinle hızlı vur."
       ] },
       { "type": "h2", "text": "Her devrede üç yıldız kazan" },
-      { "type": "p", "text": "Yıldızlar devrenin sonundaki skoruna bağlıdır; yani hedefi tamamlamak işin yalnızca yarısıdır. Son hamlelerin için bir döngüyü hazır tut, çok sayıda kısa bağlantı yerine uzun bağlantılara yönel ve takıldığın devrelerde güçlendirici kullan. Başlangıçta PRISM en esnek seçimdir." },
+      { "type": "p", "text": "Yıldızlar, hedefleri tamamladığında kalan hamle sayına bağlıdır: bol hamleyle bitirirsen üçünü de alırsın, artan hamleler ise bonus puan için kendiliğinden patlar. Son hamlelerin için bir döngüyü hazır tut, çok sayıda kısa bağlantı yerine uzun bağlantılara yönel ve takıldığın devrelerde güçlendirici kullan. Başlangıçta PRISM en esnek seçimdir." },
       { "type": "h2", "text": "Arcade, Hard ve Daily'de büyük skor yap" },
       { "type": "p", "text": "Arcade 60 saniye sürer, ama uzun bağlantılar saate süre ekler; bu yüzden beş ya da altı düğümlük bağlantılardan oluşan düzenli bir ritim, telaşlı bir ikili bağlantı serisinden daha değerlidir. Hard modu altıncı bir renk ekler, bu yüzden döngüler daha nadirdir: onların yerine lazer ve bomba kur. Daily tahtası herkes için aynıdır, bu da onu arkadaşlarınla becerilerini karşılaştırmak için en iyi yer yapar. Her oyunda bir kez on beş saniye kazanmak ve glitch'leri silmek için kısa bir reklam izleyebilirsin; bunu iyi giden bir oyun için sakla." },
       { "type": "p", "text": "Kare ara, güçlendiricilerini zincirle, Overcharge'ı büyük bir döngüye sakla ve her boss'un düzenini öğren. VOLTLINK'i aç, ilk devreni bağla ve kombolarının seni ne kadar ileri götüreceğini gör." }
