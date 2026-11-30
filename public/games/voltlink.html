@@ -212,6 +212,7 @@
   .ocbar.on .ocbar__fill { background: linear-gradient(90deg, #fff, var(--volt), #fff); animation: blink .25s steps(2) infinite; }
   .lvinfo { display: flex; justify-content: center; gap: 8px; margin: 0 0 10px; }
   .lvinfo div { padding: 6px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+  .lvinfo__s { display: block; font-size: 10px; letter-spacing: .5px; text-transform: none; }
   .lvinfo b { display: block; font-size: 22px; color: #fff; letter-spacing: 0; font-variant-numeric: tabular-nums; }
   .lbl { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin: 4px 0 6px; }
   .boosts { display: flex; justify-content: center; gap: 8px; margin: 0 0 14px; }
@@ -361,7 +362,7 @@
     <div class="sub" id="lvSector">POWER GRID</div>
     <div class="lbl">Objectives</div>
     <div class="objlist objlist--big" id="lvObjs"></div>
-    <div class="lvinfo"><div>Moves<b id="lvMoves">20</b></div><div>3 stars<b id="lvTarget">0</b></div><div>Best<b id="lvBest">-</b></div></div>
+    <div class="lvinfo"><div>Moves<b id="lvMoves">20</b></div><div>3 stars<b id="lvTarget">0</b><small class="lvinfo__s">moves left</small></div><div>Best<b id="lvBest">-</b></div></div>
     <div class="lbl">Boosters</div>
     <div class="boosts" id="levelBoosts"></div>
     <button class="btn btn--circuits" id="lvPlay">PLAY</button>
@@ -1005,35 +1006,36 @@
     function amount(k, tier, flat) { return AMOUNT[k][tier] + (flat || k === 'virus' || k === 'tbomb' ? 0 : s); }
     function mech(k, tier, flat) { var n = amount(k, tier, flat); d.place[k] = (d.place[k] || 0) + n; d.obj.push({ type: k, need: n }); }
     function color(n, not) { var c = pickCol(not); d.obj.push({ type: 'color', col: c, need: n }); return c; }
-    // One objective per circuit (Laurent, 2026-11-30): break N obstacles, link N nodes of one color, or beat the boss.
-    // Spreading viruses and time bombs only appear when they are the objective (no hidden way to lose).
+    // Simple objectives only (Laurent, 2026-11-30): break N obstacles, link N nodes of a color, beat the boss.
+    // Several of them per circuit, never loops or power cells. Viruses and time bombs only appear when they are an objective.
     function safe(k) { return k === 'virus' || k === 'tbomb' ? (s >= 2 ? 'chain' : 'glitch') : k; }
     function obstacle(k, n) { k = safe(k); d.place[k] = (d.place[k] || 0) + n; }
+    var c1, c2;
     switch (i) {
-      case 1: mech(M, 0); d.moves = s ? 20 : 18; break;
-      case 2: color(14); if (s) obstacle(M, 3); d.moves = s ? 22 : 20; break;
-      case 3: mech(M, 1); d.mask = 'corners'; d.moves = 20; break;
-      case 4: color(12); obstacle(M, 3); if (s) d.cells = 2; d.moves = 20; break;
-      case 5: mech(M, 1); d.moves = s ? 24 : 22; break;
-      case 6: mech(M, s ? 2 : 1); d.mask = 'hole'; if (s) obstacle(mechs[s - 1], 4); d.moves = 24; break;
-      case 7: d.colors = 4; color(13); obstacle(M, 3); d.mask = 'stairs'; d.moves = 22; break;
-      case 8: mech(M, 0, true); if (s) d.cells = 2; d.mask = 'pillars'; d.moves = s ? 28 : 25; break;
-      case 9: color(14); obstacle(M, 3); d.mask = 'diamond'; d.moves = 24; break;
-      case 10: mech(M, s ? 2 : 1); d.mask = 'hourglass'; d.moves = 27; break;
-      case 11: mech(M, 2); mechs.slice(-3, -1).forEach(function (k) { if (safe(k) === k && k !== M) obstacle(k, 3); }); d.moves = 30 + s; break;
-      default: d.boss = sec.boss; d.obj.push({ type: 'boss', need: 1 }); d.place[M] = M === 'virus' ? 2 : M === 'tbomb' ? 0 : 4; d.moves = 26 + s;
+      case 1: mech(M, 0); color(10); d.moves = s ? 20 : 18; break;
+      case 2: c1 = color(14); color(14, [c1]); if (s) obstacle(M, 3); d.moves = s ? 22 : 20; break;
+      case 3: mech(M, 1); color(10); d.mask = 'corners'; d.moves = 20; break;
+      case 4: c1 = color(12); color(12, [c1]); obstacle(M, 3); if (s) d.cells = 2; d.moves = 20; break;
+      case 5: mech(M, 1); color(15); d.moves = s ? 24 : 22; break;
+      case 6: mech(M, s ? 2 : 1); color(10); d.mask = 'hole'; if (s) obstacle(mechs[s - 1], 4); d.moves = 24; break;
+      case 7: d.colors = 4; mech(M, 0); color(12); d.mask = 'stairs'; d.moves = 22; break;
+      case 8: mech(M, 0, true); color(12); if (s) d.cells = 2; d.mask = 'pillars'; d.moves = s ? 28 : 25; break;
+      case 9: c1 = color(10); c2 = color(10, [c1]); color(10, [c1, c2]); obstacle(M, 3); d.mask = 'diamond'; d.moves = 24; break;
+      case 10: mech(M, s ? 2 : 1); color(10); d.mask = 'hourglass'; d.moves = 27; break;
+      case 11: mechs.slice(-3).forEach(function (k) { mech(k, 0, true); }); color(10); d.moves = 30 + s; break;
+      default: d.boss = sec.boss; d.obj.push({ type: 'boss', need: 1 }); color(12); d.place[M] = M === 'virus' ? 2 : M === 'tbomb' ? 0 : 4; d.moves = 26 + s;
     }
     if (L === 1) { d.obj = [{ type: 'color', col: 0, need: 12 }]; d.place = {}; d.moves = 15; }
-    if (L === 2) { d.obj = [{ type: 'color', col: 1, need: 14 }]; d.place = {}; d.moves = 16; }
-    if (L === 3) { d.obj = [{ type: 'glitch', need: 5 }]; d.place = { glitch: 5 }; d.moves = 16; }
-    if (L === 4) { d.obj = [{ type: 'glitch', need: 6 }]; d.place = { glitch: 6 }; d.moves = 17; d.mask = 'full'; }
+    if (L === 2) { d.obj = [{ type: 'color', col: 1, need: 14 }, { type: 'color', col: 0, need: 10 }]; d.place = {}; d.moves = 16; }
+    if (L === 3) { d.obj = [{ type: 'glitch', need: 5 }, { type: 'color', col: 2, need: 8 }]; d.place = { glitch: 5 }; d.moves = 16; }
+    if (L === 4) { d.obj = [{ type: 'color', col: 3, need: 18 }, { type: 'glitch', need: 4 }]; d.place = { glitch: 4 }; d.moves = 17; d.mask = 'full'; }
     d.bossHp = 12 + s * 5;
-    d.star2 = STARS[L - 1][0];
-    d.star3 = STARS[L - 1][1];
+    // Stars = moves left when the last objective is done (Laurent, 2026-11-30): plenty left = 3 stars.
+    d.star3 = Math.max(3, Math.round(d.moves * 0.25));
+    d.star2 = Math.max(1, Math.round(d.moves * 0.1));
     return d;
   }
-  // [2 stars, 3 stars] per circuit: 75 % and 110 % of the median score of an automated greedy player (rescaled 2026-11-30 for the one-objective circuits)
-  var STARS = [[4050,5900],[4400,6450],[4800,7050],[3550,5150],[3400,4950],[4400,6400],[5100,7500],[4700,6900],[3150,4650],[5300,7750],[6900,10050],[5050,7400],[4150,6050],[4400,6450],[3900,5750],[3950,5800],[3750,5550],[4000,5850],[5350,7850],[4950,7250],[3600,5300],[4750,7000],[8300,12150],[4100,6050],[3000,4400],[4750,6950],[3950,5800],[3700,5400],[4300,6350],[4150,6100],[6650,9700],[5950,8700],[4100,6000],[5200,7600],[5850,8550],[5150,7600],[4050,5900],[5700,8400],[4150,6050],[3050,4450],[5550,8100],[4500,6600],[5400,7900],[6600,9700],[4000,5800],[5500,8050],[5500,8050],[4300,6350],[6300,9300],[4000,5850],[4350,6400],[4500,6600],[4150,6050],[5100,7500],[4600,6700],[6450,9450],[4300,6300],[5150,7550],[9400,13800],[3400,4950]];
+  function starsFor(d, left) { return 1 + (left >= d.star2 ? 1 : 0) + (left >= d.star3 ? 1 : 0); }
   function levelUnlocked(L) { return L === 1 || !!SV.lv[L - 1]; }
   function sectorUnlocked(s) { return s === 0 || !!SV.lv[s * LEVELS_PER]; }
   function nextLevel() { for (var L = 1; L <= LEVEL_COUNT; L++) if (!SV.lv[L]) return L; return LEVEL_COUNT; }
@@ -1652,6 +1654,7 @@
     state = 'finale';
     G.chain = []; G.loop = false; G.pointer = null;
     G.finale = { t: 0.9, q: G.moves, done: false };
+    G.clearLeft = G.moves;   // stars are decided here, before the finale turns the spare moves into fireworks
     G.banner = { text: 'CIRCUIT CLEAR', t: 1.4, c: '#2bffb0' };
     impact(0.05, 6, 0.3); G.flashC = '43,255,176';
     Snd.bossDown(); buzz(40);
@@ -2306,10 +2309,10 @@
     $('hudObjs').style.display = circuit ? '' : 'none';
     $('hudTags').style.display = G.zen ? 'none' : '';
     if (circuit) {
-      var d = G.def, max = d.star3 * 1.12;
+      var d = G.def, max = G.movesMax;   // the bar is the moves left: stars stay lit while you keep enough of them
       $('hudS1').style.left = '3%';
-      $('hudS2').style.left = (d.star2 / max * 100).toFixed(1) + '%';
-      $('hudS3').style.left = (d.star3 / max * 100).toFixed(1) + '%';
+      $('hudS2').style.left = Math.max(10, d.star2 / max * 100).toFixed(1) + '%';
+      $('hudS3').style.left = Math.max(20, d.star3 / max * 100).toFixed(1) + '%';
       buildObjChips($('hudObjs'), G.obj, 22, true);
     }
   }
@@ -2329,7 +2332,7 @@
   function objLabel(o, live) {
     var t = o.type, many = o.need !== 1;
     if (t === 'boss' || BOSSES[t]) { var bk = BOSSES[t] ? t : G && G.def ? G.def.boss : null; return live ? 'boss' : bk ? BOSSES[bk].name : 'the boss'; }
-    if (t === 'color') return NODE[o.col].name + (live ? ' left' : ' nodes to link');
+    if (t === 'color') return NODE[o.col].name + (live ? '' : ' nodes to link');
     if (t === 'glitch') return live ? 'glitches' : 'glitches to break';
     if (t === 'ice') return live ? 'ice' : 'ice to crack';
     if (t === 'chain') return live ? 'chains' : 'chains to break';
@@ -2362,12 +2365,12 @@
       if (hudCache.tc !== cls) { hudCache.tc = cls; tb.className = 'tbar__fill' + (cls ? ' ' + cls : ''); }
     }
     if (G.circuit) {
-      var sw = Math.min(100, G.shownScore / (G.def.star3 * 1.12) * 100).toFixed(1) + '%';
+      var left = G.clearLeft != null ? G.clearLeft : G.moves;
+      var sw = Math.min(100, left / Math.max(1, G.movesMax) * 100).toFixed(1) + '%';
       if (hudCache.sw !== sw) { hudCache.sw = sw; $('hudSfill').style.width = sw; }
-      var marks = (state === 'finale' || state === 'win' ? 1 : 0) + '' + (G.score >= G.def.star2 ? 1 : 0) + (G.score >= G.def.star3 ? 1 : 0);
+      var marks = '1' + (left >= G.def.star2 ? 1 : 0) + (left >= G.def.star3 ? 1 : 0);
       if (hudCache.marks !== marks) {
-        if (hudCache.marks && marks.charAt(1) > hudCache.marks.charAt(1)) Snd.star(0);
-        if (hudCache.marks && marks.charAt(2) > hudCache.marks.charAt(2)) Snd.star(1);
+        if (hudCache.marks && marks < hudCache.marks) { Snd.tick(); floatText(marks.charAt(1) === '0' ? '2nd STAR LOST' : '3rd STAR LOST', W / 2, BY - S * 0.2, '#ff9a2b', 14); }
         hudCache.marks = marks;
         ['hudS1', 'hudS2', 'hudS3'].forEach(function (id, i) { $(id).classList.toggle('on', marks.charAt(i) === '1'); });
       }
@@ -2542,7 +2545,7 @@
     $('lvSector').style.color = sec.color;
     buildObjChips($('lvObjs'), d.obj.map(function (o) { return { type: o.type === 'boss' ? d.boss : o.type, col: o.col, need: o.need }; }), 26, false);
     $('lvMoves').textContent = d.moves;
-    $('lvTarget').textContent = fmt(d.star3);
+    $('lvTarget').textContent = d.star3 + '+';
     $('lvBest').textContent = e ? fmt(e.b) : '-';
     renderBoosts($('levelBoosts'));
     screen('ovLevel');
@@ -2610,7 +2613,7 @@
   function winLevel() {
     state = 'win';
     var d = G.def, L = d.L, score = Math.floor(G.score);
-    var stars = 1 + (score >= d.star2 ? 1 : 0) + (score >= d.star3 ? 1 : 0);
+    var stars = starsFor(d, G.clearLeft != null ? G.clearLeft : 0);
     var prev = SV.lv[L], isNew = !prev || score > prev.b;
     var volts = !prev ? 15 + 10 * stars : 3 + 5 * Math.max(0, stars - prev.s);
     var unlocked = !prev && L % LEVELS_PER === 0 && L < LEVEL_COUNT;
@@ -2619,7 +2622,8 @@
     persist();
     var total = circuitScore();
     post({ type: SCORE_TYPE, game: GAME_ID, mode: 'circuits', score: total, scoreLabel: total.toLocaleString('en-US') + ' pts · ' + totalStars() + ' stars' });
-    $('winSub').textContent = 'Circuit ' + levelName(L) + ' · ' + SECTORS[d.s].name;
+    var spare = G.clearLeft || 0;
+    $('winSub').textContent = 'Circuit ' + levelName(L) + ' · ' + (spare ? spare + (spare > 1 ? ' moves' : ' move') + ' to spare' : 'last move!');
     var si = $('winStars').children;
     for (var i = 0; i < 3; i++) si[i].className = '';
     $('winNew').classList.toggle('on', isNew && !!prev);

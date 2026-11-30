@@ -94,7 +94,7 @@ export default {
       },
       {
         "type": "p",
-        "text": "Les étoiles dépendent de votre score à la fin du circuit : remplir l'objectif ne fait donc que la moitié du travail. Gardez une boucle prête pour vos derniers coups, privilégiez les longs liens plutôt qu'une série de petits, et utilisez des bonus sur les circuits où vous bloquez. Un PRISM au départ est le choix le plus polyvalent."
+        "text": "Les étoiles dépendent des coups qu'il vous reste quand vous remplissez les objectifs : finissez avec une bonne avance et vous décrochez les trois, pendant que les coups restants explosent tout seuls pour des points bonus. Gardez une boucle prête pour vos derniers coups, privilégiez les longs liens plutôt qu'une série de petits, et utilisez des bonus sur les circuits où vous bloquez. Un PRISM au départ est le choix le plus polyvalent."
       },
       {
         "type": "h2",

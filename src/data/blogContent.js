@@ -423,7 +423,7 @@ export const postContent = {
       'Leech: it steals your time and moves. Strike fast with your strongest power-ups before it drains you.',
     ] },
     { type: 'h2', text: 'Earn three stars in every circuit' },
-    { type: 'p', text: 'Stars depend on your score at the end of the circuit, so finishing the objective is only half the job. Keep a loop ready for your last moves, aim for long links rather than many short ones, and use boosters on the circuits where you are stuck. A PRISM at the start is the most flexible choice.' },
+    { type: 'p', text: 'Stars depend on the moves you have left when you complete the objectives: finish with plenty to spare and you get all three, while the spare moves explode on their own for bonus points. Keep a loop ready for your last moves, aim for long links rather than many short ones, and use boosters on the circuits where you are stuck. A PRISM at the start is the most flexible choice.' },
     { type: 'h2', text: 'Score big in Arcade, Hard and Daily' },
     { type: 'p', text: 'Arcade lasts 60 seconds, but long links add time to the clock, so a steady rhythm of five or six node links is worth more than a frantic series of pairs. Hard mode adds a sixth color, so loops are rarer: build lasers and bombs instead. The Daily board is the same for everyone, which makes it the best place to compare skills with friends. Once per run you can watch a short ad to gain fifteen seconds and wipe the glitches, so keep it for a run that is going well.' },
     { type: 'p', text: 'Look for squares, chain your power-ups, save Overcharge for a big loop and learn each boss pattern. Open VOLTLINK, link your first circuit and see how far your combos can go.' },
