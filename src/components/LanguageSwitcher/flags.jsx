@@ -38,6 +38,12 @@ const flags = {
   sa: (
     <svg viewBox="0 0 12 8" className="flag-svg"><rect width="12" height="8" fill="#006C35"/><rect x="2" y="3.5" width="8" height="0.6" fill="#fff"/><rect x="4" y="5" width="4" height="0.8" fill="#fff" rx="0.1"/></svg>
   ),
+  kr: (
+    <svg viewBox="-36 -24 72 48" className="flag-svg"><rect x="-36" y="-24" width="72" height="48" fill="#fff"/><g transform="rotate(33.69)"><circle r="12" fill="#003478"/><path d="M-12 0A12 12 0 0 1 12 0A6 6 0 0 0 0 0A6 6 0 0 1 -12 0Z" fill="#C60C30"/></g><g fill="#000"><g transform="rotate(-56.31)"><rect x="-6" y="-17.5" width="12" height="2" /><rect x="-6" y="-20.7" width="12" height="2" /><rect x="-6" y="-23.9" width="12" height="2" /></g><g transform="rotate(56.31)"><rect x="-6" y="-17.5" width="5.4" height="2" /><rect x="0.6" y="-17.5" width="5.4" height="2" /><rect x="-6" y="-20.7" width="12" height="2" /><rect x="-6" y="-23.9" width="5.4" height="2" /><rect x="0.6" y="-23.9" width="5.4" height="2" /></g><g transform="rotate(123.69)"><rect x="-6" y="-17.5" width="5.4" height="2" /><rect x="0.6" y="-17.5" width="5.4" height="2" /><rect x="-6" y="-20.7" width="5.4" height="2" /><rect x="0.6" y="-20.7" width="5.4" height="2" /><rect x="-6" y="-23.9" width="5.4" height="2" /><rect x="0.6" y="-23.9" width="5.4" height="2" /></g><g transform="rotate(-123.69)"><rect x="-6" y="-17.5" width="12" height="2" /><rect x="-6" y="-20.7" width="5.4" height="2" /><rect x="0.6" y="-20.7" width="5.4" height="2" /><rect x="-6" y="-23.9" width="12" height="2" /></g></g></svg>
+  ),
+  id: (
+    <svg viewBox="0 0 3 2" className="flag-svg"><rect width="3" height="2" fill="#fff"/><rect width="3" height="1" fill="#CE1126"/></svg>
+  ),
   jp: (
     <svg viewBox="0 0 9 6" className="flag-svg"><rect width="9" height="6" fill="#fff"/><circle cx="4.5" cy="3" r="1.8" fill="#BC002D"/></svg>
   ),

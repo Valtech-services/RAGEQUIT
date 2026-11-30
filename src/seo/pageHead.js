@@ -30,6 +30,8 @@ const UI = {
   tr: { blog: 'Blog', blogDesc: 'Ragequit Arcade\'den rehberler, ipuçları ve hikâyeler. Ücretsiz tarayıcı oyunlarımızda ustalaşmayı ve en yüksek skorları almayı öğren.', lb: 'Sıralamalar', lbDesc: 'Ragequit Arcade\'deki tüm ücretsiz oyunların dünya sıralamaları. En iyi skorları gör, yerini bul ve en iyilere meydan oku.' },
   ru: { blog: 'Блог', blogDesc: 'Гайды, советы и истории от Ragequit Arcade. Узнай, как освоить наши бесплатные браузерные игры и набирать лучшие результаты.', lb: 'Рейтинги', lbDesc: 'Мировые рейтинги всех бесплатных игр Ragequit Arcade. Смотри лучшие результаты, находи своё место и бросай вызов лучшим.' },
   ja: { blog: 'ブログ', blogDesc: 'Ragequit Arcade の攻略ガイド、コツ、ストーリー。無料ブラウザゲームを極めてハイスコアを狙おう。', lb: 'ランキング', lbDesc: 'Ragequit Arcade の全無料ゲームの世界ランキング。トップスコアを確認し、自分の順位を見つけて、上位プレイヤーに挑戦しよう。' },
+  ko: { blog: '블로그', blogDesc: 'Ragequit Arcade의 공략 가이드, 팁, 비하인드 이야기. 무료 브라우저 게임을 마스터하고 최고 점수를 노려 보세요.', lb: '순위표', lbDesc: 'Ragequit Arcade 모든 무료 게임의 세계 순위표. 최고 점수를 확인하고, 내 순위를 찾고, 상위 플레이어에게 도전해 보세요.' },
+  id: { blog: 'Blog', blogDesc: 'Panduan, tips, dan cerita dari Ragequit Arcade. Pelajari cara menguasai game browser gratis kami dan raih skor tertinggi.', lb: 'Papan Peringkat', lbDesc: 'Papan peringkat global untuk semua game gratis di Ragequit Arcade. Lihat skor terbaik, temukan peringkatmu, dan tantang pemain teratas.' },
   ar: { blog: 'المدونة', blogDesc: 'أدلة ونصائح وقصص من Ragequit Arcade. تعلّم كيف تتقن ألعاب المتصفح المجانية لدينا وتحقق أعلى النتائج.', lb: 'لوحات الصدارة', lbDesc: 'لوحات الصدارة العالمية لكل الألعاب المجانية في Ragequit Arcade. شاهد أفضل النتائج واعثر على ترتيبك وتحدَّ الأفضل.' },
   nl: { blog: 'Blog', blogDesc: 'Gidsen, tips en verhalen van Ragequit Arcade. Leer onze gratis browsergames beheersen en haal de hoogste scores.', lb: 'Klassementen', lbDesc: 'De wereldwijde klassementen van alle gratis games op Ragequit Arcade. Bekijk de beste scores, vind je positie en daag de toppers uit.' },
   pl: { blog: 'Blog', blogDesc: 'Poradniki, wskazówki i historie od Ragequit Arcade. Naucz się opanować nasze darmowe gry przeglądarkowe i zdobywaj najwyższe wyniki.', lb: 'Rankingi', lbDesc: 'Światowe rankingi wszystkich darmowych gier w Ragequit Arcade. Zobacz najlepsze wyniki, sprawdź swoją pozycję i rzuć wyzwanie najlepszym.' },
@@ -63,7 +65,7 @@ export function pageHead(url) {
     h = { title: ui.lb + ' | ' + BRAND, description: ui.lbDesc, image: def.image }
   } else if (section === 'legal' && id) {
     const l = legalFor(lang)[id]
-    if (l) h = { title: l.title + ' | ' + BRAND, description: (l.sections?.[0]?.paragraphs?.[0] || def.description).slice(0, 155), image: def.image }
+    if (l) h = { title: l.title + ' | ' + BRAND, description: l.description || (l.sections?.[0]?.paragraphs?.[0] || def.description).slice(0, 155), image: def.image }
   }
   const matched = !!h
   const alternates = ALL_CONTENT_LANGS.map(l => ({ lang: l, href: SITE_URL + withLang(path, l) }))

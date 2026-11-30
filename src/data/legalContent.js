@@ -1,6 +1,7 @@
 /* =====================================================================
    CONTENU LÉGAL MULTILINGUE — Ragequit Arcade
-   Langues : EN, FR, ES, PT, DE, IT, NL, PL, TR, RU, AR, JA (mise à jour novembre 2026).
+   Langues : EN, FR, ES, PT, DE, IT, NL, PL, TR, RU, AR, JA, KO, ID (mise à jour novembre 2026).
+   Chaque page a une meta description dédiée (champ description, point d'audit A-022).
    Usage dans LegalPage :
      import { getLegalContent } from '../../data/legalContent'
      const content = getLegalContent(i18n.language)[page]
@@ -11,6 +12,7 @@ const legalByLang = {
     "about": {
       "label": "About",
       "title": "About Ragequit Arcade",
+      "description": "Discover Ragequit Arcade: free browser games designed and built in France, playable instantly on phone or desktop, with leaderboards and no download.",
       "updated": "November 2026",
       "sections": [
         {
@@ -90,6 +92,7 @@ const legalByLang = {
     "contact": {
       "label": "Help",
       "title": "Contact Us",
+      "description": "Contact Ragequit Arcade to report a bug or a suspicious score, suggest a game idea or ask about your data, using our form, email or Instagram.",
       "updated": "November 2026",
       "sections": [
         {
@@ -122,6 +125,7 @@ const legalByLang = {
     "mentions": {
       "label": "Legal",
       "title": "Legal Notice",
+      "description": "Legal notice of Ragequit Arcade: website publisher (Valtech Services, France), registration details, publication director, hosting providers and contact.",
       "updated": "November 2026",
       "sections": [
         {
@@ -172,6 +176,7 @@ const legalByLang = {
     "privacy": {
       "label": "Legal",
       "title": "Privacy Policy",
+      "description": "What data Ragequit Arcade collects, why, who processes it and how long it is kept: statistics, Google sign-in, cookies, ads and your GDPR rights.",
       "updated": "November 2026",
       "sections": [
         {
@@ -253,6 +258,7 @@ const legalByLang = {
     "terms": {
       "label": "Legal",
       "title": "Terms of Use",
+      "description": "Terms of Use of Ragequit Arcade: free games, optional Google accounts, leaderboard fair-play rules, acceptable use, advertising, liability and law.",
       "updated": "November 2026",
       "sections": [
         {
@@ -323,6 +329,7 @@ const legalByLang = {
     "cookies": {
       "label": "Legal",
       "title": "Cookie Policy",
+      "description": "How Ragequit Arcade uses cookies and local storage: essential, measurement and advertising cookies, third parties, and how to change your choice.",
       "updated": "November 2026",
       "sections": [
         {
@@ -379,6 +386,7 @@ const legalByLang = {
     "about": {
       "label": "À propos",
       "title": "À propos de Ragequit Arcade",
+      "description": "Découvrez Ragequit Arcade : des jeux gratuits conçus en France, jouables tout de suite sur mobile ou ordinateur, avec classements et sans téléchargement.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -458,6 +466,7 @@ const legalByLang = {
     "contact": {
       "label": "Aide",
       "title": "Nous contacter",
+      "description": "Contactez Ragequit Arcade pour signaler un bug ou un score suspect, proposer un jeu ou poser une question sur vos données : formulaire, e-mail, Instagram.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -490,6 +499,7 @@ const legalByLang = {
     "mentions": {
       "label": "Légal",
       "title": "Mentions légales",
+      "description": "Mentions légales de Ragequit Arcade : éditeur du site (Valtech Services, France), immatriculation, directeur de la publication, hébergeurs et contact.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -540,6 +550,7 @@ const legalByLang = {
     "privacy": {
       "label": "Légal",
       "title": "Politique de confidentialité",
+      "description": "Données collectées par Ragequit Arcade, finalités, destinataires et durée de conservation : statistiques, connexion Google, cookies, publicité, vos droits.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -621,6 +632,7 @@ const legalByLang = {
     "terms": {
       "label": "Légal",
       "title": "Conditions d'utilisation",
+      "description": "Conditions d'utilisation de Ragequit Arcade : jeux gratuits, comptes Google facultatifs, fair-play des classements, usages interdits, publicité.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -691,6 +703,7 @@ const legalByLang = {
     "cookies": {
       "label": "Légal",
       "title": "Politique de cookies",
+      "description": "Comment Ragequit Arcade utilise les cookies et le stockage local : cookies essentiels, de mesure et publicitaires, tiers et modification de votre choix.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -747,6 +760,7 @@ const legalByLang = {
     "about": {
       "label": "Acerca de",
       "title": "Acerca de Ragequit Arcade",
+      "description": "Descubre Ragequit Arcade: juegos gratis diseñados en Francia que se juegan al instante en el móvil o el ordenador, con clasificaciones y sin descargas.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -826,6 +840,7 @@ const legalByLang = {
     "contact": {
       "label": "Ayuda",
       "title": "Contáctanos",
+      "description": "Contacta con Ragequit Arcade para avisar de un error o una puntuación sospechosa, proponer un juego o preguntar por tus datos: formulario, email.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -858,6 +873,7 @@ const legalByLang = {
     "mentions": {
       "label": "Legal",
       "title": "Aviso legal",
+      "description": "Aviso legal de Ragequit Arcade: titular del sitio web (Valtech Services, Francia), datos de registro, director de la publicación, alojamiento y contacto.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -908,6 +924,7 @@ const legalByLang = {
     "privacy": {
       "label": "Legal",
       "title": "Política de privacidad",
+      "description": "Qué datos recopila Ragequit Arcade, para qué, quién los trata y cuánto tiempo: estadísticas, acceso con Google, cookies, publicidad y tus derechos.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -989,6 +1006,7 @@ const legalByLang = {
     "terms": {
       "label": "Legal",
       "title": "Términos de uso",
+      "description": "Términos de uso de Ragequit Arcade: juegos gratis, cuentas con Google opcionales, juego limpio en las clasificaciones, uso aceptable y publicidad.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -1059,6 +1077,7 @@ const legalByLang = {
     "cookies": {
       "label": "Legal",
       "title": "Política de cookies",
+      "description": "Cómo usa Ragequit Arcade las cookies y el almacenamiento local: cookies esenciales, de medición y publicitarias, terceros y cómo cambiar tu elección.",
       "updated": "Noviembre 2026",
       "sections": [
         {
@@ -1115,6 +1134,7 @@ const legalByLang = {
     "about": {
       "label": "Sobre",
       "title": "Sobre a Ragequit Arcade",
+      "description": "Conhece a Ragequit Arcade: jogos gratuitos criados em França, que se jogam de imediato no telemóvel ou no computador, com classificações e sem downloads.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1194,6 +1214,7 @@ const legalByLang = {
     "contact": {
       "label": "Ajuda",
       "title": "Contacta-nos",
+      "description": "Contacta a Ragequit Arcade para reportar um erro ou uma pontuação suspeita, sugerir um jogo ou perguntar pelos teus dados: formulário ou email.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1226,6 +1247,7 @@ const legalByLang = {
     "mentions": {
       "label": "Legal",
       "title": "Aviso legal",
+      "description": "Aviso legal da Ragequit Arcade: editor do site (Valtech Services, França), dados de registo, diretor da publicação, alojamento e contacto.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1276,6 +1298,7 @@ const legalByLang = {
     "privacy": {
       "label": "Legal",
       "title": "Política de privacidade",
+      "description": "Que dados a Ragequit Arcade recolhe, para quê, quem os trata e por quanto tempo: estatísticas, sessão Google, cookies, publicidade e os teus direitos.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1357,6 +1380,7 @@ const legalByLang = {
     "terms": {
       "label": "Legal",
       "title": "Termos de utilização",
+      "description": "Termos de utilização da Ragequit Arcade: jogos gratuitos, contas Google opcionais, fair play nas classificações, utilização aceitável e publicidade.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1427,6 +1451,7 @@ const legalByLang = {
     "cookies": {
       "label": "Legal",
       "title": "Política de cookies",
+      "description": "Como a Ragequit Arcade utiliza cookies e armazenamento local: cookies essenciais, de medição e de publicidade, terceiros e como alterar a tua escolha.",
       "updated": "Novembro 2026",
       "sections": [
         {
@@ -1483,6 +1508,7 @@ const legalByLang = {
     "about": {
       "label": "Über uns",
       "title": "Über Ragequit Arcade",
+      "description": "Lerne Ragequit Arcade kennen: kostenlose Spiele aus Frankreich, sofort im Browser auf Handy oder Computer spielbar, mit Bestenlisten und ohne Download.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1562,6 +1588,7 @@ const legalByLang = {
     "contact": {
       "label": "Hilfe",
       "title": "Kontakt",
+      "description": "Schreib Ragequit Arcade bei Fehlern, verdächtigen Punktzahlen, Spielideen oder Fragen zu deinen Daten: per Kontaktformular, E-Mail oder Instagram.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1594,6 +1621,7 @@ const legalByLang = {
     "mentions": {
       "label": "Rechtliches",
       "title": "Impressum",
+      "description": "Impressum von Ragequit Arcade: Anbieter der Website (Valtech Services, Frankreich), Registerangaben, Verantwortlicher für den Inhalt, Hosting und Kontakt.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1644,6 +1672,7 @@ const legalByLang = {
     "privacy": {
       "label": "Rechtliches",
       "title": "Datenschutzerklärung",
+      "description": "Welche Daten Ragequit Arcade erhebt, wofür, wer sie verarbeitet und wie lange: Statistiken, Google-Anmeldung, Cookies, Werbung und deine Rechte nach DSGVO.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1725,6 +1754,7 @@ const legalByLang = {
     "terms": {
       "label": "Rechtliches",
       "title": "Nutzungsbedingungen",
+      "description": "Nutzungsbedingungen von Ragequit Arcade: kostenlose Spiele, optionale Google-Konten, Fairplay in den Bestenlisten, zulässige Nutzung, Werbung und Haftung.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1795,6 +1825,7 @@ const legalByLang = {
     "cookies": {
       "label": "Rechtliches",
       "title": "Cookie-Richtlinie",
+      "description": "Wie Ragequit Arcade Cookies und lokalen Speicher nutzt: notwendige, Mess- und Werbe-Cookies, Drittanbieter und wie du deine Einwilligung jederzeit änderst.",
       "updated": "November 2026",
       "sections": [
         {
@@ -1851,6 +1882,7 @@ const legalByLang = {
     "about": {
       "label": "Chi siamo",
       "title": "Chi è Ragequit Arcade",
+      "description": "Scopri Ragequit Arcade: giochi gratuiti creati in Francia, da giocare subito nel browser su smartphone o computer, con classifiche e senza alcun download.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -1930,6 +1962,7 @@ const legalByLang = {
     "contact": {
       "label": "Aiuto",
       "title": "Contattaci",
+      "description": "Contatta Ragequit Arcade per segnalare un bug o un punteggio sospetto, proporre un'idea di gioco o chiedere dei tuoi dati: modulo, email o Instagram.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -1962,6 +1995,7 @@ const legalByLang = {
     "mentions": {
       "label": "Note legali",
       "title": "Note legali",
+      "description": "Note legali di Ragequit Arcade: editore del sito (Valtech Services, Francia), dati di registrazione, direttore della pubblicazione, hosting e contatti.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -2012,6 +2046,7 @@ const legalByLang = {
     "privacy": {
       "label": "Note legali",
       "title": "Informativa sulla privacy",
+      "description": "Quali dati raccoglie Ragequit Arcade, perché, chi li tratta e per quanto tempo: statistiche, accesso con Google, cookie, pubblicità e i tuoi diritti GDPR.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -2093,6 +2128,7 @@ const legalByLang = {
     "terms": {
       "label": "Note legali",
       "title": "Condizioni d'uso",
+      "description": "Condizioni d'uso di Ragequit Arcade: giochi gratuiti, account Google facoltativi, fair play nelle classifiche, uso consentito, pubblicità e responsabilità.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -2163,6 +2199,7 @@ const legalByLang = {
     "cookies": {
       "label": "Note legali",
       "title": "Cookie Policy",
+      "description": "Come Ragequit Arcade usa i cookie e l'archiviazione locale: cookie essenziali, di misurazione e pubblicitari, terze parti e come modificare la tua scelta.",
       "updated": "Novembre 2026",
       "sections": [
         {
@@ -2219,6 +2256,7 @@ const legalByLang = {
     "about": {
       "label": "Over ons",
       "title": "Over Ragequit Arcade",
+      "description": "Maak kennis met Ragequit Arcade: gratis games uit Frankrijk, direct speelbaar in je browser op telefoon of computer, met ranglijsten en zonder download.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2298,6 +2336,7 @@ const legalByLang = {
     "contact": {
       "label": "Hulp",
       "title": "Contact",
+      "description": "Neem contact op met Ragequit Arcade om een bug of verdachte score te melden, een game voor te stellen of iets te vragen over je gegevens.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2330,6 +2369,7 @@ const legalByLang = {
     "mentions": {
       "label": "Juridisch",
       "title": "Juridische informatie",
+      "description": "Juridische informatie van Ragequit Arcade: uitgever (Valtech Services, Frankrijk), registratiegegevens, verantwoordelijke uitgever, hosting en contact.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2380,6 +2420,7 @@ const legalByLang = {
     "privacy": {
       "label": "Juridisch",
       "title": "Privacybeleid",
+      "description": "Welke gegevens Ragequit Arcade verzamelt, waarom, wie ze verwerkt en hoe lang: statistieken, inloggen met Google, cookies, advertenties en je rechten.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2461,6 +2502,7 @@ const legalByLang = {
     "terms": {
       "label": "Juridisch",
       "title": "Gebruiksvoorwaarden",
+      "description": "Gebruiksvoorwaarden van Ragequit Arcade: gratis games, optionele Google-accounts, fair play op de ranglijsten, toegestaan gebruik en advertenties.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2531,6 +2573,7 @@ const legalByLang = {
     "cookies": {
       "label": "Juridisch",
       "title": "Cookiebeleid",
+      "description": "Hoe Ragequit Arcade cookies en lokale opslag gebruikt: essentiële cookies, meet- en advertentiecookies, derden en hoe je je toestemming kunt wijzigen.",
       "updated": "November 2026",
       "sections": [
         {
@@ -2587,6 +2630,7 @@ const legalByLang = {
     "about": {
       "label": "O nas",
       "title": "O Ragequit Arcade",
+      "description": "Poznaj Ragequit Arcade: darmowe gry tworzone we Francji, w które grasz od razu w przeglądarce na telefonie lub komputerze, z rankingami i bez pobierania.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2666,6 +2710,7 @@ const legalByLang = {
     "contact": {
       "label": "Pomoc",
       "title": "Kontakt",
+      "description": "Napisz do Ragequit Arcade, aby zgłosić błąd lub podejrzany wynik, zaproponować pomysł na grę albo zapytać o swoje dane: formularz, e-mail lub Instagram.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2698,6 +2743,7 @@ const legalByLang = {
     "mentions": {
       "label": "Informacje prawne",
       "title": "Nota prawna",
+      "description": "Nota prawna Ragequit Arcade: wydawca serwisu (Valtech Services, Francja), dane rejestrowe, dyrektor publikacji, dostawcy hostingu i dane kontaktowe.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2748,6 +2794,7 @@ const legalByLang = {
     "privacy": {
       "label": "Informacje prawne",
       "title": "Polityka prywatności",
+      "description": "Jakie dane zbiera Ragequit Arcade, w jakim celu, kto je przetwarza i jak długo: statystyki, logowanie Google, pliki cookie, reklamy i Twoje prawa.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2829,6 +2876,7 @@ const legalByLang = {
     "terms": {
       "label": "Informacje prawne",
       "title": "Regulamin",
+      "description": "Regulamin Ragequit Arcade: darmowe gry, opcjonalne konta Google, zasady fair play w rankingach, dozwolone korzystanie, reklamy i odpowiedzialność.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2899,6 +2947,7 @@ const legalByLang = {
     "cookies": {
       "label": "Informacje prawne",
       "title": "Polityka plików cookie",
+      "description": "Jak Ragequit Arcade używa plików cookie i pamięci lokalnej: niezbędne, pomiarowe i reklamowe pliki cookie, podmioty zewnętrzne oraz zmiana Twojej zgody.",
       "updated": "Listopad 2026",
       "sections": [
         {
@@ -2955,6 +3004,7 @@ const legalByLang = {
     "about": {
       "label": "Hakkımızda",
       "title": "Ragequit Arcade Hakkında",
+      "description": "Ragequit Arcade'i tanı: Fransa'da tasarlanan ücretsiz oyunlar telefonda veya bilgisayarda tarayıcıdan anında oynanır; skor tabloları var, indirme yok.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3034,6 +3084,7 @@ const legalByLang = {
     "contact": {
       "label": "Yardım",
       "title": "Bize Ulaşın",
+      "description": "Bir hatayı veya şüpheli bir skoru bildirmek, oyun fikri önermek ya da verilerin hakkında soru sormak için Ragequit Arcade'e form veya e-postayla yaz.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3066,6 +3117,7 @@ const legalByLang = {
     "mentions": {
       "label": "Yasal",
       "title": "Yasal Bildirim",
+      "description": "Ragequit Arcade yasal bildirimi: site yayıncısı (Valtech Services, Fransa), kayıt bilgileri, yayın sorumlusu, barındırma sağlayıcıları ve iletişim.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3116,6 +3168,7 @@ const legalByLang = {
     "privacy": {
       "label": "Yasal",
       "title": "Gizlilik Politikası",
+      "description": "Ragequit Arcade hangi verileri neden topluyor, kim işliyor, ne kadar saklıyor: istatistikler, Google ile giriş, çerezler, reklamlar ve hakların.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3197,6 +3250,7 @@ const legalByLang = {
     "terms": {
       "label": "Yasal",
       "title": "Kullanım Koşulları",
+      "description": "Ragequit Arcade kullanım koşulları: ücretsiz oyunlar, isteğe bağlı Google hesapları, skor tablolarında fair play, kabul edilebilir kullanım, reklamlar.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3267,6 +3321,7 @@ const legalByLang = {
     "cookies": {
       "label": "Yasal",
       "title": "Çerez Politikası",
+      "description": "Ragequit Arcade çerezleri ve yerel depolamayı nasıl kullanıyor: zorunlu, ölçüm ve reklam çerezleri, üçüncü taraflar ve tercihini nasıl değiştirebileceğin.",
       "updated": "Kasım 2026",
       "sections": [
         {
@@ -3323,6 +3378,7 @@ const legalByLang = {
     "about": {
       "label": "О нас",
       "title": "О Ragequit Arcade",
+      "description": "Ragequit Arcade — бесплатные браузерные игры, созданные во Франции: играйте сразу на телефоне или компьютере, без загрузки, с таблицами рекордов.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3402,6 +3458,7 @@ const legalByLang = {
     "contact": {
       "label": "Помощь",
       "title": "Связаться с нами",
+      "description": "Напишите Ragequit Arcade, чтобы сообщить об ошибке или подозрительном рекорде, предложить игру или спросить о ваших данных: форма, e-mail или Instagram.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3434,6 +3491,7 @@ const legalByLang = {
     "mentions": {
       "label": "Правовая информация",
       "title": "Правовая информация",
+      "description": "Правовая информация Ragequit Arcade: издатель сайта (Valtech Services, Франция), регистрационные данные, ответственный за публикацию, хостинг и контакты.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3484,6 +3542,7 @@ const legalByLang = {
     "privacy": {
       "label": "Правовая информация",
       "title": "Политика конфиденциальности",
+      "description": "Какие данные собирает Ragequit Arcade, зачем, кто их обрабатывает и сколько хранит: статистика, вход через Google, cookie, реклама и ваши права по GDPR.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3565,6 +3624,7 @@ const legalByLang = {
     "terms": {
       "label": "Правовая информация",
       "title": "Условия использования",
+      "description": "Условия использования Ragequit Arcade: бесплатные игры, необязательный аккаунт Google, честная игра в рекордах, допустимое использование и реклама.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3635,6 +3695,7 @@ const legalByLang = {
     "cookies": {
       "label": "Правовая информация",
       "title": "Политика использования cookie",
+      "description": "Как Ragequit Arcade использует cookie и локальное хранилище: необходимые, аналитические и рекламные cookie, третьи стороны и как изменить ваш выбор.",
       "updated": "Ноябрь 2026",
       "sections": [
         {
@@ -3691,6 +3752,7 @@ const legalByLang = {
     "about": {
       "label": "من نحن",
       "title": "عن Ragequit Arcade",
+      "description": "تعرّف على Ragequit Arcade: ألعاب مجانية مصممة في فرنسا، تلعبها فورًا في المتصفح على الهاتف أو الكمبيوتر، مع لوحات صدارة ومن دون أي تنزيل.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -3770,6 +3832,7 @@ const legalByLang = {
     "contact": {
       "label": "مساعدة",
       "title": "اتصل بنا",
+      "description": "راسل Ragequit Arcade للإبلاغ عن خلل أو نتيجة مشبوهة، أو لاقتراح فكرة لعبة، أو للسؤال عن بياناتك: عبر النموذج أو البريد الإلكتروني أو Instagram.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -3802,6 +3865,7 @@ const legalByLang = {
     "mentions": {
       "label": "قانوني",
       "title": "إشعار قانوني",
+      "description": "الإشعار القانوني لموقع Ragequit Arcade: ناشر الموقع (Valtech Services، فرنسا)، بيانات التسجيل، مدير النشر، جهات الاستضافة ووسائل الاتصال.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -3852,6 +3916,7 @@ const legalByLang = {
     "privacy": {
       "label": "قانوني",
       "title": "سياسة الخصوصية",
+      "description": "ما البيانات التي يجمعها Ragequit Arcade ولماذا، ومن يعالجها، وكم مدة الاحتفاظ بها: الإحصاءات، الدخول عبر Google، ملفات الارتباط، الإعلانات وحقوقك.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -3933,6 +3998,7 @@ const legalByLang = {
     "terms": {
       "label": "قانوني",
       "title": "شروط الاستخدام",
+      "description": "شروط استخدام Ragequit Arcade: ألعاب مجانية، حسابات Google اختيارية، قواعد اللعب النظيف في لوحات الصدارة، الاستخدام المقبول، الإعلانات والمسؤولية.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -4003,6 +4069,7 @@ const legalByLang = {
     "cookies": {
       "label": "قانوني",
       "title": "سياسة ملفات تعريف الارتباط",
+      "description": "كيف يستخدم Ragequit Arcade ملفات تعريف الارتباط والتخزين المحلي: الأساسية وملفات القياس والإعلانات، والأطراف الثالثة، وكيف تغيّر اختيارك.",
       "updated": "نوفمبر 2026",
       "sections": [
         {
@@ -4059,6 +4126,7 @@ const legalByLang = {
     "about": {
       "label": "概要",
       "title": "Ragequit Arcadeについて",
+      "description": "Ragequit Arcadeは、フランスで開発された無料のブラウザゲームサイトです。スマホでもPCでもダウンロード不要ですぐに遊べ、ランキングにも挑戦できます。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4138,6 +4206,7 @@ const legalByLang = {
     "contact": {
       "label": "ヘルプ",
       "title": "お問い合わせ",
+      "description": "Ragequit Arcadeへのお問い合わせ。不具合や不審なスコアの報告、ゲームのアイデア、個人データに関するご質問をフォーム・メール・Instagramで受け付けています。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4170,6 +4239,7 @@ const legalByLang = {
     "mentions": {
       "label": "法的情報",
       "title": "運営者情報",
+      "description": "Ragequit Arcadeの運営者情報。サイト運営者（Valtech Services、フランス）、登記情報、発行責任者、ホスティング事業者、連絡先を掲載しています。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4220,6 +4290,7 @@ const legalByLang = {
     "privacy": {
       "label": "法的情報",
       "title": "プライバシーポリシー",
+      "description": "Ragequit Arcadeが収集する情報と利用目的、処理する事業者、保存期間、Cookieと広告、GDPRに基づくお客様の権利について説明します。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4301,6 +4372,7 @@ const legalByLang = {
     "terms": {
       "label": "法的情報",
       "title": "利用規約",
+      "description": "Ragequit Arcadeの利用規約。無料ゲームの内容、Googleアカウント、ランキングのフェアプレー、禁止事項、広告、免責事項、準拠法を定めています。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4371,6 +4443,7 @@ const legalByLang = {
     "cookies": {
       "label": "法的情報",
       "title": "Cookieポリシー",
+      "description": "Ragequit ArcadeにおけるCookieとローカルストレージの利用方法。必須・計測・広告の各Cookie、第三者、同意設定の変更方法を説明します。",
       "updated": "2026年11月",
       "sections": [
         {
@@ -4418,6 +4491,754 @@ const legalByLang = {
           "heading": "お問い合わせ",
           "paragraphs": [
             "Cookieに関するご質問: hello@ragequit-arcade.com"
+          ]
+        }
+      ]
+    }
+  },
+  "ko": {
+    "about": {
+      "label": "소개",
+      "title": "Ragequit Arcade 소개",
+      "description": "직접 기획하고 만든 무료 브라우저 게임 사이트 Ragequit Arcade를 소개해요. 운영자, 게임 제작 방식, 리더보드와 계정, 무료 운영 방식, 지원 언어를 알아보세요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "paragraphs": [
+            "Ragequit Arcade는 저희가 직접 기획하고 만든 게임들로 이루어진 무료 브라우저 아케이드예요. 모든 게임이 휴대폰, 태블릿, 컴퓨터의 브라우저에서 바로 실행돼요. 다운로드도, 설치도, 팝업도 없어요. 게임을 열고, 짧게 한 판 하고, 최고 기록을 깨 보고, 내일 다시 와서 또 도전하세요.",
+            "이름이 모든 걸 말해 줘요. 저희 게임은 짧고, 긴장감 넘치고, 가장 좋은 의미로 살짝 불공평해요. 지고 나서 이제 그만한다고 맹세하고는, 2초 뒤에 \"다시 하기\"를 누르게 되는 그런 게임이에요."
+          ]
+        },
+        {
+          "heading": "사이트 운영자",
+          "paragraphs": [
+            "Ragequit Arcade는 프랑스 개발자 Laurent Valard가 프랑스 프로방스에 있는 그의 작은 사업체 Valtech Services를 통해 운영하는 독립 프로젝트예요. 뒤에 큰 스튜디오도 투자자도 없어요. 아케이드 게임을 사랑하고, 직접 만들고, 자기 휴대폰으로 테스트하고, 플레이어의 의견에 귀 기울이는 한 사람이 있을 뿐이에요.",
+            "사이트는 2026년 6월에 문을 열었어요. 한 번에 게임 하나씩, 매주 조금씩 성장하고 있어요."
+          ]
+        },
+        {
+          "heading": "게임은 이렇게 만들어져요",
+          "paragraphs": [
+            "모든 게임은 피하기, 쌓기, 점프하기, 조준하기, 살아남기처럼 단순하고 검증된 아케이드 아이디어에서 출발해요. 그런 다음 저희만의 스타일로 처음부터 다시 만들고, 다시 플레이할 가치가 있는 요소를 더해요:"
+          ],
+          "list": [
+            "작은 화면에서도, 햇빛 아래에서도 잘 보이도록 디자인한 네온 비주얼;",
+            "대부분의 플레이어가 휴대폰을 쓰기 때문에 모바일을 우선으로 설계한 조작법, 그리고 PC에서는 키보드와 마우스 완벽 지원;",
+            "Classic, Hard, Daily 같은 게임 모드, 파워업, 보스, 그리고 플레이할수록 올라가는 난이도;",
+            "내 플레이를 그대로 친구에게 보내 이겨 보라고 도전할 수 있는 친구 도전 링크;",
+            "공개 전 PC와 iPhone에서 꼼꼼하게 진행하는 테스트."
+          ]
+        },
+        {
+          "heading": "리더보드와 계정",
+          "paragraphs": [
+            "계정 없이도 모든 게임을 플레이할 수 있어요. Google로 로그인하면 최고 점수가 영구적으로 저장되고 리더보드에 표시되며, 장기 성장형 게임은 모든 기기에서 저장 데이터를 유지해요. 이를 위해 꼭 필요한 정보, 즉 사용자 이름, 이메일 주소, 점수만 보관해요. 자세한 내용은 개인정보 처리방침을 확인하세요."
+          ]
+        },
+        {
+          "heading": "무료, 그리고 무료를 유지하는 방법",
+          "paragraphs": [
+            "모든 게임은 무료이고 앞으로도 무료예요. 호스팅과 개발 비용을 충당하기 위해 사이트에 광고가 표시될 수 있어요. 공정하게 운영해요. 어떤 광고도 게임 시작을 막지 않고, 게임 안의 동영상 광고는 게임 오버 후 한 번 더 기회를 얻는 경우처럼 언제나 선택 사항이에요."
+          ]
+        },
+        {
+          "heading": "여러분의 언어로",
+          "paragraphs": [
+            "게임 페이지, 가이드, 블로그 글은 영어, 프랑스어, 스페인어, 포르투갈어, 독일어, 이탈리아어, 네덜란드어, 폴란드어, 튀르키예어, 러시아어, 아랍어, 일본어의 12개 언어로 제공돼요. 모두가 같은 게임을 이야기할 수 있도록 게임 이름과 게임 속 문구는 영어로 유지해요."
+          ]
+        },
+        {
+          "heading": "프로젝트 팔로우하기",
+          "paragraphs": [
+            "새로운 게임이 꾸준히 추가돼요. Instagram(@ragequit_arcade), TikTok(@ragequit.arcade), Facebook에서 Ragequit Arcade를 팔로우하고 다음 게임을 확인하세요. 버그를 발견했거나, 게임 아이디어가 있거나, 제휴에 관해 이야기하고 싶나요? 문의 페이지는 누구에게나 열려 있어요."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Ragequit Arcade는 어떤 곳인가요?",
+          "a": "직접 기획하고 만든 게임들로 이루어진 무료 온라인 아케이드로, 모바일, 태블릿, PC의 브라우저에서 바로 플레이할 수 있어요."
+        },
+        {
+          "q": "모든 게임이 무료인가요?",
+          "a": "네. 모든 게임을 무료로 플레이할 수 있어요. 선택형 동영상 광고를 보면 한 번 더 기회 같은 보너스를 받을 수 있지만, 꼭 볼 필요는 없어요."
+        },
+        {
+          "q": "게임은 누가 만드나요?",
+          "a": "Ragequit Arcade는 프랑스 독립 개발자 Laurent Valard(Valtech Services)가 운영해요. 모든 게임은 저희만의 스타일로 새로 만들어지고 공개 전에 테스트를 거쳐요."
+        },
+        {
+          "q": "계정이 꼭 필요한가요?",
+          "a": "아니요. 리더보드에 점수를 올리고 여러 기기에서 진행 상황을 저장하고 싶을 때만 Google로 로그인하면 돼요."
+        },
+        {
+          "q": "모바일에서도 되나요?",
+          "a": "네. 게임은 휴대폰을 우선으로 설계되었고, 태블릿과 컴퓨터에서도 작동해요."
+        }
+      ]
+    },
+    "contact": {
+      "label": "도움말",
+      "title": "문의하기",
+      "description": "Ragequit Arcade에 문의하는 방법을 안내해요. 버그 신고, 의심스러운 점수, 게임 아이디어, 계정과 개인정보, 제휴 문의를 문의 양식이나 이메일로 보내 주세요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "paragraphs": [
+            "모든 메시지는 사이트 운영자가 직접 읽고, 대부분 며칠 안에 답장을 드려요."
+          ]
+        },
+        {
+          "heading": "이런 내용을 보내 주세요",
+          "paragraphs": [
+            "다음과 같은 이야기라면 언제든 환영해요:"
+          ],
+          "list": [
+            "버그, 화면 표시 문제, 로드되지 않는 게임 (게임 이름, 사용 기기, 브라우저를 알려 주세요);",
+            "리더보드의 의심스러운 점수;",
+            "새로운 게임 아이디어나 보고 싶은 기능;",
+            "계정, 데이터, 개인정보에 관한 질문;",
+            "제휴, 광고, 언론 문의."
+          ]
+        },
+        {
+          "heading": "연락 방법",
+          "paragraphs": [
+            "아래 양식을 이용하세요. 스팸을 막고 직접 답변드리기 위해 로그인이 필요해요. hello@ragequit-arcade.com으로 이메일을 보내거나, Instagram의 @ragequit_arcade로 메시지를 보내도 돼요.",
+            "개인 데이터에 관한 요청(열람, 정정, 삭제)은 GDPR에 따라 한 달 이내에 처리해요."
+          ]
+        }
+      ]
+    },
+    "mentions": {
+      "label": "법적 고지",
+      "title": "법적 고지",
+      "description": "Ragequit Arcade의 법적 고지예요. 사이트 발행자와 사업자 정보, 발행 책임자, 웹사이트와 데이터베이스 호스팅, 지식재산권, 개인정보, 연락처를 확인할 수 있어요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "heading": "웹사이트 발행자",
+          "paragraphs": [
+            "Laurent Valard (Valtech Services)",
+            "개인 사업자 (micro-enterprise)",
+            "295 Allée des Micocouliers, 04220 Sainte-Tulle, France",
+            "SIREN: 994 273 118 — SIRET: 994 273 118 00012",
+            "EU 부가가치세 번호: FR11994273118",
+            "RCS: 994 273 118 R.C.S. Manosque",
+            "이메일: hello@ragequit-arcade.com"
+          ]
+        },
+        {
+          "heading": "발행 책임자",
+          "paragraphs": [
+            "Laurent Valard"
+          ]
+        },
+        {
+          "heading": "호스팅",
+          "paragraphs": [
+            "웹사이트: Vercel Inc., 340 Pine Street Suite 701, San Francisco, CA 94104, United States — https://vercel.com",
+            "데이터베이스 및 계정: Supabase Inc., 970 Toa Payoh North #07-04, Singapore 318992 — 서버는 유럽연합(독일 프랑크푸르트)에 위치 — https://supabase.com"
+          ]
+        },
+        {
+          "heading": "지식재산권",
+          "paragraphs": [
+            "이 웹사이트에 게시된 게임, 텍스트, 시각 자료, 로고, 브랜드 요소는 별도로 명시된 경우를 제외하고 Valtech Services의 소유이며 지식재산권법의 보호를 받아요. 일부 그래픽과 사운드 요소는 퍼블릭 도메인(CC0)으로 공개된 라이브러리에서 가져왔어요. 사전 서면 허가 없이 사이트나 게임의 전부 또는 일부를 복제, 표시, 이용하는 것은 금지돼요."
+          ]
+        },
+        {
+          "heading": "개인정보",
+          "paragraphs": [
+            "개인정보를 수집하고 보호하는 방법은 개인정보 처리방침과 쿠키 정책에서 설명해요."
+          ]
+        },
+        {
+          "heading": "문의",
+          "paragraphs": [
+            "이 웹사이트에 관한 질문은 문의 페이지를 이용하거나 hello@ragequit-arcade.com으로 이메일을 보내 주세요."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "label": "법적 고지",
+      "title": "개인정보 처리방침",
+      "description": "Ragequit Arcade가 수집하는 정보와 그 이유, 광고, 데이터를 처리하는 업체, 보관 기간, 그리고 GDPR에 따른 여러분의 권리와 행사 방법을 설명하는 개인정보 처리방침이에요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "paragraphs": [
+            "이 개인정보 처리방침은 ragequit-arcade.com(이하 \"사이트\")을 이용할 때 Ragequit Arcade가 어떤 정보를 수집하는지, 왜 수집하는지, 누가 처리하는지, 그리고 여러분에게 어떤 권리가 있는지 설명해요. 개인정보 처리 책임자는 Laurent Valard, Valtech Services, 295 Allée des Micocouliers, 04220 Sainte-Tulle, France(hello@ragequit-arcade.com)예요."
+          ]
+        },
+        {
+          "heading": "수집하는 정보",
+          "paragraphs": [
+            "저희는 최소한의 정보만 수집해요:"
+          ],
+          "list": [
+            "이용 통계(Google Analytics가 아닌 자체 통계): 조회한 페이지, 시작하고 끝낸 게임, 점수, 기기 유형, 유입 웹사이트, 그리고 순 방문자 수를 세기 위해 브라우저에 저장되는 무작위 식별자. 이름, 이메일, IP 주소는 포함되지 않아요.",
+            "국가: 필수가 아닌 쿠키를 허용한 경우에만, 브라우저가 IP 주소를 바탕으로 ipwho.is 서비스에 국가를 조회해요. 국가 코드만 저장하고, IP 주소는 절대 저장하지 않아요.",
+            "계정 데이터: Google로 로그인하면 이메일 주소를 받고 사용자 이름을 만들어요. 점수, 게임에 대한 좋아요와 싫어요, 그리고 성장형 게임의 경우 저장 데이터를 보관해요.",
+            "메시지: 문의 양식이나 \"문제 신고\" 버튼으로 보내 주신 내용.",
+            "기기에 저장되는 데이터: 설정, 최고 점수, 게임 진행 상황은 브라우저의 로컬 저장소에 저장되며, 로그인하지 않는 한 기기 밖으로 나가지 않아요."
+          ]
+        },
+        {
+          "heading": "이용 목적",
+          "paragraphs": [
+            "이 정보는 다음 목적으로 사용해요:"
+          ],
+          "list": [
+            "사이트와 게임을 운영하고 버그를 고치기 위해 (정당한 이익);",
+            "어떤 게임이 플레이되는지 파악해 게임을 개선하고 다음 게임을 고르기 위해 (정당한 이익, 국가 정보는 동의한 경우에만);",
+            "계정, 점수, 리더보드 기록, 저장 데이터를 유지하기 위해 (요청하신 서비스의 이행);",
+            "메시지에 답변하기 위해 (정당한 이익);",
+            "게임을 무료로 유지해 주는 광고를 표시하기 위해, 쿠키 기반 광고에 동의한 경우에만."
+          ]
+        },
+        {
+          "heading": "광고",
+          "paragraphs": [
+            "사이트에는 웹 게임 전문 광고 파트너가 제공하는 광고가 표시될 수 있어요. 광고 스크립트는 필수가 아닌 쿠키를 허용한 뒤에만 사이트에서 로드되며, 게임 안에서는 절대 로드되지 않아요. 게임 안의 동영상 광고는 언제나 선택 사항이에요. 예를 들어 게임 오버 후 이어 하고 싶을 때 직접 선택해서 시청해요. 광고 파트너가 활성화되면, 이 페이지와 쿠키 정책에 해당 파트너의 이름과 개인정보 처리방침 링크를 표시해요."
+          ]
+        },
+        {
+          "heading": "데이터를 처리하는 업체",
+          "paragraphs": [
+            "저희는 여러분의 데이터를 판매하지 않아요. 사이트 운영에 필요한 업체와만 공유해요:"
+          ],
+          "list": [
+            "Vercel Inc. (웹사이트 호스팅);",
+            "Supabase Inc. (데이터베이스, 계정, 통계, 서버는 유럽연합 프랑크푸르트에 위치);",
+            "Google (Google 로그인, 로그인을 선택한 경우에만);",
+            "Google Ireland Ltd (유럽경제지역, 영국, 스위스 방문자를 위한 동의 관리 플랫폼: 동의 메시지를 표시하고 선택 사항을 저장해요);",
+            "ipwho.is (국가 조회, 동의한 경우에만)."
+          ]
+        },
+        {
+          "heading": "보관 기간",
+          "paragraphs": [
+            "이용 통계는 최대 25개월 동안 보관해요. 계정 데이터, 점수, 저장 데이터는 계정이 존재하는 동안 보관하며, 리더보드 점수는 계정 삭제를 요청할 때까지 계속 표시돼요. 문의 메시지는 마지막 연락 후 최대 3년 동안 보관해요."
+          ]
+        },
+        {
+          "heading": "여러분의 권리",
+          "paragraphs": [
+            "GDPR에 따라 여러분은 언제든지 자신의 데이터를 열람, 정정, 삭제하고, 이용에 반대하고, 이동을 요청하고, 동의를 철회할 수 있어요(푸터의 \"쿠키 관리\" 링크). 이 권리를 행사하려면 hello@ragequit-arcade.com으로 연락하세요. 한 달 이내에 답변드려요. 프랑스 개인정보 보호 기관인 CNIL(www.cnil.fr)에 민원을 제기할 수도 있어요."
+          ]
+        },
+        {
+          "heading": "어린이",
+          "paragraphs": [
+            "사이트는 모든 연령층을 대상으로 해요. 계정 만들기는 만 15세 이상, 또는 그보다 어린 경우 부모의 동의를 받은 사람만 가능해요. 저희는 만 13세 미만 어린이의 개인정보를 고의로 수집하지 않아요."
+          ]
+        },
+        {
+          "heading": "변경 사항",
+          "paragraphs": [
+            "운영 방식이 바뀌면 이 방침을 업데이트해요. 페이지 상단의 날짜가 최신 버전을 나타내요."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "label": "법적 고지",
+      "title": "이용약관",
+      "description": "Ragequit Arcade 무료 브라우저 게임의 이용약관이에요. 서비스 내용, 계정, 리더보드와 공정한 플레이, 허용되는 이용, 광고, 지식재산권, 책임, 준거법을 안내해요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "paragraphs": [
+            "이 이용약관은 Valtech Services가 발행하는 ragequit-arcade.com(이하 \"사이트\")에 적용돼요. 사이트를 이용하면 이 약관에 동의하는 것으로 간주돼요."
+          ]
+        },
+        {
+          "heading": "서비스",
+          "paragraphs": [
+            "Ragequit Arcade는 개인적이고 비상업적인 오락을 위한 무료 브라우저 게임을 제공해요. 게임, 기능, 모드는 언제든지 변경, 개선 또는 삭제될 수 있어요."
+          ]
+        },
+        {
+          "heading": "계정",
+          "paragraphs": [
+            "계정은 선택 사항이며 Google로 로그인하면 만들어져요. 계정에서 일어나는 일에 대한 책임은 여러분에게 있어요. 사용자 이름은 불쾌하거나, 오해를 불러일으키거나, 다른 사람을 사칭해서는 안 돼요. 이 규칙을 어긴 사용자 이름은 변경하거나 삭제할 수 있어요."
+          ]
+        },
+        {
+          "heading": "리더보드와 공정한 플레이",
+          "paragraphs": [
+            "리더보드에는 로그인한 플레이어의 점수만 집계돼요. 공정성을 지키기 위해:"
+          ],
+          "list": [
+            "치트, 봇, 스크립트, 변조된 게임 파일을 사용하지 마세요;",
+            "버그를 악용해 점수를 부풀리지 말고, 대신 신고해 주세요;",
+            "비정상적이라고 판단되는 점수는 삭제할 수 있으며, 반복적인 악용이 있으면 계정을 정지할 수 있어요."
+          ]
+        },
+        {
+          "heading": "허용되는 이용",
+          "paragraphs": [
+            "다음 행위는 금지돼요:"
+          ],
+          "list": [
+            "서면 허가 없이 게임이나 사이트를 복제, 재배포, 임베드 또는 수정하는 행위;",
+            "일반적인 사람의 이용 범위를 넘어 사이트에 접근하는 자동화 시스템을 사용하는 행위;",
+            "사이트의 일부, 데이터베이스 또는 다른 플레이어의 계정에 무단으로 접근하려는 행위."
+          ]
+        },
+        {
+          "heading": "광고",
+          "paragraphs": [
+            "사이트에는 광고가 표시될 수 있어요. 게임 속 보상형 동영상 광고는 선택 사항이며, 광고로 얻는 보너스(예: 한 번 더 기회)에는 금전적 가치가 없어요."
+          ]
+        },
+        {
+          "heading": "지식재산권",
+          "paragraphs": [
+            "사이트의 게임과 콘텐츠는 Valtech Services 또는 그 라이선스 제공자의 소유이며 지식재산권법의 보호를 받아요."
+          ]
+        },
+        {
+          "heading": "책임",
+          "paragraphs": [
+            "사이트는 \"있는 그대로\" 제공돼요. 사이트를 항상 이용할 수 있고 버그가 없도록 최선을 다하지만, 중단이나 오류가 전혀 없을 것이라고, 또는 점수나 저장 데이터가 절대 사라지지 않을 것이라고 보장할 수는 없어요. 법이 허용하는 범위 내에서, 사이트 이용으로 발생하는 간접적인 손해에 대해서는 책임지지 않아요."
+          ]
+        },
+        {
+          "heading": "준거법",
+          "paragraphs": [
+            "이 약관은 프랑스 법을 따라요. 소비자인 경우, 거주 국가의 강행 규정에 따른 보호도 그대로 유지돼요. 분쟁이 생기면 먼저 저희에게 연락해 주세요. 원만한 해결책을 찾도록 노력할게요."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "label": "법적 고지",
+      "title": "쿠키 정책",
+      "description": "Ragequit Arcade가 쿠키와 로컬 저장소를 어떻게 사용하는지 설명해요. 필수, 측정, 광고 쿠키의 종류, 제3자 서비스, 그리고 쿠키 선택을 바꾸는 방법을 확인하세요.",
+      "updated": "2026년 11월",
+      "sections": [
+        {
+          "paragraphs": [
+            "이 쿠키 정책은 Ragequit Arcade(Valtech Services)가 ragequit-arcade.com에서 쿠키와 로컬 저장소 같은 유사 기술을 어떻게 사용하는지, 그리고 여러분이 어떤 선택을 할 수 있는지 설명해요."
+          ]
+        },
+        {
+          "heading": "쿠키란 무엇인가요?",
+          "paragraphs": [
+            "쿠키는 웹사이트를 방문할 때 기기에 저장되는 작은 파일이에요. 로컬 저장소도 비슷하게 작동하며, 사이트가 브라우저에 정보를 기억할 수 있게 해 줘요. 이 정책에서 \"쿠키\"는 둘 다를 가리켜요."
+          ]
+        },
+        {
+          "heading": "사용하는 쿠키",
+          "paragraphs": [
+            "다음과 같은 종류를 사용해요:"
+          ],
+          "list": [
+            "필수(항상 사용): 쿠키 선택, 언어, 로그인 세션, 자체 익명 통계에 쓰이는 무작위 식별자, 그리고 게임 설정과 진행 상황. 이 쿠키가 없으면 사이트가 제대로 작동하지 않아요.",
+            "측정(동의한 경우에만): 플레이어가 어디에서 오는지 알기 위해 ipwho.is 서비스로 국가를 조회해요.",
+            "광고(동의한 경우에만): 광고를 표시하고 측정하기 위해 광고 파트너가 설치하는 쿠키. 동의하기 전에는 어떤 광고 스크립트도 로드되지 않으며, 게임 안에서는 절대 로드되지 않아요."
+          ]
+        },
+        {
+          "heading": "제3자",
+          "paragraphs": [
+            "저희는 Google Analytics를 사용하지 않아요. Google은 두 가지 경우에만 관여해요. Google 로그인을 선택한 경우, 그리고 유럽경제지역, 영국, 스위스 방문자의 경우 동의 메시지를 표시하고 선택을 기록하는 Google의 동의 관리 플랫폼(IAB Transparency and Consent Framework 인증)을 통해서예요. 광고 파트너가 활성화되면, 이 정책에 해당 파트너의 이름과 쿠키 정책 및 개인정보 처리방침 링크를 표시해요."
+          ]
+        },
+        {
+          "heading": "여러분의 선택",
+          "paragraphs": [
+            "처음 방문하면 동의 메시지가 나타나서 모든 쿠키를 허용하거나 필수 쿠키만 유지할 수 있어요. 유럽경제지역, 영국, 스위스에서는 이 메시지를 Google의 인증된 동의 관리 플랫폼이 제공하고, 그 밖의 지역에서는 저희 자체 배너가 표시돼요. 선택하기 전에는 선택 사항인 쿠키가 하나도 설치되지 않아요. 푸터의 \"쿠키 관리\" 링크를 누르면 언제든지 메시지를 다시 열어 선택을 바꿀 수 있어요.",
+            "브라우저 설정에서 쿠키와 사이트 데이터를 삭제할 수도 있어요. 이때 로그인하지 않았다면 기기에 저장된 게임 진행 상황이 사라져요."
+          ]
+        },
+        {
+          "heading": "변경 사항",
+          "paragraphs": [
+            "이용하는 서비스가 바뀌면 이 정책을 업데이트해요. 페이지 상단의 날짜가 최신 버전을 나타내요."
+          ]
+        },
+        {
+          "heading": "문의",
+          "paragraphs": [
+            "쿠키에 관한 질문: hello@ragequit-arcade.com."
+          ]
+        }
+      ]
+    }
+  },
+  "id": {
+    "about": {
+      "label": "Tentang",
+      "title": "Tentang Ragequit Arcade",
+      "description": "Kenali Ragequit Arcade: siapa pembuatnya, cara kami membuat game browser gratis, papan peringkat, akun, iklan, dan bahasa yang tersedia.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "paragraphs": [
+            "Ragequit Arcade adalah arcade browser gratis berisi game yang kami rancang dan buat sendiri. Setiap game langsung berjalan di browser-mu, di HP, tablet, atau komputer: tanpa unduhan, tanpa instalasi, tanpa pop-up. Buka game, mainkan satu run singkat, coba kalahkan skor terbaikmu, lalu kembali besok untuk mengulanginya.",
+            "Namanya sudah menjelaskan semuanya. Game kami singkat, menegangkan, dan sedikit tidak adil dalam arti terbaik: jenis game yang membuatmu kalah, bersumpah sudah cukup, lalu menekan \"main lagi\" dua detik kemudian."
+          ]
+        },
+        {
+          "heading": "Siapa di balik situs ini",
+          "paragraphs": [
+            "Ragequit Arcade adalah proyek independen yang dijalankan oleh Laurent Valard, pengembang asal Prancis, melalui usaha kecilnya Valtech Services, yang berbasis di Provence (Prancis). Tidak ada studio besar atau investor di belakangnya: hanya satu orang yang mencintai game arcade, membuatnya, mengujinya di HP-nya sendiri, dan mendengarkan apa kata para pemain.",
+            "Situs ini diluncurkan pada Juni 2026. Situs ini berkembang sedikit demi sedikit setiap minggu, satu game demi satu game."
+          ]
+        },
+        {
+          "heading": "Cara kami membuat game",
+          "paragraphs": [
+            "Setiap game berawal dari ide arcade yang sederhana dan sudah terbukti: menghindar, menumpuk, melompat, membidik, bertahan hidup. Kami lalu membangunnya ulang dari nol dengan gaya kami sendiri dan menambahkan hal-hal yang membuat sebuah game layak dimainkan berulang kali:"
+          ],
+          "list": [
+            "identitas visual neon yang dirancang agar tetap mudah dibaca di layar kecil, bahkan di luar ruangan di bawah sinar matahari;",
+            "kontrol yang dirancang untuk HP terlebih dahulu, karena sebagian besar pemain kami bermain di HP, dengan dukungan penuh keyboard dan mouse di desktop;",
+            "mode permainan seperti Classic, Hard, atau Daily, power-up, bos, dan tingkat kesulitan yang meningkat selama kamu bermain;",
+            "tautan tantang teman, supaya kamu bisa mengirim run-mu persis seperti aslinya ke seseorang dan menantangnya untuk mengalahkannya;",
+            "pengujian yang teliti di desktop dan iPhone sebelum apa pun dirilis."
+          ]
+        },
+        {
+          "heading": "Papan peringkat dan akun",
+          "paragraphs": [
+            "Kamu bisa memainkan semua game tanpa akun. Jika kamu masuk dengan Google, skor terbaikmu tersimpan selamanya dan muncul di papan peringkat, dan game dengan progres jangka panjang menyimpan data permainanmu di semua perangkatmu. Kami hanya menyimpan yang diperlukan untuk itu: nama penggunamu, alamat email-mu, dan skormu. Baca Kebijakan Privasi kami untuk detailnya."
+          ]
+        },
+        {
+          "heading": "Gratis, dan cara kami menjaganya tetap gratis",
+          "paragraphs": [
+            "Semua game gratis dan akan tetap gratis. Untuk membiayai hosting dan pengembangan, situs ini dapat menampilkan iklan. Kami menjaganya tetap adil: tidak ada iklan yang menghalangi game untuk dimulai, dan iklan video di dalam game selalu opsional, misalnya untuk mendapatkan kesempatan kedua setelah game over."
+          ]
+        },
+        {
+          "heading": "Dalam bahasamu",
+          "paragraphs": [
+            "Halaman game, panduan, dan artikel blog tersedia dalam 12 bahasa: Inggris, Prancis, Spanyol, Portugis, Jerman, Italia, Belanda, Polandia, Turki, Rusia, Arab, dan Jepang. Nama game dan label di dalam game tetap dalam bahasa Inggris supaya semua orang membicarakan game yang sama."
+          ]
+        },
+        {
+          "heading": "Ikuti proyek ini",
+          "paragraphs": [
+            "Game baru ditambahkan secara rutin. Ikuti Ragequit Arcade di Instagram (@ragequit_arcade), TikTok (@ragequit.arcade), dan Facebook untuk melihat apa yang akan datang. Menemukan bug, punya ide game, atau ingin membicarakan kerja sama? Halaman kontak kami terbuka untuk semua orang."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "q": "Apa itu Ragequit Arcade?",
+          "a": "Arcade online gratis berisi game yang dirancang dan dibuat sendiri, bisa langsung dimainkan di browser-mu di HP, tablet, dan desktop."
+        },
+        {
+          "q": "Apakah semua game gratis?",
+          "a": "Ya. Setiap game gratis untuk dimainkan. Iklan video opsional bisa memberimu bonus, seperti kesempatan kedua, tapi tidak pernah diwajibkan."
+        },
+        {
+          "q": "Siapa yang membuat game-nya?",
+          "a": "Ragequit Arcade dijalankan oleh Laurent Valard, pengembang independen asal Prancis (Valtech Services). Setiap game dibangun ulang dengan gaya kami sendiri dan diuji sebelum dirilis."
+        },
+        {
+          "q": "Apakah saya perlu akun?",
+          "a": "Tidak. Kamu hanya perlu masuk dengan Google jika ingin skormu tampil di papan peringkat dan progresmu tersimpan di semua perangkat."
+        },
+        {
+          "q": "Apakah bisa dimainkan di HP?",
+          "a": "Ya. Game dirancang untuk HP terlebih dahulu dan juga berjalan di tablet dan komputer."
+        }
+      ]
+    },
+    "contact": {
+      "label": "Bantuan",
+      "title": "Hubungi Kami",
+      "description": "Hubungi Ragequit Arcade untuk melaporkan bug, skor mencurigakan, ide game, pertanyaan soal akun atau data pribadi, kerja sama, dan pers.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "paragraphs": [
+            "Setiap pesan dibaca oleh orang yang menjalankan situs ini, dan sebagian besar dibalas dalam beberapa hari."
+          ]
+        },
+        {
+          "heading": "Hal yang bisa kamu tanyakan kepada kami",
+          "paragraphs": [
+            "Kami senang mendengar darimu tentang:"
+          ],
+          "list": [
+            "bug, masalah tampilan, atau game yang tidak mau dimuat (sebutkan game-nya, perangkatmu, dan browser-mu);",
+            "skor yang mencurigakan di papan peringkat;",
+            "ide untuk game baru atau fitur yang ingin kamu lihat;",
+            "pertanyaan tentang akunmu, datamu, atau privasimu;",
+            "permintaan kerja sama, iklan, atau pers."
+          ]
+        },
+        {
+          "heading": "Cara menghubungi kami",
+          "paragraphs": [
+            "Gunakan formulir di bawah: kamu harus masuk terlebih dahulu, yang membantu kami melawan spam dan membalasmu secara langsung. Kamu juga bisa mengirim email ke hello@ragequit-arcade.com, atau mengirim pesan ke @ragequit_arcade di Instagram.",
+            "Permintaan terkait data pribadimu (akses, koreksi, penghapusan) ditangani dalam waktu satu bulan, sesuai ketentuan GDPR."
+          ]
+        }
+      ]
+    },
+    "mentions": {
+      "label": "Legal",
+      "title": "Informasi Legal",
+      "description": "Informasi legal Ragequit Arcade: penerbit situs, nomor registrasi usaha, penanggung jawab publikasi, hosting, hak kekayaan intelektual, dan kontak.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "heading": "Penerbit situs web",
+          "paragraphs": [
+            "Laurent Valard (Valtech Services)",
+            "Usaha perseorangan (micro-enterprise)",
+            "295 Allée des Micocouliers, 04220 Sainte-Tulle, France",
+            "SIREN: 994 273 118 — SIRET: 994 273 118 00012",
+            "PPN UE: FR11994273118",
+            "RCS: 994 273 118 R.C.S. Manosque",
+            "Email: hello@ragequit-arcade.com"
+          ]
+        },
+        {
+          "heading": "Penanggung jawab publikasi",
+          "paragraphs": [
+            "Laurent Valard"
+          ]
+        },
+        {
+          "heading": "Hosting",
+          "paragraphs": [
+            "Situs web: Vercel Inc., 340 Pine Street Suite 701, San Francisco, CA 94104, United States — https://vercel.com",
+            "Database dan akun: Supabase Inc., 970 Toa Payoh North #07-04, Singapore 318992 — server berlokasi di Uni Eropa (Frankfurt, Jerman) — https://supabase.com"
+          ]
+        },
+        {
+          "heading": "Kekayaan intelektual",
+          "paragraphs": [
+            "Game, teks, visual, logo, dan elemen merek yang diterbitkan di situs web ini adalah milik Valtech Services, kecuali dinyatakan lain, dan dilindungi oleh hukum kekayaan intelektual. Beberapa elemen grafis dan suara berasal dari pustaka yang dirilis ke domain publik (CC0). Segala bentuk reproduksi, penyajian, atau pemanfaatan situs atau game-nya, baik seluruhnya maupun sebagian, tanpa izin tertulis sebelumnya dilarang."
+          ]
+        },
+        {
+          "heading": "Data pribadi",
+          "paragraphs": [
+            "Cara kami mengumpulkan dan melindungi data pribadi dijelaskan dalam Kebijakan Privasi dan Kebijakan Cookie kami."
+          ]
+        },
+        {
+          "heading": "Kontak",
+          "paragraphs": [
+            "Untuk pertanyaan apa pun terkait situs web ini, silakan gunakan halaman kontak kami atau kirim email ke hello@ragequit-arcade.com."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "label": "Legal",
+      "title": "Kebijakan Privasi",
+      "description": "Data apa yang dikumpulkan Ragequit Arcade, untuk apa, siapa yang memprosesnya, berapa lama disimpan, dan hak-hakmu berdasarkan GDPR.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "paragraphs": [
+            "Kebijakan Privasi ini menjelaskan informasi apa yang dikumpulkan Ragequit Arcade saat kamu menggunakan ragequit-arcade.com (\"Situs\"), mengapa kami mengumpulkannya, siapa yang memprosesnya, dan apa saja hak-hakmu. Pengendali data adalah Laurent Valard, Valtech Services, 295 Allée des Micocouliers, 04220 Sainte-Tulle, France (hello@ragequit-arcade.com)."
+          ]
+        },
+        {
+          "heading": "Informasi yang kami kumpulkan",
+          "paragraphs": [
+            "Kami mengumpulkan sesedikit mungkin:"
+          ],
+          "list": [
+            "Statistik penggunaan (milik kami sendiri, bukan Google Analytics): halaman yang dilihat, game yang dimulai dan diselesaikan, skor, jenis perangkat, situs web asal kunjunganmu, dan pengenal acak yang disimpan di browser-mu untuk menghitung kunjungan unik. Pengenal ini tidak berisi nama, email, maupun alamat IP.",
+            "Negara: hanya jika kamu menerima cookie non-esensial, browser-mu menanyakan negaramu kepada layanan ipwho.is berdasarkan alamat IP-mu. Kami hanya menyimpan kode negara, tidak pernah alamat IP.",
+            "Data akun: jika kamu masuk dengan Google, kami menerima alamat email-mu dan membuat nama pengguna. Kami menyimpan skormu, suka dan tidak suka-mu pada game, dan, untuk game dengan progres, data permainanmu yang tersimpan.",
+            "Pesan: apa yang kamu kirim kepada kami melalui formulir kontak atau tombol \"laporkan masalah\".",
+            "Data yang disimpan di perangkatmu: pengaturan, skor terbaik, dan progres game-mu disimpan di penyimpanan lokal browser-mu dan tidak pernah meninggalkan perangkatmu kecuali kamu sudah masuk."
+          ]
+        },
+        {
+          "heading": "Mengapa kami menggunakannya",
+          "paragraphs": [
+            "Kami menggunakan informasi ini untuk:"
+          ],
+          "list": [
+            "menjalankan Situs dan game-nya, serta memperbaiki bug (kepentingan yang sah);",
+            "memahami game mana yang dimainkan, untuk memperbaikinya dan memilih game berikutnya (kepentingan yang sah; negara hanya dengan persetujuanmu);",
+            "menyimpan akun, skor, entri papan peringkat, dan data permainanmu (pelaksanaan layanan yang kamu minta);",
+            "membalas pesanmu (kepentingan yang sah);",
+            "menampilkan iklan yang membuat game tetap gratis, hanya setelah kamu menyetujui iklan berbasis cookie."
+          ]
+        },
+        {
+          "heading": "Iklan",
+          "paragraphs": [
+            "Situs dapat menampilkan iklan yang disajikan oleh mitra periklanan khusus untuk game web. Skrip iklan hanya dimuat oleh Situs setelah kamu menerima cookie non-esensial, dan tidak pernah di dalam game itu sendiri. Iklan video di dalam game selalu opsional: kamu yang memilih untuk menontonnya, misalnya untuk melanjutkan setelah game over. Saat ada mitra periklanan yang aktif, namanya disebutkan di sini dan di Kebijakan Cookie kami, dengan tautan ke kebijakan privasinya sendiri."
+          ]
+        },
+        {
+          "heading": "Siapa yang memproses datamu",
+          "paragraphs": [
+            "Kami tidak menjual datamu. Kami hanya membagikannya kepada penyedia yang diperlukan untuk menjalankan Situs:"
+          ],
+          "list": [
+            "Vercel Inc. (hosting situs web);",
+            "Supabase Inc. (database, akun, dan statistik, server di Uni Eropa, Frankfurt);",
+            "Google (masuk dengan Google, hanya jika kamu memilih untuk masuk);",
+            "Google Ireland Ltd (platform pengelolaan persetujuan untuk pengunjung di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss: menampilkan pesan persetujuan dan menyimpan pilihanmu);",
+            "ipwho.is (pencarian negara, hanya dengan persetujuanmu)."
+          ]
+        },
+        {
+          "heading": "Berapa lama kami menyimpannya",
+          "paragraphs": [
+            "Statistik penggunaan disimpan hingga 25 bulan. Data akun, skor, dan data permainan disimpan selama akunmu masih ada; skor di papan peringkat tetap terlihat sampai kamu meminta kami menghapus akunmu. Pesan kontak disimpan hingga 3 tahun setelah komunikasi terakhir kita."
+          ]
+        },
+        {
+          "heading": "Hak-hakmu",
+          "paragraphs": [
+            "Berdasarkan GDPR, kamu dapat mengakses, mengoreksi, atau menghapus datamu, menolak penggunaannya, meminta portabilitasnya, dan menarik persetujuanmu kapan saja (tautan \"Kelola cookie\" di footer). Untuk menggunakan hak-hak ini, kirim email ke hello@ragequit-arcade.com; kami akan membalas dalam waktu satu bulan. Kamu juga dapat mengajukan pengaduan kepada otoritas perlindungan data Prancis, CNIL (www.cnil.fr)."
+          ]
+        },
+        {
+          "heading": "Anak-anak",
+          "paragraphs": [
+            "Situs ini ditujukan untuk khalayak umum. Pembuatan akun hanya untuk orang berusia 15 tahun ke atas, atau yang lebih muda dengan persetujuan orang tua. Kami tidak dengan sengaja mengumpulkan data pribadi dari anak-anak di bawah 13 tahun."
+          ]
+        },
+        {
+          "heading": "Perubahan",
+          "paragraphs": [
+            "Kami memperbarui kebijakan ini saat praktik kami berubah. Tanggal di bagian atas halaman menunjukkan versi terbaru."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "label": "Legal",
+      "title": "Ketentuan Penggunaan",
+      "description": "Ketentuan penggunaan Ragequit Arcade: layanan, akun, papan peringkat dan fair play, penggunaan yang diizinkan, iklan, tanggung jawab, dan hukum yang berlaku.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "paragraphs": [
+            "Ketentuan Penggunaan ini berlaku untuk ragequit-arcade.com (\"Situs\"), yang diterbitkan oleh Valtech Services. Dengan menggunakan Situs, kamu menerima ketentuan ini."
+          ]
+        },
+        {
+          "heading": "Layanan",
+          "paragraphs": [
+            "Ragequit Arcade menyediakan game browser gratis untuk hiburan pribadi dan non-komersial. Game, fitur, dan mode dapat berubah, ditingkatkan, atau dihapus kapan saja."
+          ]
+        },
+        {
+          "heading": "Akun",
+          "paragraphs": [
+            "Akun bersifat opsional dan dibuat dengan masuk menggunakan Google. Kamu bertanggung jawab atas apa yang terjadi di akunmu. Nama pengguna tidak boleh menyinggung, menyesatkan, atau meniru orang lain; kami dapat mengubah atau menghapus nama pengguna yang melanggar aturan ini."
+          ]
+        },
+        {
+          "heading": "Papan peringkat dan fair play",
+          "paragraphs": [
+            "Papan peringkat hanya menghitung skor dari pemain yang sudah masuk. Agar tetap adil:"
+          ],
+          "list": [
+            "jangan gunakan cheat, bot, skrip, atau file game yang dimodifikasi;",
+            "jangan memanfaatkan bug untuk menggelembungkan skor; laporkan saja kepada kami;",
+            "kami dapat menghapus skor apa pun yang kami anggap tidak wajar, dan menangguhkan akun jika terjadi penyalahgunaan berulang."
+          ]
+        },
+        {
+          "heading": "Penggunaan yang diizinkan",
+          "paragraphs": [
+            "Kamu tidak boleh:"
+          ],
+          "list": [
+            "menyalin, mendistribusikan ulang, menyematkan, atau memodifikasi game atau Situs tanpa izin tertulis;",
+            "menggunakan sistem otomatis yang mengakses Situs melebihi penggunaan wajar oleh manusia;",
+            "mencoba mendapatkan akses tanpa izin ke bagian mana pun dari Situs, database-nya, atau akun pemain lain."
+          ]
+        },
+        {
+          "heading": "Iklan",
+          "paragraphs": [
+            "Situs dapat menampilkan iklan. Iklan video berhadiah di dalam game bersifat opsional, dan bonus yang diberikannya (misalnya kesempatan kedua) tidak memiliki nilai uang."
+          ]
+        },
+        {
+          "heading": "Kekayaan intelektual",
+          "paragraphs": [
+            "Game dan konten Situs adalah milik Valtech Services atau pemberi lisensinya dan dilindungi oleh hukum kekayaan intelektual."
+          ]
+        },
+        {
+          "heading": "Tanggung jawab",
+          "paragraphs": [
+            "Situs disediakan \"sebagaimana adanya\". Kami berusaha sebaik mungkin agar Situs tetap tersedia dan bebas bug, tetapi kami tidak dapat menjamin bahwa Situs akan selalu berjalan tanpa gangguan atau kesalahan, maupun bahwa skor atau data permainan tidak akan pernah hilang. Sejauh diizinkan oleh hukum, kami tidak bertanggung jawab atas kerugian tidak langsung yang timbul dari penggunaan Situs."
+          ]
+        },
+        {
+          "heading": "Hukum yang berlaku",
+          "paragraphs": [
+            "Ketentuan ini diatur oleh hukum Prancis. Jika kamu adalah konsumen, kamu tetap mendapatkan perlindungan dari aturan wajib di negara tempat tinggalmu. Jika terjadi perselisihan, silakan hubungi kami terlebih dahulu: kami akan berusaha mencari solusi secara kekeluargaan."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "label": "Legal",
+      "title": "Kebijakan Cookie",
+      "description": "Cara Ragequit Arcade menggunakan cookie dan penyimpanan lokal: cookie esensial, pengukuran, iklan, pihak ketiga, dan cara mengubah pilihanmu.",
+      "updated": "November 2026",
+      "sections": [
+        {
+          "paragraphs": [
+            "Kebijakan Cookie ini menjelaskan bagaimana Ragequit Arcade (Valtech Services) menggunakan cookie dan teknologi serupa seperti penyimpanan lokal di ragequit-arcade.com, serta pilihan yang kamu miliki."
+          ]
+        },
+        {
+          "heading": "Apa itu cookie?",
+          "paragraphs": [
+            "Cookie adalah file kecil yang disimpan di perangkatmu saat kamu mengunjungi situs web. Penyimpanan lokal bekerja dengan cara serupa dan memungkinkan situs mengingat informasi di browser-mu. Dalam kebijakan ini, \"cookie\" mencakup keduanya."
+          ]
+        },
+        {
+          "heading": "Apa yang kami gunakan",
+          "paragraphs": [
+            "Kami menggunakan kategori berikut:"
+          ],
+          "list": [
+            "Esensial (selalu aktif): pilihan cookie-mu, bahasamu, sesi masukmu, pengenal acak yang digunakan untuk statistik anonim milik kami sendiri, serta pengaturan dan progresmu di dalam game. Tanpa cookie ini, Situs tidak dapat berfungsi dengan baik.",
+            "Pengukuran (hanya dengan persetujuanmu): mencari negaramu dengan layanan ipwho.is, supaya kami tahu dari mana pemain kami berasal.",
+            "Iklan (hanya dengan persetujuanmu): cookie yang dipasang oleh mitra periklanan kami untuk menampilkan iklan dan mengukurnya. Tidak ada skrip iklan yang dimuat sebelum kamu menerima, dan tidak ada yang pernah dimuat di dalam game."
+          ]
+        },
+        {
+          "heading": "Pihak ketiga",
+          "paragraphs": [
+            "Kami tidak menggunakan Google Analytics. Google hanya terlibat dalam dua kasus: jika kamu memilih untuk masuk dengan Google, dan, bagi pengunjung di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss, melalui platform pengelolaan persetujuannya (bersertifikat di bawah IAB Transparency and Consent Framework), yang menampilkan pesan persetujuan dan mencatat pilihanmu. Saat ada mitra periklanan yang aktif, namanya disebutkan dalam kebijakan ini dengan tautan ke kebijakan cookie dan privasinya sendiri."
+          ]
+        },
+        {
+          "heading": "Pilihanmu",
+          "paragraphs": [
+            "Pada kunjungan pertamamu, pesan persetujuan memungkinkanmu menerima semua cookie atau hanya menyimpan yang esensial. Di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss, pesan ini disediakan oleh platform pengelolaan persetujuan bersertifikat milik Google; di tempat lain, ini adalah banner kami sendiri. Tidak ada cookie opsional yang dipasang sebelum kamu memilih. Kamu dapat berubah pikiran kapan saja melalui tautan \"Kelola cookie\" di footer, yang akan memunculkan kembali pesan tersebut.",
+            "Kamu juga dapat menghapus cookie dan data situs dari pengaturan browser-mu; progres game lokalmu akan hilang jika kamu belum masuk."
+          ]
+        },
+        {
+          "heading": "Perubahan",
+          "paragraphs": [
+            "Kami memperbarui kebijakan ini saat layanan yang kami gunakan berubah. Tanggal di bagian atas halaman menunjukkan versi terbaru."
+          ]
+        },
+        {
+          "heading": "Kontak",
+          "paragraphs": [
+            "Pertanyaan tentang cookie: hello@ragequit-arcade.com."
           ]
         }
       ]
