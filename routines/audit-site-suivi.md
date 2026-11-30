@@ -44,4 +44,4 @@ Statuts : `proposé`, `lancé` (demandé par Laurent), `fait`, `refusé` (ne jam
 | A-036 | 2026-11-30 | Page anglaise affichée à moitié dans la dernière langue visitée (textes d'interface restés en fr/de/id après /fr puis /) | langues, joueurs | proposé | 2026-11-30 | rq_lang dans localStorage ; main.jsx / LangSync (App.jsx) ne repassent pas les textes en en |
 | A-037 | 2026-11-30 | Pied de page mobile : liens texte de 22 px de haut | joueurs, accessibilité | proposé | 2026-11-30 | .footer__link |
 | A-038 | 2026-11-30 | Pages traduites ~30 % plus lourdes : fichier de langue avec le texte complet des 29 articles (ru 130 Ko gzip) | performance, langues | proposé | 2026-11-30 | sortir le contenu des articles traduits comme A-019 |
-| A-039 | 2026-11-30 | Titre « Blog | Ragequit Arcade » identique dans 10 langues | SEO | proposé | 2026-11-30 | pageHead.js |
+| A-039 | 2026-11-30 | Titre « Blog \| Ragequit Arcade » identique dans 10 langues | SEO | proposé | 2026-11-30 | pageHead.js |
