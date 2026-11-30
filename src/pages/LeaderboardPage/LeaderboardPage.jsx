@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import './LeaderboardPage.css'
 import { track } from '../../lib/analytics'
 import { thumbImg } from '../../lib/thumb'
+import { inCategory } from '../../data/gameLists'
 
 /*
   LeaderboardPage
@@ -79,13 +80,13 @@ function GamePicker({ games, categories, t }) {
 
   // Seules les catégories qui contiennent au moins un jeu sont proposées.
   const chips = useMemo(() => {
-    const used = new Set(games.map(g => g.category))
+    const used = new Set(games.flatMap(g => [g.category, ...(g.alsoIn || [])]))
     return categories.filter(c => c.id !== 'all' && used.has(c.id))
   }, [games, categories])
 
   const q = query.trim().toLowerCase()
   const visible = games.filter(g =>
-    (category === 'all' || g.category === category) &&
+    (category === 'all' || inCategory(g, category)) &&
     (!q || g.title.toLowerCase().includes(q))
   )
   const catLabel = (id) => chips.find(c => c.id === id)?.label || id

@@ -19,6 +19,7 @@ import NotFoundPage from '../NotFoundPage/NotFoundPage'
 import './MobileGamePage.css'
 import { teaser } from '../../lib/paragraphs'
 import { watchVisibleViewport } from '../../lib/visibleViewport'
+import { relatedGames } from '../../data/gameLists'
 
 export default function MobileGamePage() {
   const games = useGames()
@@ -308,7 +309,7 @@ if (d.type.endsWith('_SCORE')) {
 
   // A-017 : 6 suggestions sous le lecteur (au lieu de 12), pour que le texte
   // du jeu arrive dans le premier écran et demi ; lien « More games » ensuite.
-  const related = games.filter(g => g.id !== game.id).slice(0, 6)
+  const related = relatedGames(games, game, 6) // A-027
 
   /* ---- MODE JEU : plein écran simulé ---- */
   if (playing) {

@@ -19,6 +19,8 @@ import { useGameBridge } from '../../lib/gameBridge'
 import AdSlot from '../../components/AdSlot'
 import './GamePage.css'
 import { thumbImg } from '../../lib/thumb'
+import { relatedGames } from '../../data/gameLists'
+import { teaser } from '../../lib/paragraphs'
 
 export default function GamePage() {
   const [isMobile] = useState(() => window.innerWidth < 768)
@@ -267,7 +269,8 @@ async function saveVirusLabCloud(){
 
   if(!game) return <NotFoundPage />
 
-  const related = games.filter(g => g.id !== game.id).slice(0, 12)
+  // A-027 : suggestions propres à ce jeu (même catégorie, tags communs, récents).
+  const related = relatedGames(games, game, 12)
 
   return (
     <div className="gamepage">
@@ -323,6 +326,14 @@ async function saveVirusLabCloud(){
               </div>
             </div>
           </div>
+          {/* A-029 : accroche du jeu dans le premier écran desktop, lien vers le texte complet. */}
+          <div className="gamepage__intro">
+            <p className="gamepage__intro-text">{teaser(game.description, 300)}</p>
+            <a href="#about" className="gamepage__intro-more"
+              onClick={e => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); track('game_read_more', { game_id: game.id }) }}>
+              {t('seo.readMore')} ↓
+            </a>
+          </div>
           <AdSlot slot="below" className="gamepage__ad gamepage__ad--below" />
           {related.length > 0 && (
             <div className="gamepage__related">
@@ -348,7 +359,7 @@ async function saveVirusLabCloud(){
           </div>
         </aside>
       </div>
-      <SeoBlock type="game" data={game.seo ? { ...game.seo, id: game.id, description: game.description, controls: game.controls, author: game.author, title: game.title } : null} />
+      <SeoBlock type="game" id="about" data={game.seo ? { ...game.seo, id: game.id, description: game.description, controls: game.controls, author: game.author, title: game.title } : null} />
       {reportOpen && (
         <div className="gamepage__report-overlay" onClick={() => { setReportOpen(false); setReportSent(false) }}>
           <div className="gamepage__report" onClick={e => e.stopPropagation()}>

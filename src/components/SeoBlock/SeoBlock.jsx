@@ -5,6 +5,7 @@ import { blogImg } from '../../lib/thumb'
 import { track } from '../../lib/analytics'
 import { useTranslation } from 'react-i18next'
 import './SeoBlock.css'
+import { gamesInCategory } from '../../data/gameLists'
 
 // Première phrase d'une description (pour la liste des jeux sur la home).
 function firstSentence(text) {
@@ -28,7 +29,7 @@ export default function SeoBlock({ type, data, id }) {
 
   // Jeux de la catégorie courante (pour la liste cliquable en page catégorie).
   const categoryGames = type === 'category' && data.id
-    ? games.filter(g => g.category === data.id)
+    ? gamesInCategory(games, data.id)
     : []
 
   // A-015 : guide du blog consacré à ce jeu (champ `game` des articles).

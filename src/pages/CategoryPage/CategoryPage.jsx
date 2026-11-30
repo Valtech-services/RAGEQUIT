@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { track } from '../../lib/analytics'
 import './CategoryPage.css'
 import { catImg } from '../../lib/thumb'
+import { gamesInCategory } from '../../data/gameLists'
 
 export default function CategoryPage() {
   const games = useGames()
@@ -30,7 +31,7 @@ export default function CategoryPage() {
 
   if(!category) return <NotFoundPage />
 
-  const catGames  = games.filter(g => g.category === id)
+  const catGames  = gamesInCategory(games, id)
   const otherCats = categories.filter(c => c.id !== 'all' && c.id !== id)
   const catIcons  = { arcade:'🕹️', puzzle:'🧩', clicker:'👆', runner:'🏃', sports:'⚽' }
 
