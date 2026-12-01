@@ -504,7 +504,7 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt);
-const isTouch = ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+const isTouch = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)').matches : ('ontouchstart' in window);
 if (!isTouch) document.body.classList.add('desk');
 const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function post(msg) { try { window.parent && window.parent !== window && window.parent.postMessage(msg, '*'); } catch (e) {} }
@@ -1179,10 +1179,10 @@ class Rig {
 const V = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
 const ARMS = {
   stance: { up: V(0.42, -0.62, 0.66), fore: V(0.1, -0.28, 1) },
-  tuck: { up: V(0.16, -0.5, 0.85), fore: V(-0.22, 0.12, 0.97) },    // armature frame: hands forward, in front of the face
+  tuck: { up: V(0.22, -0.5, 0.84), fore: V(0.02, 0.12, 0.99) },    // armature frame: hands forward, in front of the face
   win: { up: V(0.38, 0.92, 0.05), fore: V(0.12, 1, 0.12) },
 };
-const POLE = { stance: V(0.12, -0.82, -0.56), tuck: V(0.3, -0.06, -0.95), win: V(0.25, 0.95, -0.1) }; // schuss: poles go back outside the thighs
+const POLE = { stance: V(0, -0.82, -0.56), tuck: V(0, -0.04, -1), win: V(0, 0.95, -0.1) }; // both poles stay parallel
 function mirror(v, s) { return s === 'Left' ? v.clone() : new THREE.Vector3(-v.x, v.y, v.z); }
 function mixDir(a, b, t) { return a.clone().lerp(b, t).normalize(); }
 
@@ -1262,17 +1262,16 @@ function recolorMaterial(mat) {
         '  float boot = 1.0 - step(0.205, hf), glove = step(0.72, lf) * step(0.4, hf) * (1.0 - step(0.6, hf)) * (1.0 - head);',
         '  float body = (1.0 - head) * (1.0 - boot) * (1.0 - glove);',
         '  float lum = dot(c0, vec3(0.299, 0.587, 0.114)); vec3 ya = vec3(0.18 + mx * 0.95), db = vec3(0.72 + mx * 4.5);',
-        '  c = mix(c, uSuit * ya, yel * body * uSuitOn);',
+        '  { vec3 b = mix(c0, uBase * min(db, vec3(1.6)), uBaseOn); vec3 a = mix(c0, uSuit * ya, uSuitOn); c = mix(c, mix(b, a, smoothstep(0.0, 0.6, yel)), body); }',
         '  c = mix(c, uMask * ya, yel * gog * uMaskOn);',
         '  c = mix(c, uStripe * ya, yel * helm * uShellOn);',
         '  c = mix(c, uGlove * clamp(0.62 + lum * 2.2, 0.0, 1.15), glove * uGloveOn);',
         '  c = mix(c, uBootAcc * ya, yel * boot * uBootOn);',
-        '  c = mix(c, uBase * db, dk * body * uBaseOn);',
         '  c = mix(c, uShell * db, dk * helm * uShellOn);',
         '  c = mix(c, uBoot * db, dk * boot * uBootOn);',
         '  diffuseColor.rgb = c; }'].join('\n'));
   };
-  mat.customProgramCacheKey = () => 'sc-skin3';
+  mat.customProgramCacheKey = () => 'sc-skin4';
 }
 const eqOf = (k) => SLOTS[k].find((x) => x.id === PROF[k].eq) || SLOTS[k][0];
 function applyLoadout() {
@@ -1662,7 +1661,7 @@ function showResults(dsq) {
   if (CHAL && CHAL.pi === S.pi && CHAL.hard === S.hard && !dsq) tag.textContent += S.final < CHAL.t ? '  ·  CHALLENGE BEATEN' : '  ·  CHALLENGE ' + fmt(CHAL.t);
   const m = dsq ? 0 : medalFor(S.final, P);
   ['mB', 'mS', 'mG'].forEach((id, k) => { $(id).classList.remove('won'); setTimeout(() => $(id).classList.toggle('won', m >= k + 1), 200 + k * 180); });
-  $('overMedal').style.display = dsq ? 'none' : 'flex';
+  $('overMedal').style.display = 'none';
   $('stBest').textContent = pb ? fmt(pb.t) : '-';
   $('stSpeed').textContent = Math.round(S.topSpeed * 3.6);
   $('stGates').textContent = S.passed + '/' + C.gates.length;
