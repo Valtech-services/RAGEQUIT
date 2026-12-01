@@ -431,6 +431,20 @@ export const posts = [
       metaDescription: "A tips guide for QUADSHOCK, the free neon connect four game: center control, double threats, defending when the CPU opens, TRIO rounds and CROSS SHOCK.",
     },
   },
+  {
+    slug: 'slalom-cup-tips',
+    game: 'slalom-cup',
+    category: 'guides',
+    title: "SLALOM CUP Tips: How to Win Hundredths in Giant Slalom",
+    date: '2026-12-01',
+    author: 'Ragequit Arcade',
+    excerpt: "SLALOM CUP is a 3D giant slalom race against the clock on five pistes. Learn how to take each gate early, when to tuck and when to carve, how to avoid the nets, which skis to build first and how to climb the leaderboards in Classic and Hard.",
+    image: '/blog/slalom-cup-tips.jpg',
+    seo: {
+      title: "SLALOM CUP Tips: Faster Giant Slalom Runs | Ragequit Arcade",
+      metaDescription: "A tips guide for SLALOM CUP, the free 3D ski racing game: racing line, when to tuck, Classic and Hard rules, the five pistes, skis and the workshop.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.

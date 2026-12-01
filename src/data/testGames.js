@@ -28,32 +28,6 @@ export const testGames = [
     notes: 'Roguelite mage. Mobile-first 9:16.'
   },
   {
-    id: 'city-runner',
-    title: 'City Runner',
-    description: 'Runner 3D dans une megapole volante : esquive, saute, combos, 9 vehicules.',
-    thumbnail: '/thumbnails/city-runner.jpg',
-    category: 'arcade',
-    orientation: 'portrait',
-    file: '/games/city-runner.html',
-    notes: 'Three.js. Score CITY_RUNNER_SCORE, mode classic. Mettre DEBUG_MAX_CREDITS a true pour tester tous les vehicules.'
-  },
-  {
-    id: 'slalom-cup',
-    title: 'SLALOM CUP',
-    description: 'Slalom géant 3D (Three.js), rendu réaliste sans néon, version 2 : 5 pistes avec mini-carte et classement au temps, modes CLASSIC (porte manquée = +2 s, disqualifié à la 3e) et HARD (une porte manquée = disqualifié), chacun avec son propre classement. Pouce pour tourner (relâcher = le skieur va tout droit, plus de bascule), bouton SCHUSS (position de vitesse, tourne moins bien), son « ding » à chaque porte et son grave si ratée, filet = chute et retour après la dernière porte validée (le chrono tourne), RETRY en un tap. Pièces d\'or à chaque course ; SHOP : 6 paires de skis à fabriquer à l\'atelier (vitesse, virage et accélération en %, 100 % pour LEGEND, fabrication de 2 min à 8 h, pub pour accélérer) et couleurs séparées pour les skis (noirs au départ, bicolores), la combinaison (motifs et base, mêmes 15 couleurs dont le noir), le casque, le masque, les gants, les chaussures et les bâtons, avec une caméra qui cadre la partie choisie. Décor : neige damée scintillante, nuages, télésiège, spectateurs, drapeaux, tableau de chronométrage.',
-    thumbnail: '/thumbnails/slalom-cup.jpg',
-    category: 'challenge',
-    orientation: 'portrait',
-    file: '/games/slalom-cup.html',
-    notes: 'Three.js 0.160. Score SLALOM_CUP_SCORE = -centièmes (pénalités comprises), mode = id de la piste (green-valley, pine-ridge, glacier-run, black-couloir, sunset-giant) ou id + « -hard » pour le mode Hard, envoyé à chaque arrivée. Pubs (toutes au choix) : revive après disqualification (retour à la dernière porte, context revive), double pièces à l\'arrivée (context double_coins), accélération de l\'atelier (context research, -1 h ou fin immédiate sous 1 h, 10 par jour). Progression (pièces, skis, 8 catégories de couleurs, fabrication en cours) en localStorage et en ligne via RH_SAVE (progress = total des pièces gagnées). Tactile : glisser le doigt n\'importe où (vitesse de virage, sans barre affichée, rappel « SLIDE ANYWHERE TO TURN » sur les 3 premières courses), bouton SCHUSS maintenu (70 px, à droite ou à gauche au choix dans la pause et l\'écran réglages) ; clavier : flèches / A-D / Q-D, Espace ou flèche bas = schuss, R = retry, P = pause. Pause : RESUME, RETRY, SOUND ON/OFF, MUSIC ON/OFF, SCHUSS BUTTON LEFT/RIGHT, MENU ; mêmes réglages via la roue dentée du menu. Musique CC0 (une boucle par piste + thème du menu). Fantôme et temps intermédiaires du record par piste et par mode, médaille sur la carte d\'une piste seulement si le joueur connecté est 1er, 2e ou 3e du classement de cette piste et de ce mode (RH_RANK_REQUEST / RH_RANK), sinon seulement son temps. Défi ami par lien (sc_p, sc_t, sc_h). Panneau Credits (modèle TRELLIS.2, MIT). Pour tester : #sctest expose window.SC_TEST (auto(), start(), go(), retry(), piste(i), hard(on), warp(d), miss(), crash(), dsq(), simulate(i, tier), profile(o), garage(on, tab : skis, skiCol, suit, suitBase, helmet, mask, gloves, boots, poles), state()).',
-    pr: 148,
-    extras: [
-      { label: 'Prompt miniature 1:1 (Gemini, 1024x1024)', text: 'A giant slalom ski racer in a tight matte black race suit with sharp bright yellow lightning stripes, black helmet with a yellow stripe and mirrored yellow goggles, carving hard around a red giant slalom gate panel on a sunny groomed alpine piste, body leaning deep into the turn with skis on edge, a tall curved plume of powder snow spraying out of the turn and catching the sunlight, a faint blue dye line in the snow, more red and blue gates going down the slope, snowy fir trees and orange safety nets along the sides, sharp white alpine peaks under a deep blue sky, crisp winter light, realistic sports photography style, low dynamic angle, square composition, no text, no letters, no logos' },
-      { label: 'Prompt image de blog 16:9 (Gemini, 1376x768)', text: 'Wide cinematic view of a giant slalom race course on a steep groomed alpine piste, a ski racer in a matte black race suit with bright yellow lightning stripes and mirrored yellow goggles carving at full speed between red and blue gate panels, long clean carving tracks curving behind him, a spray of powder snow out of the turn, a faint blue dye line weaving through the gates, orange safety nets and snow-laden fir trees lining the course, a start house with a red roof at the top and a finish arch far below, jagged white peaks and a clear blue winter sky, realistic sports photography, natural light, sharp detail, 16:9 wide composition, no text, no letters, no logos' },
-      { label: 'Prompt logo du jeu (Gemini, 1:1, palette propre au jeu)', text: 'Game logo wordmark reading exactly "SLALOM CUP" in bold heavy italic sporty capital letters, SLALOM on the first line in snow white with crisp glacier blue shading and a thin dark outline, CUP on the second line in white letters inside a slanted racing red banner, a red gate flag on the left and a blue gate flag on the right of CUP, a carved ski track swoosh curving under the whole word, small sparkles of powder snow, clean alpine sport broadcast style, pure solid black background, centered, square 1:1 composition, no other text. Palette: racing red, glacier blue and snow white' },
-    ],
-  },
-  {
     id: 'graviton',
     title: 'GRAVITON',
     description: 'Plateforme 3D néon à gravité sphérique (v2 confort : planètes deux fois plus grandes, caméra calme, décors qui s\'effacent devant le héros). Cours autour des planètes, double saut, dash et attaque tournoyante, rampes de lancement. Un monde par thème : gravité basse, geysers, glace qui glisse, rivières et cheminées de lave, lune en orbite. Ramasse les éclats (radar en haut à droite) pour ouvrir le portail, écrase les monstres animés et le boss The Comet ; les éclats débloquent 7 costumes sauvegardés sur le compte.',

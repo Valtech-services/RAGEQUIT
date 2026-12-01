@@ -7,5 +7,6 @@ import g6 from './games-6.js'
 import g7 from './games-7.js'
 import g8 from './games-8.js'
 import g9 from './games-9.js'
+import g10 from './games-10.js'
 
-export default { ...g1, ...g2, ...g3, ...g4, ...g5, ...g6, ...g7, ...g8, ...g9 }
+export default { ...g1, ...g2, ...g3, ...g4, ...g5, ...g6, ...g7, ...g8, ...g9, ...g10 }
