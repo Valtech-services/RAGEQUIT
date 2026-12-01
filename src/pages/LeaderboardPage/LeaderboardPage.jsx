@@ -39,7 +39,8 @@ const MONUMENT_NAMES = {
 }
 
 // Libellé lisible d'un mode, selon le jeu.
-function modeLabel(m, t) {
+function modeLabel(m, t, game) {
+  if (game?.modeLabels?.[m]) return game.modeLabels[m]
   if (MONUMENT_NAMES[m]) return MONUMENT_NAMES[m]
   if (m === 'survival') return t('leaderboard.survival')
   if (m === 'classic')  return t('leaderboard.classic')
@@ -271,7 +272,7 @@ function GameBoard({ game, t }) {
             <button key={m}
               className={`lbpage__mode-tab ${mode === m ? 'is-active' : ''}`}
               onClick={() => { track('leaderboard_mode_change', { game_id: game.id, props: { mode: m } }); setMode(m) }}>
-              {modeLabel(m, t)}
+              {modeLabel(m, t, game)}
             </button>
           ))}
         </div>
