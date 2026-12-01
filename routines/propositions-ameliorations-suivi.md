@@ -1,6 +1,6 @@
 # Registre des propositions d'amélioration de jeux
 
-Mémoire de la routine `routines/propositions-ameliorations.md`. Une ligne par proposition (la plus récente en bas). Les numéros (`<ID>-<n>`) ne sont jamais réutilisés.
+Mémoire de la routine `routines/propositions-ameliorations.md`. Page de rapport (Artifact) : https://claude.ai/artifact/CyZw2eHzYR2jr5kY2vXJyw (créée le 2026-12-01, republier à la même adresse). Une ligne par proposition (la plus récente en bas). Les numéros (`<ID>-<n>`) ne sont jamais réutilisés.
 
 Statuts : `proposé` (attend Laurent), `validé` (à appliquer), `refusé` (ne jamais reproposer), `fait (PR #n)`. Un jeu que Laurent ne veut plus voir modifié est inscrit dans « Jeux exclus ».
 
