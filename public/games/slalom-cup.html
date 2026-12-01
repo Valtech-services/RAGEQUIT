@@ -184,7 +184,9 @@
   .ghead h3 { font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 1px; }
   .ghead .chip { font-size: 14px; }
   #bGClose { width: 34px; height: 34px; border-radius: 10px; border: 0; background: #e6edf5; font-size: 18px; font-weight: 900; color: var(--ink); }
-  #gTabs { margin: 10px 0 8px; }
+  #gTabs { margin: 10px 0 8px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  #gTabs::-webkit-scrollbar { display: none; }
+  #gTabs button { flex: 0 0 auto; padding: 8px 10px; }
   #gList { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; }
   #gList::-webkit-scrollbar { display: none; }
   .gi { flex: 0 0 132px; border-radius: 14px; padding: 8px; background: #eef3f8; border: 2px solid transparent; text-align: left; color: var(--ink); }
@@ -192,7 +194,8 @@
   .gi.ski { flex-basis: 150px; }
   .gi .sw { height: 38px; border-radius: 9px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
   .gi h5 { margin-top: 6px; font-size: 12px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; }
-  .gi .st { margin-top: 4px; font-size: 9px; font-weight: 900; letter-spacing: 1px; color: #50627a; }
+  .gi .st { margin-top: 4px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 900; letter-spacing: 1px; color: #50627a; }
+  .gi .st span { color: var(--ink); font-variant-numeric: tabular-nums; }
   .gi .bar { height: 5px; border-radius: 3px; background: #d5dee9; margin-top: 2px; overflow: hidden; }
   .gi .bar b { display: block; height: 100%; background: linear-gradient(90deg, var(--gate), var(--race)); }
   .gi .act { margin-top: 7px; width: 100%; border: 0; border-radius: 9px; padding: 8px 4px; font-size: 11px; font-weight: 900; letter-spacing: .8px; background: var(--ink); color: #fff; white-space: nowrap; }
@@ -285,9 +288,9 @@
   <div class="panel">
     <div id="chal"></div>
     <div id="topRow">
-      <div class="seg" id="modeSeg"><button data-m="classic">CLASSIC</button><button data-m="hard" class="hard">HARD &middot; FIS</button></div>
+      <div class="seg" id="modeSeg"><button data-m="classic">CLASSIC</button><button data-m="hard" class="hard">HARD</button></div>
       <div id="coinChip"><i class="coin"></i><span id="coinsMenu">0</span></div>
-      <button id="bGarage">GARAGE<i></i></button>
+      <button id="bGarage">SHOP<i></i></button>
     </div>
     <div id="pistes"></div>
     <div id="tagline">Every gate counts. Every hundredth too.</div>
@@ -300,8 +303,8 @@
 <div class="ov" id="garage">
   <div class="panel">
     <div class="gcard">
-      <div class="ghead"><h3>GARAGE</h3><div class="chip"><i class="coin"></i><span id="coinsGarage">0</span></div><button id="bGClose" aria-label="Close">&times;</button></div>
-      <div class="seg" id="gTabs"><button data-t="skis" class="sel">SKIS</button><button data-t="suit">SUIT</button><button data-t="helmet">HELMET</button><button data-t="skiCol">SKI COLOR</button></div>
+      <div class="ghead"><h3>SHOP</h3><div class="chip"><i class="coin"></i><span id="coinsGarage">0</span></div><button id="bGClose" aria-label="Close">&times;</button></div>
+      <div class="seg" id="gTabs"></div>
       <div id="gList"></div>
       <div id="wshop"><span id="wsTxt"></span><button id="wsBtn">WATCH AD &middot; SKIP</button></div>
       <div id="gLogin"><span>Sign in to keep your coins and skis on every device</span><button id="bLogin">SIGN IN</button></div>
@@ -407,31 +410,66 @@ const PISTES = [
 ];
 
 /* Skis: built in the workshop with coins (one build at a time), a rewarded ad can skip time. */
-const SKIS = [
-  { name: 'CLUB',      price: 0,    build: 0,     drag: 1.00, turn: 1.00, accel: 0.00 },
-  { name: 'SPORT',     price: 120,  build: 120,   drag: 0.95, turn: 1.06, accel: 0.06 },
-  { name: 'RACE',      price: 350,  build: 900,   drag: 0.90, turn: 1.12, accel: 0.12 },
-  { name: 'PRO',       price: 800,  build: 3600,  drag: 0.85, turn: 1.18, accel: 0.18 },
-  { name: 'WORLD CUP', price: 1800, build: 10800, drag: 0.80, turn: 1.24, accel: 0.24 },
-  { name: 'LEGEND',    price: 4000, build: 28800, drag: 0.75, turn: 1.30, accel: 0.30 },
+const SKIS = [ // stats in %: physics are derived from them, the best skis are 100 % everywhere
+  { name: 'CLUB',      price: 0,    build: 0,     spd: 40,  trn: 45,  acc: 35 },
+  { name: 'SPORT',     price: 120,  build: 120,   spd: 48,  trn: 58,  acc: 50 },
+  { name: 'RACE',      price: 350,  build: 900,   spd: 63,  trn: 61,  acc: 68 },
+  { name: 'PRO',       price: 800,  build: 3600,  spd: 74,  trn: 79,  acc: 71 },
+  { name: 'WORLD CUP', price: 1800, build: 10800, spd: 89,  trn: 85,  acc: 92 },
+  { name: 'LEGEND',    price: 4000, build: 28800, spd: 100, trn: 100, acc: 100 },
 ];
+SKIS.forEach((s) => { s.drag = 1 - (s.spd - 40) / 60 * 0.25; s.turn = 1 + (s.trn - 45) / 55 * 0.3; s.accel = (s.acc - 35) / 65 * 0.3; });
 const SUITS = [
   { id: 'volt', name: 'VOLT', c: '#e3ff3a', price: 0 }, { id: 'red', name: 'RACING RED', c: '#e0263b', price: 80 },
   { id: 'ice', name: 'ICE BLUE', c: '#3fa9ff', price: 80 }, { id: 'white', name: 'ARCTIC', c: '#f2f5f8', price: 120 },
   { id: 'orange', name: 'BLAZE', c: '#ff7a1a', price: 120 }, { id: 'lime', name: 'LIME', c: '#5cff6a', price: 150 },
   { id: 'magenta', name: 'MAGENTA', c: '#ff3fa4', price: 180 }, { id: 'gold', name: 'GOLD', c: '#f2b705', price: 300 },
 ];
-const HELMETS = [
-  { id: 'black', name: 'MATTE BLACK', c: '#1a1d22', price: 0 }, { id: 'white', name: 'WHITE', c: '#f2f5f8', price: 60 },
-  { id: 'red', name: 'RED', c: '#d7263d', price: 60 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', price: 60 },
-  { id: 'orange', name: 'ORANGE', c: '#ff7a1a', price: 90 }, { id: 'silver', name: 'CHROME', c: '#c3ccd7', price: 140 },
-  { id: 'gold', name: 'GOLD', c: '#f2b705', price: 250 },
+const SUITBASES = [
+  { id: 'black', name: 'BLACK', c: '#15181d', price: 0 }, { id: 'graphite', name: 'GRAPHITE', c: '#3a404a', price: 70 },
+  { id: 'navy', name: 'NAVY', c: '#14233d', price: 70 }, { id: 'royal', name: 'ROYAL BLUE', c: '#1f3f8f', price: 110 },
+  { id: 'crimson', name: 'CRIMSON', c: '#8e1323', price: 110 }, { id: 'forest', name: 'FOREST', c: '#1d4a32', price: 110 },
+  { id: 'white', name: 'WHITE', c: '#e9edf2', price: 180 },
 ];
-const SKICOLS = [
-  { id: 'white', name: 'WHITE', c: '#f2f4f7', price: 0 }, { id: 'black', name: 'BLACK', c: '#1b1f27', price: 40 },
-  { id: 'red', name: 'RED', c: '#d7263d', price: 60 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', price: 60 },
-  { id: 'volt', name: 'VOLT', c: '#e3ff3a', price: 80 }, { id: 'orange', name: 'ORANGE', c: '#ff7a1a', price: 80 },
-  { id: 'gold', name: 'GOLD', c: '#f2b705', price: 200 },
+const HELMETS = [
+  { id: 'black', name: 'MATTE BLACK', c: '#1a1d22', s: null, price: 0 }, { id: 'white', name: 'WHITE', c: '#f2f5f8', s: '#d7263d', price: 60 },
+  { id: 'red', name: 'RED', c: '#d7263d', s: '#ffffff', price: 60 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', s: '#ffffff', price: 60 },
+  { id: 'orange', name: 'ORANGE', c: '#ff7a1a', s: '#15181d', price: 90 }, { id: 'silver', name: 'CHROME', c: '#c3ccd7', s: '#15181d', price: 140 },
+  { id: 'gold', name: 'GOLD', c: '#f2b705', s: '#15181d', price: 250 },
+];
+const MASKS = [
+  { id: 'volt', name: 'VOLT MIRROR', c: '#e3ff3a', price: 0 }, { id: 'gold', name: 'GOLD MIRROR', c: '#f2b705', price: 60 },
+  { id: 'ice', name: 'ICE MIRROR', c: '#3fa9ff', price: 60 }, { id: 'rose', name: 'ROSE', c: '#ff5fa0', price: 80 },
+  { id: 'orange', name: 'FIRE', c: '#ff7a1a', price: 80 }, { id: 'silver', name: 'SILVER', c: '#d5dde6', price: 100 },
+  { id: 'smoke', name: 'SMOKE', c: '#2a2f38', price: 100 },
+];
+const GLOVES = [
+  { id: 'black', name: 'BLACK', c: '#15181d', price: 0 }, { id: 'white', name: 'WHITE', c: '#eef2f6', price: 50 },
+  { id: 'red', name: 'RED', c: '#d7263d', price: 50 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', price: 50 },
+  { id: 'volt', name: 'VOLT', c: '#e3ff3a', price: 70 }, { id: 'orange', name: 'ORANGE', c: '#ff7a1a', price: 70 },
+];
+const BOOTS = [
+  { id: 'black', name: 'BLACK', c: '#15181d', s: null, price: 0 }, { id: 'white', name: 'WHITE', c: '#eef2f6', s: '#15181d', price: 80 },
+  { id: 'red', name: 'RED', c: '#d7263d', s: '#ffffff', price: 80 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', s: '#ffffff', price: 80 },
+  { id: 'orange', name: 'ORANGE', c: '#ff7a1a', s: '#15181d', price: 110 }, { id: 'gold', name: 'GOLD', c: '#f2b705', s: '#15181d', price: 200 },
+];
+const POLES = [
+  { id: 'chrome', name: 'CHROME', c: '#c9d2dc', price: 0 }, { id: 'black', name: 'BLACK', c: '#1b1f27', price: 40 },
+  { id: 'red', name: 'RED', c: '#d7263d', price: 50 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', price: 50 },
+  { id: 'volt', name: 'VOLT', c: '#e3ff3a', price: 60 }, { id: 'gold', name: 'GOLD', c: '#f2b705', price: 120 },
+];
+const SKICOLS = [ // black first: white skis vanish on the snow
+  { id: 'black', name: 'BLACK', c: '#1b1f27', c2: '#1b1f27', price: 0 }, { id: 'carbon', name: 'CARBON', c: '#23272f', c2: '#3a404a', pat: 'carbon', price: 60 },
+  { id: 'redblk', name: 'RED / BLACK', c: '#d7263d', c2: '#15181d', pat: 'split', price: 80 }, { id: 'blueblk', name: 'BLUE / BLACK', c: '#1f5fd1', c2: '#15181d', pat: 'split', price: 80 },
+  { id: 'voltblk', name: 'VOLT / BLACK', c: '#e3ff3a', c2: '#15181d', pat: 'split', price: 100 }, { id: 'whitered', name: 'WHITE / RED', c: '#f2f4f7', c2: '#d7263d', pat: 'split', price: 120 },
+  { id: 'orange', name: 'ORANGE FADE', c: '#ff7a1a', c2: '#15181d', pat: 'fade', price: 120 }, { id: 'gold', name: 'GOLD / BLACK', c: '#f2b705', c2: '#15181d', pat: 'split', price: 220 },
+];
+const SHOP_TABS = [ // tab id, label, profile slot, list, camera view
+  { t: 'skis', label: 'SKIS', view: 'feet' }, { t: 'skiCol', label: 'SKI COLOR', list: SKICOLS, view: 'feet' },
+  { t: 'suit', label: 'SUIT', list: SUITS, view: 'body' }, { t: 'suitBase', label: 'SUIT BASE', list: SUITBASES, view: 'body' },
+  { t: 'helmet', label: 'HELMET', list: HELMETS, view: 'head' }, { t: 'mask', label: 'MASK', list: MASKS, view: 'head' },
+  { t: 'gloves', label: 'GLOVES', list: GLOVES, view: 'hands' }, { t: 'boots', label: 'BOOTS', list: BOOTS, view: 'feet' },
+  { t: 'poles', label: 'POLES', list: POLES, view: 'body' },
 ];
 const AD_DAILY_CAP = 10;     // workshop skips per day
 
@@ -456,7 +494,7 @@ function fmt(t) {
 function fmtDur(s) { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m ? m + 'm ' + String(x).padStart(2, '0') + 's' : x + 's'; }
 function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 ['contextmenu', 'gesturestart', 'dblclick'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
-document.addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('#pistes, #gList, .panel')) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', (e) => { if (!e.target.closest || !e.target.closest('#pistes, #gList, #gTabs, .panel')) e.preventDefault(); }, { passive: false });
 
 /* ================= COURSE BUILDING ================= */
 function buildCourse(P) {
@@ -537,13 +575,21 @@ const MUTE = { v: load('sc_mute', false) };
 const keyOf = () => C.P.id + (S.hard ? '-hard' : '');
 
 /* ================= PROFILE + ONLINE SAVE (site bridge) ================= */
-const DEF_PROFILE = { v: 1, coins: 0, earned: 0, skis: { owned: [0], eq: 0 }, suit: { owned: ['volt'], eq: 'volt' }, helmet: { owned: ['black'], eq: 'black' }, skiCol: { owned: ['white'], eq: 'white' }, build: null, adDay: '', adCount: 0 };
+const SLOTS = { suit: SUITS, suitBase: SUITBASES, helmet: HELMETS, mask: MASKS, gloves: GLOVES, boots: BOOTS, poles: POLES, skiCol: SKICOLS };
+const DEF_PROFILE = { v: 2, coins: 0, earned: 0, skis: { owned: [0], eq: 0 }, build: null, adDay: '', adCount: 0 };
+for (const k in SLOTS) DEF_PROFILE[k] = { owned: [SLOTS[k][0].id], eq: SLOTS[k][0].id };
 function sanitize(p) {
   const d = JSON.parse(JSON.stringify(DEF_PROFILE));
   if (!p || typeof p !== 'object') return d;
   d.coins = Math.max(0, p.coins | 0); d.earned = Math.max(0, p.earned | 0);
-  for (const k of ['skis', 'suit', 'helmet', 'skiCol']) if (p[k] && Array.isArray(p[k].owned)) { d[k].owned = p[k].owned.slice(0, 20); d[k].eq = p[k].eq; }
+  if (p.skis && Array.isArray(p.skis.owned)) { d.skis.owned = p.skis.owned.filter((i) => SKIS[i]).slice(0, 10); d.skis.eq = p.skis.eq; }
+  if (!d.skis.owned.includes(0)) d.skis.owned.unshift(0);
   if (!d.skis.owned.includes(d.skis.eq)) d.skis.eq = 0;
+  for (const k in SLOTS) { // unknown ids are dropped, the free default is always owned
+    const ids = SLOTS[k].map((x) => x.id), src = p[k];
+    if (src && Array.isArray(src.owned)) d[k].owned = Array.from(new Set([ids[0], ...src.owned.filter((x) => ids.includes(x))]));
+    if (src && d[k].owned.includes(src.eq)) d[k].eq = src.eq;
+  }
   d.build = p.build && SKIS[p.build.tier] && p.build.end ? { tier: p.build.tier | 0, end: +p.build.end } : null;
   d.adDay = p.adDay || ''; d.adCount = p.adCount | 0;
   return d;
@@ -1000,7 +1046,7 @@ function drawBoard(force) {
   const txt = C.P.name + '|' + t + '|' + (S.mode === 'finish' && S.lastPB ? 1 : 0);
   if (!force && txt === B.last) return; B.last = txt;
   const g = B.c.getContext('2d'); g.fillStyle = '#0f1b2d'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#d7263d'; g.fillRect(0, 0, 512, 54);
-  g.fillStyle = '#fff'; g.font = '900 italic 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.P.name + (S.hard ? ' · FIS' : ''), 256, 28);
+  g.fillStyle = '#fff'; g.font = '900 italic 34px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.P.name + (S.hard ? ' · HARD' : ''), 256, 28);
   g.font = '900 120px system-ui, sans-serif'; g.fillStyle = S.mode === 'finish' && S.lastPB ? '#3ddc84' : '#f2b705'; g.fillText(t, 256, 160);
   B.tex.needsUpdate = true;
 }
@@ -1115,16 +1161,20 @@ function mirror(v, s) { return s === 'Left' ? v.clone() : new THREE.Vector3(-v.x
 function mixDir(a, b, t) { return a.clone().lerp(b, t).normalize(); }
 
 /* skis: code-built, top sheet drawn from the ski color and the model */
-function skiTopTex(col, tier) {
+function skiTopTex(sc, tier) {
   return canvasTex(256, 32, (c, w, h) => {
-    c.fillStyle = col; c.fillRect(0, 0, w, h);
-    const dark = ['#1b1f27', '#0f1b2d'].includes(col) || col === '#1f5fd1' || col === '#d7263d';
-    const acc = dark ? '#ffffff' : '#0f1b2d';
-    if (tier >= 1) { c.fillStyle = acc; c.fillRect(w * 0.1, h * 0.42, w * 0.6, h * 0.16); }
-    if (tier >= 2) { c.fillStyle = '#d7263d'; c.fillRect(w * 0.84, 0, w * 0.1, h); }
-    if (tier >= 3) { c.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 0; x < w * 0.7; x += 6) c.fillRect(x, 0, 2, h); }
-    if (tier >= 4) { c.fillStyle = '#f2b705'; c.fillRect(w * 0.1, 0, w * 0.6, h * 0.12); c.fillRect(w * 0.1, h * 0.88, w * 0.6, h * 0.12); }
-    if (tier >= 5) { c.fillStyle = '#f2b705'; c.font = '900 italic 20px system-ui'; c.textBaseline = 'middle'; c.fillText('LEGEND', w * 0.3, h / 2 + 1); }
+    const A = sc.c, B = sc.c2 || sc.c;
+    c.fillStyle = B; c.fillRect(0, 0, w, h);
+    if (sc.pat === 'split') { c.fillStyle = A; c.fillRect(w * 0.48, 0, w * 0.52, h); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(w * 0.47, 0, w * 0.012, h); }
+    else if (sc.pat === 'fade') { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, B); g.addColorStop(1, A); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    else if (sc.pat === 'carbon') { for (let x = 0; x < w; x += 4) for (let y = 0; y < h; y += 4) { c.fillStyle = (x + y) % 8 ? '#2e333c' : '#1a1e25'; c.fillRect(x, y, 4, 4); } }
+    else { c.fillStyle = A; c.fillRect(0, 0, w, h); }
+    const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
+    const acc = lum(B) < 0.5 ? '#ffffff' : '#0f1b2d';
+    if (tier >= 1) { c.fillStyle = acc; c.fillRect(w * 0.08, h * 0.44, w * 0.34, h * 0.12); }
+    if (tier >= 2) { c.fillStyle = '#d7263d'; c.fillRect(w * 0.86, 0, w * 0.06, h); }
+    if (tier >= 4) { c.fillStyle = '#f2b705'; c.fillRect(w * 0.08, 0, w * 0.34, h * 0.1); c.fillRect(w * 0.08, h * 0.9, w * 0.34, h * 0.1); }
+    if (tier >= 5) { c.fillStyle = '#f2b705'; c.font = '900 italic 18px system-ui'; c.textBaseline = 'middle'; c.fillText('LEGEND', w * 0.12, h / 2 + 1); }
   });
 }
 function makeSkis() {
@@ -1135,7 +1185,7 @@ function makeSkis() {
   shape.quadraticCurveTo(0.9, 0.025, 0.78, 0.022); shape.lineTo(-0.84, 0.022); shape.quadraticCurveTo(-0.9, 0.03, -0.92, 0.05); shape.lineTo(-0.93, 0.045); shape.quadraticCurveTo(-0.9, 0.0, -0.86, 0);
   const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.074, bevelEnabled: false, curveSegments: 6 });
   geo.translate(0, 0, -0.037); geo.rotateY(-Math.PI / 2);
-  const mats = [new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.35 }), new THREE.MeshStandardMaterial({ roughness: 0.3 })];
+  const mats = [new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.35 }), new THREE.MeshStandardMaterial({ roughness: 0.3 })];
   const bindGeo = new THREE.BoxGeometry(0.085, 0.05, 0.36); const bindMat = new THREE.MeshStandardMaterial({ color: 0x2a3340, roughness: 0.5, metalness: 0.3 });
   for (const sx of [0.16, -0.16]) {
     const ski = new THREE.Mesh(geo, mats); ski.position.set(sx, 0.0, -0.02); ski.castShadow = true; g.add(ski);
@@ -1145,33 +1195,59 @@ function makeSkis() {
   return g;
 }
 function makePole() {
-  const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0xc9d2dc, roughness: 0.3, metalness: 0.7 });
+  const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0xc9d2dc, roughness: 0.3, metalness: 0.6 }); g.userData.shaft = m;
   const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.007, 1.22, 5), m); shaft.position.y = -0.61; g.add(shaft);
   const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.016, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0x0f1b2d })); grip.position.y = 0.02; g.add(grip);
   const basket = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.01, 8), new THREE.MeshStandardMaterial({ color: 0x1a1f27 })); basket.position.y = -1.1; g.add(basket);
   return g;
 }
 /* suit + helmet recolor: the yellow parts of the texture take the suit color, the dark parts above the shoulders take the helmet color */
-const SKIN_U = { uSuit: { value: new THREE.Color() }, uRecolor: { value: 0 }, uShell: { value: new THREE.Color() }, uShellOn: { value: 0 }, uHelmetY: { value: 1e9 } };
+/* Recolor of the imported skier by body region (normalized bind-pose position):
+   head = helmet shell + stripe, goggles = mask, hands = gloves, feet = boots, the rest = suit (accent = the yellow parts, base = the black parts). */
+const U = (v) => ({ value: v });
+const SKIN_U = { uMin: U(new THREE.Vector3()), uSize: U(new THREE.Vector3(1, 1, 1)),
+  uSuit: U(new THREE.Color()), uSuitOn: U(0), uBase: U(new THREE.Color()), uBaseOn: U(0), uShell: U(new THREE.Color()), uStripe: U(new THREE.Color()), uShellOn: U(0),
+  uMask: U(new THREE.Color()), uMaskOn: U(0), uGlove: U(new THREE.Color()), uGloveOn: U(0), uBoot: U(new THREE.Color()), uBootAcc: U(new THREE.Color()), uBootOn: U(0) };
 function recolorMaterial(mat) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, SKIN_U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBP = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP; uniform vec3 uSuit; uniform float uRecolor; uniform vec3 uShell; uniform float uShellOn; uniform float uHelmetY;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP; uniform vec3 uMin, uSize, uSuit, uBase, uShell, uStripe, uMask, uGlove, uBoot, uBootAcc; uniform float uSuitOn, uBaseOn, uShellOn, uMaskOn, uGloveOn, uBootOn;')
       .replace('#include <map_fragment>', ['#include <map_fragment>',
-        '{ vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float sat = (mx - mn) / max(mx, 1e-4);',
-        '  float im = 1.0 / max(mx, 1e-4); float yel = smoothstep(0.4, 0.65, sat) * smoothstep(0.05, 0.16, mx) * smoothstep(0.68, 0.85, c.g * im) * smoothstep(0.25, 0.45, c.r * im) * (1.0 - smoothstep(0.3, 0.5, c.b * im));',
-        '  c = mix(c, uSuit * (0.18 + mx * 0.95), yel * uRecolor);',
-        '  float helm = step(uHelmetY, vBP.y) * uShellOn; float dk = 1.0 - smoothstep(0.03, 0.12, mx);',
-        '  c = mix(c, uShell * (0.42 + mx * 6.0), dk * helm); diffuseColor.rgb = c; }'].join('\n'));
+        '{ vec3 c0 = diffuseColor.rgb, c = c0; float mx = max(c0.r, max(c0.g, c0.b)), mn = min(c0.r, min(c0.g, c0.b)); float sat = (mx - mn) / max(mx, 1e-4); float im = 1.0 / max(mx, 1e-4);',
+        '  float yel = smoothstep(0.4, 0.65, sat) * smoothstep(0.05, 0.16, mx) * smoothstep(0.68, 0.85, c0.g * im) * smoothstep(0.25, 0.45, c0.r * im) * (1.0 - smoothstep(0.3, 0.5, c0.b * im));',
+        '  float dk = (1.0 - smoothstep(0.03, 0.12, mx)) * (1.0 - yel);',
+        '  vec3 nf = (vBP - uMin) / uSize; float hf = nf.y, lf = abs(nf.x - 0.5) * 2.0;',
+        '  float head = step(0.872, hf), gog = head * (1.0 - step(0.945, hf)) * step(0.5, nf.z), helm = head * (1.0 - gog);',
+        '  float boot = 1.0 - step(0.205, hf), glove = step(0.72, lf) * step(0.4, hf) * (1.0 - step(0.6, hf)) * (1.0 - head);',
+        '  float body = (1.0 - head) * (1.0 - boot) * (1.0 - glove);',
+        '  vec3 ya = vec3(0.18 + mx * 0.95), db = vec3(0.42 + mx * 6.0);',
+        '  c = mix(c, uSuit * ya, yel * body * uSuitOn);',
+        '  c = mix(c, uMask * ya, yel * gog * uMaskOn);',
+        '  c = mix(c, uStripe * ya, yel * helm * uShellOn);',
+        '  c = mix(c, uGlove * (0.3 + mx * 0.9), yel * glove * uGloveOn);',
+        '  c = mix(c, uBootAcc * ya, yel * boot * uBootOn);',
+        '  c = mix(c, uBase * db, dk * body * uBaseOn);',
+        '  c = mix(c, uShell * db, dk * helm * uShellOn);',
+        '  c = mix(c, uGlove * db, dk * glove * uGloveOn);',
+        '  c = mix(c, uBoot * db, dk * boot * uBootOn);',
+        '  diffuseColor.rgb = c; }'].join('\n'));
   };
-  mat.customProgramCacheKey = () => 'sc-skin';
+  mat.customProgramCacheKey = () => 'sc-skin2';
 }
+const eqOf = (k) => SLOTS[k].find((x) => x.id === PROF[k].eq) || SLOTS[k][0];
 function applyLoadout() {
-  const suit = SUITS.find((s) => s.id === PROF.suit.eq) || SUITS[0], hel = HELMETS.find((s) => s.id === PROF.helmet.eq) || HELMETS[0], sc = SKICOLS.find((s) => s.id === PROF.skiCol.eq) || SKICOLS[0];
-  SKIN_U.uSuit.value.set(suit.c); SKIN_U.uRecolor.value = suit.id === 'volt' ? 0 : 1;
-  SKIN_U.uShell.value.set(hel.c); SKIN_U.uShellOn.value = hel.id === 'black' ? 0 : 1;
-  if (skier) { const m = skier.skis.userData.mats; if (m[1].map) m[1].map.dispose(); m[1].map = skiTopTex(sc.c, PROF.skis.eq); m[1].needsUpdate = true; m[0].color.set(sc.c).lerp(new THREE.Color(0xffffff), 0.5); }
+  const suit = eqOf('suit'), base = eqOf('suitBase'), hel = eqOf('helmet'), mask = eqOf('mask'), glv = eqOf('gloves'), bt = eqOf('boots'), pl = eqOf('poles'), sc = eqOf('skiCol');
+  SKIN_U.uSuit.value.set(suit.c); SKIN_U.uSuitOn.value = suit.id === 'volt' ? 0 : 1;
+  SKIN_U.uBase.value.set(base.c); SKIN_U.uBaseOn.value = base.id === 'black' ? 0 : 1;
+  SKIN_U.uShell.value.set(hel.c); SKIN_U.uStripe.value.set(hel.s || '#e3ff3a'); SKIN_U.uShellOn.value = hel.id === 'black' ? 0 : 1;
+  SKIN_U.uMask.value.set(mask.c); SKIN_U.uMaskOn.value = mask.id === 'volt' ? 0 : 1;
+  SKIN_U.uGlove.value.set(glv.c); SKIN_U.uGloveOn.value = glv.id === 'black' ? 0 : 1;
+  SKIN_U.uBoot.value.set(bt.c); SKIN_U.uBootAcc.value.set(bt.s || '#e3ff3a'); SKIN_U.uBootOn.value = bt.id === 'black' ? 0 : 1;
+  if (skier) {
+    const m = skier.skis.userData.mats; if (m[1].map) m[1].map.dispose(); m[1].map = skiTopTex(sc, PROF.skis.eq); m[1].needsUpdate = true; m[0].color.set(sc.c2 || sc.c);
+    for (const s of ['Left', 'Right']) { const sm = skier.poles[s].userData.shaft; sm.color.set(pl.c); sm.metalness = pl.id === 'chrome' ? 0.6 : 0.15; }
+  }
 }
 function makeSkier(model, ghost) {
   const root = new THREE.Group(), lean = new THREE.Group(), body = new THREE.Group();
@@ -1186,7 +1262,7 @@ function makeSkier(model, ghost) {
         if (ghost) o.material = new THREE.MeshBasicMaterial({ color: 0x9cc3ff, transparent: true, opacity: 0.32, depthWrite: false });
         else if (o.material) {
           o.material.envMapIntensity = 0.7; recolorMaterial(o.material);
-          const g = o.geometry; g.computeBoundingBox(); const bb = g.boundingBox; SKIN_U.uHelmetY.value = bb.min.y + (bb.max.y - bb.min.y) * 0.872;
+          const g = o.geometry; g.computeBoundingBox(); const bb = g.boundingBox; SKIN_U.uMin.value.copy(bb.min); SKIN_U.uSize.value.subVectors(bb.max, bb.min);
         }
       }
     });
@@ -1434,7 +1510,7 @@ function resetSkier() {
 }
 function enterRace(fast) {
   resetSkier(); clearTracks();
-  $('pisteName').textContent = C.P.name + (S.hard ? ' · FIS' : '');
+  $('pisteName').textContent = C.P.name + (S.hard ? ' · HARD' : '');
   $('gates').textContent = '0/' + C.gates.length; $('misses').textContent = '0/' + MISS_MAX; $('missChip').style.display = S.hard ? 'none' : '';
   $('pen').className = ''; $('split').className = '';
   show($('hud'), true); show($('ctrl'), true);
@@ -1536,7 +1612,7 @@ function showResults(dsq) {
   S.mode = 'over';
   show($('hud'), false); show($('ctrl'), false);
   const P = C.P;
-  $('overTitle').textContent = dsq ? 'DISQUALIFIED' : 'FINISH · ' + P.name + (S.hard ? ' · FIS' : '');
+  $('overTitle').textContent = dsq ? 'DISQUALIFIED' : 'FINISH · ' + P.name + (S.hard ? ' · HARD' : '');
   $('overTime').textContent = dsq ? 'DSQ' : fmt(S.final);
   const tag = $('overTag');
   const pb = load('sc_pb_' + keyOf(), null);
@@ -1749,6 +1825,7 @@ function updateGhost() {
 }
 
 /* ================= CAMERA ================= */
+const _tg = new THREE.Vector3(), _tg2 = new THREE.Vector3();
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), _cd = new THREE.Vector3(), _ct = new THREE.Vector3(), _cl = new THREE.Vector3();
 let camYaw = 0, orbit = 0;
 function updateCamera(dt, snap) {
@@ -1757,10 +1834,16 @@ function updateCamera(dt, snap) {
   let fovBase = portrait ? 64 : (ar < 1.3 ? 56 : 50);
   if (S.mode === 'menu' || S.mode === 'loading') {
     orbit += dt * 0.18;
-    if (S.garage) { // close-up on the skier to show the gear
-      const r = portrait ? 3.4 : 3.2, a = Math.PI + 0.35 + Math.sin(orbit * 1.4) * 0.5;
-      _ct.set(sx + Math.sin(a) * r, sy + (portrait ? 1.5 : 1.2), -sd + Math.cos(a) * r);
-      _cl.set(sx, sy + (portrait ? 0.55 : 0.95), -sd);
+    if (S.garage) { // shop: the camera frames the part of the gear being chosen (the panel covers the bottom of the screen)
+      const view = S.shopView || 'body', P0 = _tg;
+      if (skier && skier.rig && skier.rig.ok && view === 'head') { skier.rig.b.Head.bone.getWorldPosition(P0); P0.y += 0.1; }
+      else if (skier && skier.rig && skier.rig.ok && view === 'hands') { skier.rig.handPos('Left', P0); skier.rig.handPos('Right', _tg2); P0.add(_tg2).multiplyScalar(0.5); }
+      else if (view === 'feet') P0.set(sx, sy + 0.2, -sd);
+      else P0.set(sx, sy + 0.95, -sd);
+      const V = { body: [3.7, 0.6, 0.2], head: [1.25, 0.12, 0.36], hands: [1.8, 0.35, 0.3], feet: [2.1, 0.75, 0.62] }[view];
+      const r = V[0] * (portrait ? 1 : 1.15), a = Math.PI + 0.3 + Math.sin(orbit * 1.4) * (view === 'head' ? 0.55 : 0.45);
+      _ct.set(P0.x + Math.sin(a) * r, P0.y + V[1], P0.z + Math.cos(a) * r);
+      _cl.copy(P0); _cl.y -= portrait ? V[2] * r : 0.05 * r; // subject in the upper half above the panel on phones
     } else {
       const r = portrait ? 7.4 : 6.4, a = Math.PI + 0.42 + Math.sin(orbit) * 0.3;
       _ct.set(sx + Math.sin(a) * r, sy + (portrait ? 0.7 : 0.9), -sd + Math.cos(a) * r);
@@ -1822,9 +1905,9 @@ function renderPisteCards() {
   const sel = wrap.children[S.pi];
   if (sel && wrap.scrollWidth > wrap.clientWidth + 2) wrap.scrollLeft = sel.offsetLeft - (wrap.clientWidth - sel.offsetWidth) / 2;
   const ch = $('chal');
-  if (CHAL) { ch.style.display = 'block'; ch.textContent = 'CHALLENGE: BEAT ' + fmt(CHAL.t) + ' ON ' + PISTES[CHAL.pi].name + (CHAL.hard ? ' · FIS' : ''); }
+  if (CHAL) { ch.style.display = 'block'; ch.textContent = 'CHALLENGE: BEAT ' + fmt(CHAL.t) + ' ON ' + PISTES[CHAL.pi].name + (CHAL.hard ? ' · HARD' : ''); }
   document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('sel', (b.dataset.m === 'hard') === S.hard));
-  $('howTxt').innerHTML = S.hard ? '<b>FIS rules</b>: one missed gate and you are <b>disqualified</b>' : '<b>Slide</b> to carve &middot; hold <b>SCHUSS</b> for speed &middot; a missed gate costs <b>+2 s</b>';
+  $('howTxt').innerHTML = S.hard ? '<b>Hard</b>: one missed gate and you are <b>disqualified</b>' : '<b>Slide</b> to carve &middot; hold <b>SCHUSS</b> for speed &middot; a missed gate costs <b>+2 s</b>';
 }
 document.querySelectorAll('#modeSeg button').forEach((b) => b.addEventListener('click', () => { S.hard = b.dataset.m === 'hard'; store('sc_hard', S.hard); renderPisteCards(); }));
 
@@ -1833,31 +1916,39 @@ let gTab = 'skis';
 function buildLeft() { return PROF.build ? (PROF.build.end - Date.now()) / 1000 : 0; }
 function renderGarage() {
   refreshCoins();
-  document.querySelectorAll('#gTabs button').forEach((x) => x.classList.toggle('sel', x.dataset.t === gTab));
+  const tab = SHOP_TABS.find((x) => x.t === gTab) || SHOP_TABS[0];
+  S.shopView = tab.view;
+  const T = $('gTabs');
+  if (!T.children.length) SHOP_TABS.forEach((x) => { const b = document.createElement('button'); b.dataset.t = x.t; b.textContent = x.label; b.onclick = () => { gTab = x.t; $('gList').scrollLeft = 0; renderGarage(); }; T.appendChild(b); });
+  T.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x.dataset.t === gTab));
   const L = $('gList'); L.innerHTML = '';
   if (gTab === 'skis') {
+    const sc = eqOf('skiCol');
     SKIS.forEach((s, i) => {
       const owned = PROF.skis.owned.includes(i), eq = PROF.skis.eq === i, prevOwned = i === 0 || PROF.skis.owned.includes(i - 1), building = PROF.build && PROF.build.tier === i;
       const el = document.createElement('div'); el.className = 'gi ski' + (eq ? ' eq' : '');
-      const sc = SKICOLS.find((c) => c.id === PROF.skiCol.eq) || SKICOLS[0];
-      const bar = (lbl, v) => `<div class="st">${lbl}</div><div class="bar"><b style="width:${Math.round(v * 100)}%"></b></div>`;
-      el.innerHTML = `<div class="sw" style="background:linear-gradient(90deg, ${sc.c} 70%, ${i >= 2 ? '#d7263d' : sc.c} 70%)"></div><h5>${s.name}</h5>` +
-        bar('SPEED', 0.4 + (1 - s.drag) * 2.4) + bar('TURN', 0.4 + (s.turn - 1) * 2) + bar('ACCEL', 0.4 + s.accel * 2);
+      const bar = (lbl, v) => `<div class="st">${lbl}<span>${v}%</span></div><div class="bar"><b style="width:${v}%"></b></div>`;
+      el.innerHTML = `<div class="sw" style="background:linear-gradient(90deg, ${sc.c2 || sc.c} 48%, ${sc.c} 48%)"></div><h5>${s.name}</h5>` + bar('SPEED', s.spd) + bar('TURN', s.trn) + bar('ACCEL', s.acc);
       const btn = document.createElement('button'); btn.className = 'act';
       if (eq) { btn.textContent = 'EQUIPPED'; btn.classList.add('on'); }
       else if (owned) { btn.textContent = 'EQUIP'; btn.onclick = () => { PROF.skis.eq = i; saveProfile(); applyLoadout(); renderGarage(); }; }
       else if (building) { btn.textContent = 'IN THE WORKSHOP'; btn.classList.add('off'); }
       else if (!prevOwned) { btn.textContent = 'BUILD ' + SKIS[i - 1].name + ' FIRST'; btn.classList.add('off'); }
       else if (PROF.build) { btn.textContent = 'WORKSHOP BUSY'; btn.classList.add('off'); }
-      else { btn.innerHTML = `<i class="coin"></i>${s.price} · ${fmtDur(s.build)}`; btn.classList.add(PROF.coins >= s.price ? 'buy' : 'off'); btn.onclick = () => startBuild(i); }
+      else { btn.innerHTML = `<i class="coin"></i>${s.price} \u00b7 ${fmtDur(s.build)}`; btn.classList.add(PROF.coins >= s.price ? 'buy' : 'off'); btn.onclick = () => startBuild(i); }
       el.appendChild(btn); L.appendChild(el);
     });
   } else {
-    const list = gTab === 'suit' ? SUITS : gTab === 'helmet' ? HELMETS : SKICOLS, slot = PROF[gTab];
+    const list = tab.list, slot = PROF[gTab];
     list.forEach((it) => {
       const owned = slot.owned.includes(it.id), eq = slot.eq === it.id;
       const el = document.createElement('div'); el.className = 'gi' + (eq ? ' eq' : '');
-      el.innerHTML = `<div class="sw" style="background:${gTab === 'suit' ? 'linear-gradient(135deg,#15181d 45%,' + it.c + ' 45%,' + it.c + ' 60%,#15181d 60%)' : it.c}"></div><h5>${it.name}</h5>`;
+      const sw = gTab === 'suit' ? 'linear-gradient(135deg,#15181d 45%,' + it.c + ' 45%,' + it.c + ' 60%,#15181d 60%)'
+        : gTab === 'suitBase' ? 'linear-gradient(135deg,' + it.c + ' 45%,#e3ff3a 45%,#e3ff3a 60%,' + it.c + ' 60%)'
+        : (gTab === 'helmet' || gTab === 'boots') && it.s ? 'linear-gradient(135deg,' + it.c + ' 45%,' + it.s + ' 45%,' + it.s + ' 58%,' + it.c + ' 58%)'
+        : gTab === 'skiCol' ? (it.pat === 'fade' ? 'linear-gradient(90deg,' + it.c2 + ',' + it.c + ')' : 'linear-gradient(90deg,' + (it.c2 || it.c) + ' 48%,' + it.c + ' 48%)')
+        : gTab === 'mask' ? 'linear-gradient(160deg,#ffffff 0%,' + it.c + ' 35%,' + it.c + ' 70%,#15181d 100%)' : it.c;
+      el.innerHTML = `<div class="sw" style="background:${sw}"></div><h5>${it.name}</h5>`;
       const btn = document.createElement('button'); btn.className = 'act';
       if (eq) { btn.textContent = 'EQUIPPED'; btn.classList.add('on'); }
       else if (owned) { btn.textContent = 'EQUIP'; btn.onclick = () => { slot.eq = it.id; saveProfile(); applyLoadout(); renderGarage(); }; }
@@ -1901,7 +1992,6 @@ function openGarage(on) {
   S.garage = on; show($('garage'), on); show($('menu'), !on); document.body.classList.toggle('menuOn', !on);
   if (on) renderGarage(); else refreshCoins();
 }
-document.querySelectorAll('#gTabs button').forEach((b) => b.addEventListener('click', () => { gTab = b.dataset.t; document.querySelectorAll('#gTabs button').forEach((x) => x.classList.toggle('sel', x === b)); $('gList').scrollLeft = 0; renderGarage(); }));
 setInterval(() => { if (S.garage) renderWorkshop(); refreshCoins(); }, 1000);
 
 /* ================= BUTTONS ================= */
@@ -1925,7 +2015,7 @@ $('wsBtn').addEventListener('click', workshopAction);
 $('bLogin').addEventListener('click', () => post({ type: 'RH_LOGIN_REQUEST', game: GAME_ID }));
 $('bShare').addEventListener('click', async () => {
   const url = gameUrl() + '?sc_p=' + C.P.id + '&sc_t=' + Math.round(S.final * 100) + (S.hard ? '&sc_h=1' : '');
-  const text = 'I skied ' + C.P.name + (S.hard ? ' (FIS rules)' : '') + ' in ' + fmt(S.final) + ' s on SLALOM CUP. Can you beat it?';
+  const text = 'I skied ' + C.P.name + (S.hard ? ' (hard mode)' : '') + ' in ' + fmt(S.final) + ' s on SLALOM CUP. Can you beat it?';
   try { if (navigator.share) { await navigator.share({ title: 'SLALOM CUP', text, url }); return; } } catch (e) { return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Link copied'; } catch (e) { $('shareMsg').textContent = url; }
 });
