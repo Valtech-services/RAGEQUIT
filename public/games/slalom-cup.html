@@ -191,8 +191,12 @@
   .pc .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; font-size: 10px; font-weight: 800; color: #50627a; font-variant-numeric: tabular-nums; }
   .dots i { display: inline-block; width: 5px; height: 5px; margin-right: 2px; border-radius: 50%; background: #c9d4e0; }
   .dots i.on { background: var(--race); }
-  .medal { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -2px; margin-right: 3px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
-  .medal.gold { background: #f2b705; } .medal.silver { background: #b9c3cf; } .medal.bronze { background: #c97a3d; } .medal.none { background: transparent; border: 1.5px dashed #b0bccb; }
+  .medal { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; vertical-align: -3px; margin-right: 4px; font-size: 8.5px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.25); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2), 0 0 0 1.5px rgba(255,255,255,.9); }
+  .medal.gold { background: linear-gradient(160deg, #ffd84a, #e0a100); } .medal.silver { background: linear-gradient(160deg, #e3e8ee, #9eabba); } .medal.bronze { background: linear-gradient(160deg, #e7a26a, #b0632b); }
+  .pc .meta > span:last-child { display: inline-flex; align-items: center; }
+  .pc .meta .medal { vertical-align: 0; font-style: normal; }
+  .medal.pop { animation: medalPop .45s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes medalPop { from { transform: scale(0); } to { transform: scale(1); } }
   @media (min-width: 700px) { #menu .panel, #garage .panel { width: min(720px, 100%); } #pistes { overflow: visible; scroll-snap-type: none; } .pc { flex: 1 1 0; } }
   #tagline { margin-top: 2px; font-size: 13px; font-weight: 900; color: #fff; letter-spacing: .5px; text-shadow: 0 1px 6px rgba(15,27,45,.6); }
   .how { margin-top: 8px; font-size: 11px; font-weight: 700; line-height: 1.45; color: #fff; opacity: .92; text-shadow: 0 1px 5px rgba(15,27,45,.7); }
@@ -743,11 +747,24 @@ const Audio = {
 
 /* ================= MESSAGES FROM THE SITE (ads + online save) ================= */
 const AD = { pending: null, seq: 0 };
+/* leaderboard places: a medal is shown on a piste card only when the player really is 1st, 2nd or 3rd on that board */
+const RANKS = {}, RANK_SEEN = {};
+function rankModes() { return PISTES.flatMap((P) => [P.id, P.id + '-hard']); }
+function requestRanks(delay) {
+  clearTimeout(requestRanks.t);
+  requestRanks.t = setTimeout(() => { if (AUTH.signedIn) post({ type: 'RH_RANK_REQUEST', game: GAME_ID, modes: rankModes() }); }, delay || 0);
+}
 window.addEventListener('message', (e) => {
   if (window.parent === window || e.source !== window.parent) return;
   const d = e.data;
   if (!d || typeof d !== 'object') return;
-  if (d.type === 'RH_AUTH') { AUTH.signedIn = !!d.signedIn; AUTH.username = d.username || ''; show($('gLogin'), !AUTH.signedIn); if (AUTH.signedIn) post({ type: 'RH_SAVE_LOAD', game: GAME_ID }); return; }
+  if (d.type === 'RH_AUTH') { AUTH.signedIn = !!d.signedIn; AUTH.username = d.username || ''; show($('gLogin'), !AUTH.signedIn); if (AUTH.signedIn) { post({ type: 'RH_SAVE_LOAD', game: GAME_ID }); requestRanks(0); } else { for (const k in RANKS) delete RANKS[k]; renderPisteCards(); } return; }
+  if (d.type === 'RH_RANK' && (d.game === GAME_ID || !d.game) && d.ranks && typeof d.ranks === 'object') {
+    let changed = false;
+    rankModes().forEach((m) => { const r = Number(d.ranks[m]); const v = Number.isFinite(r) && r >= 1 ? Math.floor(r) : null; if (RANKS[m] !== v) { RANKS[m] = v; changed = true; } });
+    if (changed) renderPisteCards();
+    return;
+  }
   if (d.type === 'RH_SAVE_STATE' && (d.game === GAME_ID || !d.game)) {
     if (d.state && (d.progress | 0) > PROF.earned) { PROF = sanitize(d.state); store('sc_profile', PROF); applyLoadout(); refreshCoins(); if (S.garage) renderGarage(); toast('PROGRESS RESTORED', false, 1400); }
     else if (AUTH.signedIn && PROF.earned > (d.progress | 0)) saveProfile();
@@ -1688,6 +1705,7 @@ function finishRace() {
   const cs = Math.round(t * 100);
   const nice = C.P.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase());
   post({ type: SCORE_TYPE, game: GAME_ID, mode: k, score: -cs, scoreLabel: fmt(t) + ' s · ' + nice + (S.hard ? ' · Hard' : '') });
+  requestRanks(2500);
   drawBoard(true);
 }
 function medalFor(t, P) { const par = P.par || 40; return t <= par * 1.02 ? 3 : t <= par * 1.08 ? 2 : t <= par * 1.16 ? 1 : 0; }
@@ -1770,7 +1788,7 @@ function togglePause(force) {
 }
 function toMenu() {
   S.paused = false; show($('pause'), false); show($('over'), false); show($('hud'), false); show($('ctrl'), false);
-  wipe(); setTimeout(() => { resetSkier(); clearTracks(); S.mode = 'menu'; show($('menu'), true); document.body.classList.add('menuOn'); renderPisteCards(); refreshCoins(); }, 300);
+  wipe(); setTimeout(() => { resetSkier(); clearTracks(); S.mode = 'menu'; show($('menu'), true); document.body.classList.add('menuOn'); renderPisteCards(); refreshCoins(); requestRanks(0); }, 300);
 }
 function wipe() { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
 function flash(a, red) { if (RM) a *= 0.3; const f = $('flash'); f.classList.toggle('red', !!red); f.style.transition = 'none'; f.style.opacity = a; requestAnimationFrame(() => { f.style.transition = 'opacity .35s'; f.style.opacity = 0; }); }
@@ -1993,9 +2011,11 @@ function renderPisteCards() {
   const wrap = $('pistes');
   wrap.innerHTML = '';
   PISTES.forEach((P, i) => {
-    const pb = load('sc_pb_' + P.id + (S.hard ? '-hard' : ''), null), m = pb ? medalFor(pb.t, P) : 0;
+    const mk = P.id + (S.hard ? '-hard' : ''), pb = load('sc_pb_' + mk, null), r = RANKS[mk];
+    const place = pb && r >= 1 && r <= 3 ? r : 0, pop = place && RANK_SEEN[mk] !== place;
+    if (place) RANK_SEEN[mk] = place;
     const el = document.createElement('button'); el.className = 'pc' + (i === S.pi ? ' sel' : '');
-    el.innerHTML = miniMap(COURSES[i]) + `<h4>${P.name}</h4><div class="meta"><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= P.level ? 'on' : ''}"></i>`).join('')}</span><span><i class="medal ${['none', 'bronze', 'silver', 'gold'][m]}"></i>${pb ? fmt(pb.t) : '--.--'}</span></div>`;
+    el.innerHTML = miniMap(COURSES[i]) + `<h4>${P.name}</h4><div class="meta"><span class="dots">${[1, 2, 3, 4, 5].map((k) => `<i class="${k <= P.level ? 'on' : ''}"></i>`).join('')}</span><span>${place ? `<i class="medal ${['', 'gold', 'silver', 'bronze'][place]}${pop ? ' pop' : ''}" title="#${place} on the leaderboard">${place}</i>` : ''}${pb ? fmt(pb.t) : '--.--'}</span></div>`;
     el.addEventListener('click', () => { Audio.init(); if (i !== S.pi) { setPiste(i); updateCamera(0, true); } });
     wrap.appendChild(el);
   });

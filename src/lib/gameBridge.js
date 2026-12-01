@@ -7,11 +7,15 @@
 //                   RH_LOGIN_REQUEST { game }
 //                   RH_SAVE_LOAD { game }
 //                   RH_SAVE { game, state, progress }
+//                   RH_RANK_REQUEST { game, modes: [mode, ...] }   (20 modes max)
 //    site -> jeu  : RH_AUTH { signedIn, username }
 //                   RH_SAVE_STATE { game, state, progress, updatedAt }
 //                   RH_SAVE_ACK { game, ok, reason }
 //                   RH_AD_STATUS { game, id, status: 'received' }  (réponse immédiate)
 //                   RH_AD_RESULT { game, id, context, status }  (voir ads.js)
+//                   RH_RANK { game, ranks: { mode: rang | null } }  (rang du joueur
+//                   connecté au classement public de chaque mode ; null si pas classé
+//                   ou non connecté)
 //  La sauvegarde va dans la table `game_saves` (une ligne par joueur et par
 //  jeu). `progress` est un entier qui ne fait que croître : on n'écrase jamais
 //  une sauvegarde en ligne plus avancée que celle que le jeu envoie.
@@ -19,9 +23,12 @@
 import { useEffect, useRef } from 'react'
 import { supabase } from './supabase'
 import { showRewarded } from './ads'
+import { getPlayerBest } from '../data/leaderboardStore'
 
 const GAME_ID_RE = /^[a-z0-9-]{2,40}$/
 const MAX_STATE_CHARS = 200000
+const MODE_RE = /^[a-z0-9_-]{1,40}$/
+const MAX_RANK_MODES = 20
 
 export function useGameBridge(iframeRef, { user, profile, signInGoogle }, active = true) {
   const ctx = useRef({ user, profile, signInGoogle })
@@ -50,6 +57,18 @@ export function useGameBridge(iframeRef, { user, profile, signInGoogle }, active
         reply({ type: 'RH_AD_STATUS', game, id, status: 'received' })
         const status = await showRewarded(context)
         reply({ type: 'RH_AD_RESULT', game, id, context, status })
+        return
+      }
+
+      if (d.type === 'RH_RANK_REQUEST') {
+        const modes = Array.isArray(d.modes) ? [...new Set(d.modes.filter((m) => typeof m === 'string' && MODE_RE.test(m)))].slice(0, MAX_RANK_MODES) : []
+        const ranks = {}
+        modes.forEach((m) => { ranks[m] = null })
+        if (u && modes.length) {
+          const res = await Promise.all(modes.map((m) => getPlayerBest(game, m).catch(() => null)))
+          modes.forEach((m, i) => { ranks[m] = res[i] && Number.isFinite(res[i].rank) ? res[i].rank : null })
+        }
+        reply({ type: 'RH_RANK', game, ranks })
         return
       }
 

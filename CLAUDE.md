@@ -245,6 +245,7 @@ Le site fournit un pont générique (`src/lib/gameBridge.js`, branché sur la pa
 - `RH_LOGIN_REQUEST { game }` → le site ouvre la connexion Google et revient sur la page du jeu.
 - `RH_SAVE_LOAD { game }` → `RH_SAVE_STATE { game, state, progress, updatedAt }` (`state: null` si rien en ligne ou joueur non connecté).
 - `RH_SAVE { game, state, progress }` → `RH_SAVE_ACK { game, ok, reason }`. `progress` est un entier qui ne fait que croître (XP totale par exemple) : le site n'écrase jamais une sauvegarde en ligne plus avancée et renvoie alors `RH_SAVE_STATE`.
+- `RH_RANK_REQUEST { game, modes: [mode, ...] }` (20 modes max) → `RH_RANK { game, ranks: { mode: rang | null } }` : rang du joueur connecté au classement public de chaque mode (même calcul que le leaderboard du site), `null` s'il n'est pas classé ou pas connecté. Sert par exemple à n'afficher une médaille que si le joueur est vraiment 1er, 2e ou 3e (décision de Laurent du 2026-12-01). Le jeu redemande après l'envoi d'un score (2 à 3 s plus tard, le temps que le site l'enregistre) et au retour au menu.
 - Stockage : table `game_saves` (une ligne par joueur et par jeu, `total_ore` = progress). Le jeu garde toujours une copie locale (`localStorage`) et adopte la plus avancée des deux.
 - Le jeu n'accepte ces réponses que si `event.source === window.parent`. Un joueur non connecté peut jouer, mais le jeu lui dit clairement qu'il doit se connecter pour retrouver sa progression sur tous ses appareils (bandeau + bouton qui envoie `RH_LOGIN_REQUEST`).
 
