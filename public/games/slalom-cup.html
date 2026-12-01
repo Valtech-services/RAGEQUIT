@@ -128,6 +128,10 @@
 
   /* logo */
   .logo { display: inline-flex; flex-direction: column; align-items: center; }
+  #logo .logo { padding: 8px 22px 12px; border-radius: 20px; background: rgba(248,251,255,.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    box-shadow: 0 10px 30px rgba(15,27,45,.22), inset 0 0 0 1px rgba(255,255,255,.8); animation: plateIn .45s cubic-bezier(.2,1.3,.4,1) both; will-change: transform, opacity; }
+  @keyframes plateIn { 0% { opacity: 0; transform: scale(.9); } 100% { opacity: 1; transform: none; } }
+  #logo .logo .l1 { text-shadow: 0 3px 10px rgba(15,27,45,.18); }
   .logo .l1 { font-size: clamp(44px, 14vw, 78px); font-weight: 900; font-style: italic; letter-spacing: -1px; line-height: .9; color: var(--ink);
     text-shadow: 0 2px 0 #fff, 0 6px 18px rgba(15,27,45,.25); }
   .logo .l1 span { display: inline-block; animation: dropIn .6s cubic-bezier(.2,1.5,.4,1) both; will-change: transform, opacity; }
@@ -141,7 +145,7 @@
   .logo .flag.r { background: var(--race); } .logo .flag.b { background: var(--gate); }
   @keyframes dropIn { 0% { opacity: 0; transform: translateY(-40px); } 100% { opacity: 1; transform: none; } }
   @keyframes slideIn { 0% { opacity: 0; transform: translateX(40px) skewX(-12deg); } 100% { opacity: 1; transform: skewX(-12deg); } }
-  #logo { position: fixed; top: calc(4vh + var(--safe-top)); left: 0; right: 0; text-align: center; pointer-events: none; z-index: 9; opacity: 0; transition: opacity .4s; }
+  #logo { position: fixed; top: calc(3vh + var(--safe-top)); left: 0; right: 0; text-align: center; pointer-events: none; z-index: 9; opacity: 0; transition: opacity .4s; }
   body.menuOn #logo, body.boot #logo { opacity: 1; }
   body.boot #logo { z-index: 30; transition: none; } /* the logo plays its intro once, above the loading screen, and simply stays for the menu */
   #logo p { animation: fadeUp .5s .6s ease-out both; }
@@ -152,6 +156,12 @@
   #menu { align-items: flex-end; background: linear-gradient(to top, rgba(15,27,45,.62) 0%, rgba(15,27,45,.3) 28%, rgba(15,27,45,0) 46%); }
   /* menu pinned to the bottom: the game runs in an iframe above the browser bars (decision of 2026-11-22) */
   #menu .panel, #garage .panel { width: min(560px, 100%); padding-bottom: calc(2px + 1.5vh); padding-bottom: calc(2px + 1.5dvh); }
+  /* phones and tablets: menus raised by 20 % of the height so Safari's bottom bar never covers them (Laurent, 2026-12-01) */
+  body:not(.desk) #menu .panel, body:not(.desk) #garage .panel { padding-bottom: calc(2px + 20vh); padding-bottom: calc(2px + 20dvh); }
+  @media (max-height: 820px) { body:not(.desk) .pc svg { height: 44px; } body:not(.desk) #tagline { display: none; } body:not(.desk) .how { margin-top: 4px; } body:not(.desk) #bCredits { margin-top: 2px; }
+    body:not(.desk) .pc { padding: 6px 6px 7px; } body:not(.desk) #bPlay { padding: 12px 16px; margin-top: 6px; }
+    body:not(.desk) #logo .logo { padding: 5px 16px 8px; } body:not(.desk) #logo .logo .l1 { font-size: clamp(32px, 10.5vw, 58px); } body:not(.desk) #logo .logo .cup { font-size: clamp(15px, 4.6vw, 24px); }
+    body:not(.desk) #logo .logo .flag { width: 16px; height: 16px; } body:not(.desk) #logo p { margin-top: 6px; font-size: 9px; padding: 3px 10px; } }
   #chal { display: none; margin-bottom: 8px; padding: 8px 12px; border-radius: 12px; background: var(--gold); color: var(--ink); font-size: 13px; font-weight: 900; letter-spacing: .5px; }
   #topRow { display: flex; gap: 6px; align-items: stretch; margin-bottom: 6px; }
   .seg { display: flex; flex: 1; padding: 3px; border-radius: 12px; background: rgba(250,252,255,.9); box-shadow: 0 3px 10px rgba(15,27,45,.2); }
@@ -1869,14 +1879,14 @@ function updateCamera(dt, snap) {
       else if (skier && skier.rig && skier.rig.ok && view === 'hands') { skier.rig.handPos('Left', P0); skier.rig.handPos('Right', _tg2); P0.add(_tg2).multiplyScalar(0.5); }
       else if (view === 'feet') P0.set(sx, sy + 0.2, -sd);
       else P0.set(sx, sy + 0.95, -sd);
-      const V = { body: [3.7, 0.6, 0.2], head: [1.25, 0.12, 0.36], hands: [1.8, 0.35, 0.3], feet: [2.1, 0.75, 0.62] }[view];
+      const V = { body: [4.6, 0.5, 0.34], head: [1.45, 0.12, 0.4], hands: [2.1, 0.35, 0.4], feet: [2.4, 0.8, 0.8] }[view];
       const r = V[0] * (portrait ? 1 : 1.15), a = Math.PI + 0.3 + Math.sin(orbit * 1.4) * (view === 'head' ? 0.55 : 0.45);
       _ct.set(P0.x + Math.sin(a) * r, P0.y + V[1], P0.z + Math.cos(a) * r);
       _cl.copy(P0); _cl.y -= portrait ? V[2] * r : 0.05 * r; // subject in the upper half above the panel on phones
     } else {
-      const r = portrait ? 7.4 : 6.4, a = Math.PI + 0.42 + Math.sin(orbit) * 0.3;
+      const r = portrait ? (isTouch ? 11.5 : 7.4) : 6.4, a = Math.PI + 0.42 + Math.sin(orbit) * 0.3;
       _ct.set(sx + Math.sin(a) * r, sy + (portrait ? 0.7 : 0.9), -sd + Math.cos(a) * r);
-      _cl.set(sx, sy + (portrait ? 0.05 : 1.1), -sd);
+      _cl.set(sx, sy + (portrait ? (isTouch ? -1.9 : 0.05) : 1.1), -sd);
     }
     if (snap) { camPos.copy(_ct); camLook.copy(_cl); } else { camPos.lerp(_ct, 1 - Math.exp(-3 * dt)); camLook.lerp(_cl, 1 - Math.exp(-3 * dt)); }
     camera.position.copy(camPos); camera.lookAt(camLook);
