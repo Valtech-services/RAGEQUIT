@@ -7,6 +7,7 @@ import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 
 import en from './locales/en.json'
+import { langFromPath } from './locale'
 
 /* A-019 : seuls les textes anglais sont dans le script principal. Les 11
    autres langues sont des fichiers séparés, chargés à la demande par ce
@@ -50,11 +51,24 @@ let stored = null
 try { stored = localStorage.getItem('rq_lang') } catch (e) { /* ignore */ }
 export const firstVisit = !stored
 
+/* A-036 : la langue de départ suit l'URL (/fr -> fr, sans préfixe -> en).
+   Avant, le détecteur repartait sur la dernière langue gardée dans rq_lang et
+   son chargement asynchrone écrasait le retour à l'anglais : une page anglaise
+   s'affichait à moitié en français. Le détecteur ne sert plus qu'à la toute
+   première visite (redirection vers la langue du navigateur, main.jsx). */
+let initialLng
+if (typeof window !== 'undefined') {
+  const urlLang = langFromPath(window.location.pathname)
+  if (urlLang !== 'en') initialLng = urlLang
+  else if (!firstVisit) initialLng = 'en'
+}
+
 i18n
   .use(lazyLocales)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
+    ...(initialLng ? { lng: initialLng } : {}),
     resources: { en: { translation: en } },
     partialBundledLanguages: true,
     load: 'languageOnly',
