@@ -70,21 +70,21 @@
   /* ---------- touch controls ---------- */
   #ctrl { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 5; pointer-events: none; opacity: 0; transition: opacity .3s; }
   #ctrl.on { opacity: 1; }
-  #steerTrack { position: absolute; left: calc(36px + var(--safe-left)); bottom: calc(26px + var(--safe-bottom)); width: min(200px, calc(100vw - 190px)); height: 8px; border-radius: 6px; background: rgba(15,27,45,.28); }
-  #steerTrack::before, #steerTrack::after { content: ''; position: absolute; top: 50%; width: 0; height: 0; border: 7px solid transparent; transform: translateY(-50%); }
-  #steerTrack::before { left: -20px; border-right-color: rgba(15,27,45,.45); }
-  #steerTrack::after { right: -20px; border-left-color: rgba(15,27,45,.45); }
-  #steerKnob { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); box-shadow: 0 3px 10px rgba(15,27,45,.3); }
-  #steerHint { position: absolute; left: calc(36px + var(--safe-left)); width: min(200px, calc(100vw - 190px)); text-align: center; bottom: calc(44px + var(--safe-bottom)); font-size: 10px; font-weight: 900; letter-spacing: 1.6px; color: var(--ink); opacity: .75; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
-  #tuckBtn { position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(14px + var(--safe-bottom)); width: 88px; height: 88px; border-radius: 50%; border: 0; pointer-events: auto;
-    background: radial-gradient(circle at 50% 35%, #ff5a6e, var(--race) 70%); color: #fff; font-size: 12px; font-weight: 900; letter-spacing: 1.2px; box-shadow: 0 5px 0 #8e1323, 0 8px 18px rgba(15,27,45,.35);
+  #tuckBtn { position: absolute; right: calc(18px + var(--safe-right)); bottom: calc(15vh + var(--safe-bottom)); bottom: calc(15dvh + var(--safe-bottom)); width: 70px; height: 70px; border-radius: 50%; border: 0; pointer-events: auto;
+    background: radial-gradient(circle at 50% 35%, #ff5a6e, var(--race) 70%); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: 1px; box-shadow: 0 5px 0 #8e1323, 0 8px 18px rgba(15,27,45,.35);
     display: grid; place-items: center; transition: transform .08s, box-shadow .08s; touch-action: none; }
-  #tuckBtn svg { width: 30px; height: 30px; margin-bottom: -6px; }
+  #tuckBtn svg { width: 24px; height: 24px; margin-bottom: -5px; }
+  body.leftHand #tuckBtn { right: auto; left: calc(18px + var(--safe-left)); }
   #tuckBtn.on { transform: translateY(4px) scale(.95); box-shadow: 0 1px 0 #8e1323, 0 4px 10px rgba(15,27,45,.35); }
-  body.desk #tuckBtn, body.desk #steerTrack, body.desk #steerHint { display: none; }
+  body.desk #tuckBtn { display: none; }
   #keyHint { position: absolute; left: 50%; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%); font-size: 12px; font-weight: 800; letter-spacing: 1px; color: var(--ink); white-space: nowrap; opacity: .8; text-shadow: 0 1px 0 rgba(255,255,255,.8); display: none; }
   body.desk #keyHint { display: block; }
-  @media (min-width: 700px) and (pointer: coarse) { #tuckBtn { width: 106px; height: 106px; font-size: 14px; } #steerTrack, #steerHint { width: 300px; } }
+  #turnHint { position: absolute; left: 0; right: 0; bottom: calc(30vh + var(--safe-bottom)); bottom: calc(30dvh + var(--safe-bottom)); text-align: center; font-size: 13px; font-weight: 900; letter-spacing: 2px; color: #fff;
+    text-shadow: 0 2px 8px rgba(15,27,45,.7); opacity: 0; transition: opacity .4s; }
+  #turnHint.on { opacity: 1; animation: sway 1.2s ease-in-out infinite; }
+  body.desk #turnHint { display: none; }
+  @keyframes sway { 0%, 100% { transform: translateX(-22px); } 50% { transform: translateX(22px); } }
+  @media (min-width: 700px) and (pointer: coarse) { #tuckBtn { width: 86px; height: 86px; font-size: 13px; } }
 
   /* ---------- big center text ---------- */
   #count { position: fixed; left: 0; right: 0; top: 34%; text-align: center; z-index: 6; pointer-events: none; font-size: 96px; font-weight: 900; color: #fff;
@@ -170,6 +170,14 @@
   .seg button.sel.hard { background: var(--race); }
   #coinChip, #bGarage { border: 0; border-radius: 12px; padding: 0 11px; background: rgba(250,252,255,.94); color: var(--ink); font-size: 13px; font-weight: 900; font-variant-numeric: tabular-nums; box-shadow: 0 3px 10px rgba(15,27,45,.2); display: flex; align-items: center; white-space: nowrap; }
   #bGarage { position: relative; background: var(--ink); color: #fff; letter-spacing: 1px; font-size: 12px; }
+  #bSettings { border: 0; border-radius: 12px; width: 40px; flex: 0 0 40px; display: grid; place-items: center; background: rgba(250,252,255,.94); color: var(--ink); box-shadow: 0 3px 10px rgba(15,27,45,.2); }
+  #bSettings svg { width: 20px; height: 20px; }
+  .opts { margin-top: 12px; display: grid; gap: 8px; text-align: left; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #eef3f8; }
+  .opt > span { font-size: 13px; font-weight: 900; letter-spacing: 1px; color: var(--ink); }
+  .opt .seg { flex: 0 0 auto; box-shadow: none; background: #fff; }
+  .opt .seg button { padding: 7px 12px; }
+  body.desk .opt.touchOnly { display: none; }
   #bGarage i { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px #fff; display: none; }
   #bGarage.ready i { display: block; }
   #pistes { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 8px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; }
@@ -286,8 +294,6 @@
   </div>
   <div id="rightTop">
     <div id="btnRow">
-      <button class="iconBtn" id="bRetry" aria-label="Retry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
-      <button class="iconBtn" id="bSound" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
       <button class="iconBtn" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     </div>
     <div class="chip" id="speedChip"><span id="speed">0</span><small>KM/H</small></div>
@@ -299,10 +305,9 @@
 </div>
 
 <div id="ctrl">
-  <div id="steerHint">SLIDE TO TURN</div>
-  <div id="steerTrack"><div id="steerKnob"></div></div>
   <button id="tuckBtn" aria-label="Schuss"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7"/><path d="M5 19l7-7 7 7"/></svg><br>SCHUSS</div></button>
   <div id="keyHint">&larr; &rarr; TURN &nbsp;&middot;&nbsp; SPACE SCHUSS &nbsp;&middot;&nbsp; R RETRY &nbsp;&middot;&nbsp; P PAUSE</div>
+  <div id="turnHint">SLIDE ANYWHERE TO TURN</div>
 </div>
 
 <div id="count"></div>
@@ -319,6 +324,7 @@
       <div class="seg" id="modeSeg"><button data-m="classic">CLASSIC</button><button data-m="hard" class="hard">HARD</button></div>
       <div id="coinChip"><i class="coin"></i><span id="coinsMenu">0</span></div>
       <button id="bGarage">SHOP<i></i></button>
+      <button id="bSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div id="pistes"></div>
     <div id="tagline">Every gate counts. Every hundredth too.</div>
@@ -344,7 +350,9 @@
   <div class="panel card">
     <h2 style="font-size:28px;font-weight:900;letter-spacing:3px">PAUSED</h2>
     <button class="btn" id="bResume">RESUME</button>
-    <div class="row2"><button class="btn alt small" id="bRestart">RETRY</button><button class="btn alt small" id="bQuit">MENU</button></div>
+    <button class="btn alt" id="bRestart">RETRY</button>
+    <div class="opts" id="pauseOpts"></div>
+    <button class="btn alt small" id="bQuit">MENU</button>
   </div>
 </div>
 
@@ -367,6 +375,14 @@
     <div class="row2"><button class="btn alt small" id="bNext">NEXT PISTE</button><button class="btn alt small" id="bShare">CHALLENGE A FRIEND</button></div>
     <button class="btn alt small" id="bMenu">MENU</button>
     <div id="shareMsg"></div>
+  </div>
+</div>
+
+<div class="ov dim" id="settings">
+  <div class="panel card">
+    <h2 style="font-size:24px;font-weight:900;letter-spacing:3px">SETTINGS</h2>
+    <div class="opts" id="setOpts"></div>
+    <button class="btn" id="bSetClose">DONE</button>
   </div>
 </div>
 
@@ -497,7 +513,8 @@ const SHOP_TABS = [ // tab id, label, profile slot, list, camera view
   { t: 'gloves', label: 'GLOVES', list: GLOVES, view: 'hands' }, { t: 'boots', label: 'BOOTS', list: BOOTS, view: 'feet' },
   { t: 'poles', label: 'POLES', list: POLES, view: 'body' },
 ];
-const AD_DAILY_CAP = 10;     // workshop skips per day
+const AD_DAILY_CAP = 10;
+const MUSIC_LEN = { course1: 1076339 / 44100, course2: 1128960 / 44100, course3: 1209600 / 44100, course4: 1185408 / 44100, course5: 1209600 / 44100, menu: 1354752 / 44100 };     // workshop skips per day
 
 /* ================= HELPERS ================= */
 const $ = (id) => document.getElementById(id);
@@ -598,6 +615,8 @@ const S = {
   rec: [], recT: 0, splitT: [], ghost: null, paused: false, auto: false, shake: 0, squash: 0,
 };
 const MUTE = { v: load('sc_mute', false) };
+const MUSIC = { v: load('sc_music', true) };
+const SIDE = { v: load('sc_side', 'right') };
 const keyOf = () => C.P.id + (S.hard ? '-hard' : '');
 
 /* ================= PROFILE + ONLINE SAVE (site bridge) ================= */
@@ -658,6 +677,7 @@ const Audio = {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const c = this.ctx = new AC();
     this.master = c.createGain(); this.master.gain.value = MUTE.v ? 0 : 0.9; this.master.connect(c.destination);
+    this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(c.destination); this.tracks = {}; this.cur = null;
     const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), ch = nb.getChannelData(0);
     let b = 0; for (let i = 0; i < ch.length; i++) { b = b * 0.97 + (Math.random() * 2 - 1) * 0.03; ch[i] = b * 6 + (Math.random() * 2 - 1) * 0.25; }
     this.noise = nb;
@@ -665,7 +685,30 @@ const Audio = {
     this.wind = mk('lowpass', 500, 0.7); this.carve = mk('bandpass', 1900, 1.2);
     ['crash', 'win'].forEach((n) => fetch(ASSET + 'audio/' + n + '.mp3').then((r) => r.arrayBuffer()).then((a) => c.decodeAudioData(a)).then((d) => { this.buf[n] = d; }).catch(() => {}));
   },
-  setMute(m) { MUTE.v = m; store('sc_mute', m); if (this.master) this.master.gain.value = m ? 0 : 0.9; $('sndWave').style.display = m ? 'none' : ''; },
+  setMute(m) { MUTE.v = m; store('sc_mute', m); if (this.master) this.master.gain.value = m ? 0 : 0.9; renderOpts(); },
+  setMusic(m) { MUSIC.v = m; store('sc_music', m); renderOpts(); },
+  /* music: race loops and menu theme, loaded on demand; the mp3 encoder delay is skipped so the loop is seamless */
+  track(name) {
+    const T = this.tracks; if (T[name]) return T[name];
+    const t = T[name] = { buf: null };
+    fetch(ASSET + 'audio/' + name + '.mp3').then((r) => r.arrayBuffer()).then((a) => this.ctx.decodeAudioData(a)).then((b) => {
+      const d = b.getChannelData(0); let lead = 0; while (lead < 4096 && Math.abs(d[lead]) < 0.002) lead++;
+      t.buf = b; t.start = lead / b.sampleRate; t.end = Math.min(b.duration, t.start + (MUSIC_LEN[name] || b.duration));
+      if (this.cur && this.cur.name === name && !this.cur.src) this.startTrack(this.cur);
+    }).catch(() => {});
+    return t;
+  },
+  startTrack(cur) {
+    const t = this.tracks[cur.name]; if (!t || !t.buf) return;
+    const s = this.ctx.createBufferSource(); s.buffer = t.buf; s.loop = true; s.loopStart = t.start; s.loopEnd = t.end;
+    const g = this.ctx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(1, this.ctx.currentTime, 0.4);
+    s.connect(g); g.connect(this.mus); s.start(0, t.start); cur.src = s; cur.g = g;
+  },
+  wantMusic(name) {
+    if (!this.ctx || (this.cur && this.cur.name === name)) return;
+    if (this.cur && this.cur.src) { const o = this.cur; o.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.25); setTimeout(() => { try { o.src.stop(); } catch (e) {} }, 1500); }
+    this.cur = { name, src: null, g: null }; this.track(name); this.startTrack(this.cur);
+  },
   tone(f, dur = 0.16, vol = 0.25, type = 'sine', at = 0, f2 = 0) {
     const c = this.ctx; if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
@@ -685,6 +728,9 @@ const Audio = {
   play(n, vol = 0.7) { const c = this.ctx, b = this.buf[n]; if (!c || !b) return; const s = c.createBufferSource(), g = c.createGain(); g.gain.value = vol; s.buffer = b; s.connect(g); g.connect(this.master); s.start(); },
   update() {
     if (!this.ctx || !this.wind) return;
+    const inRace = ['count', 'race', 'finish', 'dsq', 'over'].includes(S.mode);
+    this.wantMusic(inRace ? 'course' + (S.pi + 1) : 'menu');
+    this.mus.gain.setTargetAtTime(MUSIC.v && !S.paused && !adBusy && !document.hidden ? (inRace ? 0.3 : 0.42) : 0, this.ctx.currentTime, 0.2);
     const racing = S.mode === 'race' || S.mode === 'finish' || S.mode === 'dsq';
     const sp = racing && !S.paused ? S.v : 0;
     const t = this.ctx.currentTime;
@@ -1507,8 +1553,6 @@ function readInput(dt) {
   if (S.auto) st = autoSteer();
   S.steer = st;
   S.tuckIn = !!(keys.Space || keys.ArrowDown || keys.KeyS || S.tuckTouch || (S.auto && autoTuck()));
-  const track = $('steerTrack');
-  $('steerKnob').style.transform = 'translateX(' + (st * (track.clientWidth / 2)) + 'px)';
 }
 
 /* autopilot (tests and medal calibration) */
@@ -1577,7 +1621,8 @@ function countdown(dt) {
     S.countN--; S.countT = S.countStep;
     const el = $('count'); el.classList.remove('pop'); void el.offsetWidth;
     if (S.countN > 0) { el.textContent = S.countN; el.classList.add('pop'); Audio.tone(660, 0.16, 0.3); }
-    else { el.textContent = 'GO'; el.classList.add('pop'); Audio.tone(1320, 0.4, 0.32); S.mode = 'race'; S.v = 3.4; S.push = 0.001; }
+    else { el.textContent = 'GO'; el.classList.add('pop'); Audio.tone(1320, 0.4, 0.32); S.mode = 'race'; S.v = 3.4; S.push = 0.001;
+      const n = load('sc_hint', 0); if (isTouch && n < 3) { store('sc_hint', n + 1); show($('turnHint'), true); clearTimeout(countdown.tm); countdown.tm = setTimeout(() => show($('turnHint'), false), 3200); } }
   }
 }
 function toast(txt, cls, ms = 1300) { const t = $('toast'); t.textContent = txt; t.className = 'on' + (cls ? ' ' + cls : ''); clearTimeout(toast.tm); toast.tm = setTimeout(() => { t.className = ''; }, ms); }
@@ -1703,6 +1748,21 @@ function doubleCoins() {
     show($('over'), true);
   }, () => show($('over'), true));
 }
+function renderOpts() {
+  document.body.classList.toggle('leftHand', SIDE.v === 'left');
+  const html = (id) => `<div class="opt"><span>SOUND</span><div class="seg"><button data-o="snd1" class="${!MUTE.v ? 'sel' : ''}">ON</button><button data-o="snd0" class="${MUTE.v ? 'sel' : ''}">OFF</button></div></div>
+    <div class="opt"><span>MUSIC</span><div class="seg"><button data-o="mus1" class="${MUSIC.v ? 'sel' : ''}">ON</button><button data-o="mus0" class="${!MUSIC.v ? 'sel' : ''}">OFF</button></div></div>
+    <div class="opt touchOnly"><span>SCHUSS BUTTON</span><div class="seg"><button data-o="sideL" class="${SIDE.v === 'left' ? 'sel' : ''}">LEFT</button><button data-o="sideR" class="${SIDE.v !== 'left' ? 'sel' : ''}">RIGHT</button></div></div>`;
+  ['pauseOpts', 'setOpts'].forEach((id) => { const el = $(id); if (el) el.innerHTML = html(id); });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-o]'); if (!b) return;
+  Audio.init();
+  const o = b.dataset.o;
+  if (o === 'snd1' || o === 'snd0') Audio.setMute(o === 'snd0');
+  else if (o === 'mus1' || o === 'mus0') Audio.setMusic(o === 'mus1');
+  else { SIDE.v = o === 'sideL' ? 'left' : 'right'; store('sc_side', SIDE.v); renderOpts(); }
+});
 function togglePause(force) {
   const on = force !== undefined ? force : !S.paused;
   if (S.mode !== 'race' && S.mode !== 'count') return;
@@ -2050,7 +2110,6 @@ setInterval(() => { if (S.garage) renderWorkshop(); refreshCoins(); }, 1000);
 /* ================= BUTTONS ================= */
 $('bPlay').addEventListener('click', startRace);
 $('bAgain').addEventListener('click', quickRetry);
-$('bRetry').addEventListener('click', quickRetry);
 $('bNext').addEventListener('click', () => { clearInterval(showResults.iv); setPiste(S.pi + 1); S.mode = 'over'; startRace(); });
 $('bMenu').addEventListener('click', () => { clearInterval(showResults.iv); toMenu(); });
 $('bRevive').addEventListener('click', revive);
@@ -2059,7 +2118,8 @@ $('bPause').addEventListener('click', () => togglePause());
 $('bResume').addEventListener('click', () => togglePause(false));
 $('bRestart').addEventListener('click', quickRetry);
 $('bQuit').addEventListener('click', () => { togglePause(false); toMenu(); });
-$('bSound').addEventListener('click', () => { Audio.init(); Audio.setMute(!MUTE.v); });
+$('bSettings').addEventListener('click', () => { Audio.init(); show($('settings'), true); });
+$('bSetClose').addEventListener('click', () => show($('settings'), false));
 $('bCredits').addEventListener('click', () => show($('credits'), true));
 $('bCreditsClose').addEventListener('click', () => show($('credits'), false));
 $('bGarage').addEventListener('click', () => { Audio.init(); openGarage(true); });
@@ -2073,7 +2133,7 @@ $('bShare').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Link copied'; } catch (e) { $('shareMsg').textContent = url; }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) togglePause(true); });
-Audio.setMute(MUTE.v);
+renderOpts();
 
 /* ================= MAIN LOOP ================= */
 let last = performance.now(), fpsAcc = 0, fpsN = 0, liftT = 0;
