@@ -21,10 +21,13 @@ export default function Footer() {
             <img src="/ragequit-logo-white.png" alt="Ragequit Arcade" className="footer__logo-img" />
           </Link>
           <p className="footer__tagline">{t('footer.tagline')}</p>
+          {/* Langue et réseaux dans un même bloc : la barre de langue prend
+              exactement la largeur de la rangée des réseaux sociaux. */}
+          <div className="footer__follow">
           <div className="footer__lang">
             <LanguageSwitcher />
           </div>
-<div className="social-widget">
+          <div className="social-widget">
             <div className="social-row">
               <a href="https://www.instagram.com/ragequit_arcade/" target="_blank" rel="noopener noreferrer"
                 className="social-card social-card--instagram" aria-label="Instagram" onClick={() => social('instagram')}>
@@ -38,14 +41,11 @@ export default function Footer() {
                 className="social-card social-card--facebook" aria-label="Facebook" onClick={() => social('facebook')}>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
               </a>
-              <a href="https://x.com/ragequitarcade" target="_blank" rel="noopener noreferrer"
-                className="social-card social-card--x" aria-label="X" onClick={() => social('x')}>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-              </a>
             </div>
           </div>
+          </div>
         </div>
-<div className="footer__col">
+        <div className="footer__col">
           <span className="footer__col-title">{t('footer.games')}</span>
           {/* A-020 : toutes les catégories (noms traduits), pas seulement trois. */}
           {categories.filter(c => c.id !== 'all').map(c => (

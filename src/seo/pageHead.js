@@ -18,7 +18,6 @@ const SOCIALS = [
   'https://www.instagram.com/ragequit_arcade/',
   'https://www.tiktok.com/@ragequit.arcade',
   'https://www.facebook.com/profile.php?id=61590613932840',
-  'https://x.com/ragequitarcade',
 ]
 
 /* Libellés des pages sans contenu dédié (blog, classement), par langue. */
@@ -37,6 +36,37 @@ const UI = {
   nl: { blog: 'Blog', blogDesc: 'Gidsen, tips en verhalen van Ragequit Arcade. Leer onze gratis browsergames beheersen en haal de hoogste scores.', lb: 'Klassementen', lbDesc: 'De wereldwijde klassementen van alle gratis games op Ragequit Arcade. Bekijk de beste scores, vind je positie en daag de toppers uit.' },
   pl: { blog: 'Blog', blogDesc: 'Poradniki, wskazówki i historie od Ragequit Arcade. Naucz się opanować nasze darmowe gry przeglądarkowe i zdobywaj najwyższe wyniki.', lb: 'Rankingi', lbDesc: 'Światowe rankingi wszystkich darmowych gier w Ragequit Arcade. Zobacz najlepsze wyniki, sprawdź swoją pozycję i rzuć wyzwanie najlepszym.' },
   pt: { blog: 'Blog', blogDesc: 'Guias, dicas e histórias da Ragequit Arcade. Aprenda a dominar os nossos jogos gratuitos no navegador e a conseguir as melhores pontuações.', lb: 'Classificações', lbDesc: 'As classificações mundiais de todos os jogos gratuitos da Ragequit Arcade. Veja as melhores pontuações, descubra a sua posição e desafie os melhores.' },
+}
+
+/* A-032 : longueurs lisibles dans les résultats Google, dans les 14 langues.
+   Titre : au-delà de 65 caractères, on retire d'abord « | Ragequit Arcade »
+   (aucun mot-clé perdu), puis si besoin on coupe à la dernière virgule, « and »
+   ou deux-points avant 65. Description : au-delà de 160, on garde les phrases
+   entières qui tiennent, sinon on coupe au dernier mot avec « … ». */
+export const TITLE_MAX = 65
+export const DESC_MAX = 160
+const BRAND_SUFFIX = /\s+[|–—-]\s+Ragequit Arcade\s*$/
+export function fitTitle(title) {
+  if (!title || title.length <= TITLE_MAX) return title
+  let t = title.replace(BRAND_SUFFIX, '').trim()
+  if (t.length <= TITLE_MAX) return t
+  const head = t.slice(0, TITLE_MAX + 1)
+  const cuts = [head.lastIndexOf(', '), head.lastIndexOf(' and '), head.lastIndexOf('、'), head.lastIndexOf('، '), head.lastIndexOf(': ')]
+  const cut = Math.max(...cuts)
+  if (cut >= 30) return t.slice(0, cut).replace(/[\s,:、،]+$/, '')
+  const sp = head.lastIndexOf(' ')
+  return (sp >= 30 ? t.slice(0, sp) : t.slice(0, TITLE_MAX - 1)).replace(/[\s,:]+$/, '') + '…'
+}
+export function fitDescription(desc) {
+  if (!desc || desc.length <= DESC_MAX) return desc
+  const head = desc.slice(0, DESC_MAX)
+  const m = head.match(/^[\s\S]*(?:[.!?](?=\s|$)|[。！？])/)
+  if (m && m[0].length >= 90) return m[0].trim()
+  // Sinon : fin d'énumération propre (« ..., chain combos. ») plutôt qu'un mot coupé.
+  const comma = Math.max(head.lastIndexOf(', '), head.lastIndexOf('، '), head.lastIndexOf('、'))
+  if (comma >= 100) return head.slice(0, comma).trim() + '.'
+  const sp = head.lastIndexOf(' ')
+  return (sp >= 90 ? head.slice(0, sp) : head.slice(0, DESC_MAX - 1)).replace(/[\s,;:—–-]+$/, '') + '…'
 }
 
 /* Titre, description, image, langue et versions linguistiques de chaque URL.
@@ -71,6 +101,7 @@ export function pageHead(url) {
     if (l) h = { title: l.title + ' | ' + BRAND, description: l.description || (l.sections?.[0]?.paragraphs?.[0] || def.description).slice(0, 155), image: def.image }
   }
   const matched = !!h
+  if (h) h = { ...h, title: fitTitle(h.title), description: fitDescription(h.description) }
   const alternates = ALL_CONTENT_LANGS.map(l => ({ lang: l, href: SITE_URL + withLang(path, l) }))
   return { ...(h || def), matched, lang, locale: (LOCALES[lang] || 'en-US').replace('-', '_'), dir: RTL_LANGS.includes(lang) ? 'rtl' : 'ltr', alternates, xDefault: SITE_URL + path }
 }
