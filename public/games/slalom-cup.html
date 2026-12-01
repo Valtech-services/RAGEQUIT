@@ -121,8 +121,7 @@
   .coin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 4px; background: radial-gradient(circle at 35% 30%, #ffe680, #f2b705 60%, #b88600); box-shadow: inset 0 -1px 0 rgba(0,0,0,.25); }
 
   /* loading */
-  #loading { background: linear-gradient(180deg, #dfe8f2, #b9cbdf); flex-direction: column; }
-  #loadLogo { transform: scale(.85); }
+  #loading { background: linear-gradient(180deg, #dfe8f2, #b9cbdf); flex-direction: column; justify-content: flex-end; padding-bottom: calc(16vh + var(--safe-bottom)); transition: opacity .6s; }
   #loadTrack { width: min(260px, 70vw); height: 8px; margin-top: 22px; border-radius: 6px; background: rgba(15,27,45,.15); overflow: hidden; }
   #loadFill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gate), var(--race)); transition: width .2s; }
   #loadTxt { margin-top: 10px; font-size: 11px; font-weight: 900; letter-spacing: 2.5px; color: #3b4d66; }
@@ -131,17 +130,22 @@
   .logo { display: inline-flex; flex-direction: column; align-items: center; }
   .logo .l1 { font-size: clamp(44px, 14vw, 78px); font-weight: 900; font-style: italic; letter-spacing: -1px; line-height: .9; color: var(--ink);
     text-shadow: 0 2px 0 #fff, 0 6px 18px rgba(15,27,45,.25); }
-  .logo .l1 span { display: inline-block; animation: dropIn .6s cubic-bezier(.2,1.5,.4,1) both; }
+  .logo .l1 span { display: inline-block; animation: dropIn .6s cubic-bezier(.2,1.5,.4,1) both; will-change: transform, opacity; }
+  .logo .l1 span:nth-child(2) { animation-delay: .05s; } .logo .l1 span:nth-child(3) { animation-delay: .1s; } .logo .l1 span:nth-child(4) { animation-delay: .15s; }
+  .logo .l1 span:nth-child(5) { animation-delay: .2s; } .logo .l1 span:nth-child(6) { animation-delay: .25s; }
   .logo .l2 { margin-top: 6px; display: flex; gap: 6px; align-items: center; }
   .logo .cup { padding: 3px 14px 4px; border-radius: 6px; background: var(--race); color: #fff; font-size: clamp(20px, 6vw, 32px); font-weight: 900; font-style: italic; letter-spacing: 4px;
-    transform: skewX(-12deg); animation: slideIn .5s .35s cubic-bezier(.2,1.4,.4,1) both; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(15,27,45,.3); }
+    transform: skewX(-12deg); animation: slideIn .5s .35s cubic-bezier(.2,1.4,.4,1) both; will-change: transform, opacity; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(15,27,45,.3); }
   .logo .flag { width: 22px; height: 22px; border-radius: 4px; transform: skewX(-12deg); animation: slideIn .5s .45s cubic-bezier(.2,1.4,.4,1) both; }
   .logo .flag { box-shadow: 0 0 0 2px #fff; }
   .logo .flag.r { background: var(--race); } .logo .flag.b { background: var(--gate); }
   @keyframes dropIn { 0% { opacity: 0; transform: translateY(-40px); } 100% { opacity: 1; transform: none; } }
   @keyframes slideIn { 0% { opacity: 0; transform: translateX(40px) skewX(-12deg); } 100% { opacity: 1; transform: skewX(-12deg); } }
   #logo { position: fixed; top: calc(4vh + var(--safe-top)); left: 0; right: 0; text-align: center; pointer-events: none; z-index: 9; opacity: 0; transition: opacity .4s; }
-  body.menuOn #logo { opacity: 1; }
+  body.menuOn #logo, body.boot #logo { opacity: 1; }
+  body.boot #logo { z-index: 30; transition: none; } /* the logo plays its intro once, above the loading screen, and simply stays for the menu */
+  #logo p { animation: fadeUp .5s .6s ease-out both; }
+  @keyframes fadeUp { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
   #logo p { display: inline-block; margin-top: 10px; padding: 4px 12px; border-radius: 8px; background: rgba(250,252,255,.9); font-size: 11px; font-weight: 900; letter-spacing: 3px; color: var(--ink); box-shadow: 0 2px 10px rgba(15,27,45,.18); }
 
   /* menu */
@@ -184,15 +188,29 @@
   .ghead h3 { font-size: 18px; font-weight: 900; font-style: italic; letter-spacing: 1px; }
   .ghead .chip { font-size: 14px; }
   #bGClose { width: 34px; height: 34px; border-radius: 10px; border: 0; background: #e6edf5; font-size: 18px; font-weight: 900; color: var(--ink); }
-  #gTabs { margin: 10px 0 8px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  #tWrap { margin: 10px 0 8px; }
+  #gTabs { overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
   #gTabs::-webkit-scrollbar { display: none; }
   #gTabs button { flex: 0 0 auto; padding: 8px 10px; }
-  #gList { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; }
+  #gList { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; touch-action: pan-x; overscroll-behavior-x: contain; scroll-behavior: smooth; }
+  .hs { position: relative; }
+  .hs.fr #gList, .hs.fr #gTabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 46px), transparent); }
+  .hs.fl #gList { -webkit-mask-image: linear-gradient(90deg, transparent, #000 46px); mask-image: linear-gradient(90deg, transparent, #000 46px); }
+  .hs.fl.fr #gList { -webkit-mask-image: linear-gradient(90deg, transparent, #000 46px, #000 calc(100% - 46px), transparent); mask-image: linear-gradient(90deg, transparent, #000 46px, #000 calc(100% - 46px), transparent); }
+  .hsB { position: absolute; top: 50%; z-index: 2; width: 34px; height: 34px; margin-top: -20px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; font-size: 24px; font-weight: 900; line-height: 30px;
+    box-shadow: 0 4px 12px rgba(15,27,45,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .1s; }
+  .hsB.l { left: -4px; } .hsB.r { right: -4px; }
+  .hsB:active { transform: scale(.9); }
+  .hs.fl .hsB.l, .hs.fr .hsB.r { opacity: 1; pointer-events: auto; }
+  .hs.fr .hsB.r { animation: nudge 1.4s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: translateX(3px); } }
   #gList::-webkit-scrollbar { display: none; }
   .gi { flex: 0 0 132px; border-radius: 14px; padding: 8px; background: #eef3f8; border: 2px solid transparent; text-align: left; color: var(--ink); }
   .gi.eq { border-color: var(--good); }
   .gi.ski { flex-basis: 150px; }
   .gi .sw { height: 38px; border-radius: 9px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12); }
+  .gi .sw.skiPic { background: linear-gradient(180deg, #ffffff, #e3eaf2); box-shadow: none; display: grid; place-items: center; }
+  .gi .sw.skiPic img { width: 100%; height: 100%; object-fit: contain; }
   .gi h5 { margin-top: 6px; font-size: 12px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; }
   .gi .st { margin-top: 4px; display: flex; justify-content: space-between; font-size: 9px; font-weight: 900; letter-spacing: 1px; color: #50627a; }
   .gi .st span { color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -243,7 +261,7 @@
   @media (prefers-reduced-motion: reduce) { .pulse, .logo .l1 span, .logo .cup, .logo .flag, #count.pop { animation-duration: .01s; animation-iteration-count: 1; } }
 </style>
 </head>
-<body>
+<body class="boot">
 <div id="stage"></div>
 <canvas id="lines"></canvas>
 <div class="vignette"></div>
@@ -280,9 +298,9 @@
 <div id="count"></div>
 <div id="toast"></div>
 
-<div class="ov" id="loading"><div class="logo" id="loadLogo"><div class="l1">SLALOM</div><div class="l2"><i class="flag r"></i><div class="cup">CUP</div><i class="flag b"></i></div></div><div id="loadTrack"><div id="loadFill"></div></div><div id="loadTxt">PREPARING THE PISTES</div></div>
+<div class="ov on" id="loading"><div id="loadTrack"><div id="loadFill"></div></div><div id="loadTxt">PREPARING THE PISTES</div></div>
 
-<div id="logo"><div class="logo"><div class="l1" id="logoWord"></div><div class="l2"><i class="flag r"></i><div class="cup">CUP</div><i class="flag b"></i></div></div><br><p>GIANT SLALOM &middot; 5 PISTES</p></div>
+<div id="logo"><div class="logo"><div class="l1" id="logoWord"><span>S</span><span>L</span><span>A</span><span>L</span><span>O</span><span>M</span></div><div class="l2"><i class="flag r"></i><div class="cup">CUP</div><i class="flag b"></i></div></div><br><p>GIANT SLALOM &middot; 5 PISTES</p></div>
 
 <div class="ov" id="menu">
   <div class="panel">
@@ -304,8 +322,8 @@
   <div class="panel">
     <div class="gcard">
       <div class="ghead"><h3>SHOP</h3><div class="chip"><i class="coin"></i><span id="coinsGarage">0</span></div><button id="bGClose" aria-label="Close">&times;</button></div>
-      <div class="seg" id="gTabs"></div>
-      <div id="gList"></div>
+      <div class="hs" id="tWrap"><div class="seg" id="gTabs"></div></div>
+      <div class="hs" id="gWrap"><button class="hsB l" aria-label="Scroll left">&lsaquo;</button><div id="gList"></div><button class="hsB r" aria-label="Scroll right">&rsaquo;</button></div>
       <div id="wshop"><span id="wsTxt"></span><button id="wsBtn">WATCH AD &middot; SKIP</button></div>
       <div id="gLogin"><span>Sign in to keep your coins and skis on every device</span><button id="bLogin">SIGN IN</button></div>
     </div>
@@ -419,18 +437,16 @@ const SKIS = [ // stats in %: physics are derived from them, the best skis are 1
   { name: 'LEGEND',    price: 4000, build: 28800, spd: 100, trn: 100, acc: 100 },
 ];
 SKIS.forEach((s) => { s.drag = 1 - (s.spd - 40) / 60 * 0.25; s.turn = 1 + (s.trn - 45) / 55 * 0.3; s.accel = (s.acc - 35) / 65 * 0.3; });
-const SUITS = [
-  { id: 'volt', name: 'VOLT', c: '#e3ff3a', price: 0 }, { id: 'red', name: 'RACING RED', c: '#e0263b', price: 80 },
-  { id: 'ice', name: 'ICE BLUE', c: '#3fa9ff', price: 80 }, { id: 'white', name: 'ARCTIC', c: '#f2f5f8', price: 120 },
-  { id: 'orange', name: 'BLAZE', c: '#ff7a1a', price: 120 }, { id: 'lime', name: 'LIME', c: '#5cff6a', price: 150 },
-  { id: 'magenta', name: 'MAGENTA', c: '#ff3fa4', price: 180 }, { id: 'gold', name: 'GOLD', c: '#f2b705', price: 300 },
+const SUIT_COLORS = [
+  ['black', 'BLACK', '#15181d'], ['volt', 'VOLT', '#e3ff3a'], ['white', 'ARCTIC WHITE', '#f2f5f8'], ['graphite', 'GRAPHITE', '#3a404a'],
+  ['red', 'RACING RED', '#e0263b'], ['crimson', 'CRIMSON', '#8e1323'], ['ice', 'ICE BLUE', '#3fa9ff'], ['royal', 'ROYAL BLUE', '#1f3f8f'],
+  ['navy', 'NAVY', '#14233d'], ['orange', 'BLAZE', '#ff7a1a'], ['lime', 'LIME', '#5cff6a'], ['forest', 'FOREST', '#1d4a32'],
+  ['magenta', 'MAGENTA', '#ff3fa4'], ['purple', 'PURPLE', '#6b3fd1'], ['gold', 'GOLD', '#f2b705'],
 ];
-const SUITBASES = [
-  { id: 'black', name: 'BLACK', c: '#15181d', price: 0 }, { id: 'graphite', name: 'GRAPHITE', c: '#3a404a', price: 70 },
-  { id: 'navy', name: 'NAVY', c: '#14233d', price: 70 }, { id: 'royal', name: 'ROYAL BLUE', c: '#1f3f8f', price: 110 },
-  { id: 'crimson', name: 'CRIMSON', c: '#8e1323', price: 110 }, { id: 'forest', name: 'FOREST', c: '#1d4a32', price: 110 },
-  { id: 'white', name: 'WHITE', c: '#e9edf2', price: 180 },
-];
+const PRICES = { black: 60, volt: 60, white: 120, graphite: 70, red: 80, crimson: 100, ice: 80, royal: 100, navy: 70, orange: 110, lime: 130, forest: 100, magenta: 150, purple: 150, gold: 300 };
+// suit = the accent stripes (free: volt), suit base = the main color of the suit (free: black); both offer the same colors
+const SUITS = ['volt', ...SUIT_COLORS.map((x) => x[0]).filter((x) => x !== 'volt')].map((id) => { const x = SUIT_COLORS.find((y) => y[0] === id); return { id, name: x[1], c: x[2], price: id === 'volt' ? 0 : PRICES[id] }; });
+const SUITBASES = SUIT_COLORS.map((x) => ({ id: x[0], name: x[1], c: x[2], price: x[0] === 'black' ? 0 : PRICES[x[0]] }));
 const HELMETS = [
   { id: 'black', name: 'MATTE BLACK', c: '#1a1d22', s: null, price: 0 }, { id: 'white', name: 'WHITE', c: '#f2f5f8', s: '#d7263d', price: 60 },
   { id: 'red', name: 'RED', c: '#d7263d', s: '#ffffff', price: 60 }, { id: 'blue', name: 'BLUE', c: '#1f5fd1', s: '#ffffff', price: 60 },
@@ -776,7 +792,7 @@ scene.fog = new THREE.Fog(0xd7e4ef, 90, 1250);
 /* ================= LOADING ================= */
 const loading = { total: 4, done: 0 };
 function step() { loading.done++; $('loadFill').style.width = Math.round(loading.done / loading.total * 100) + '%'; }
-show($('loading'), true);
+const BOOT_T0 = performance.now();
 const texLoader = new THREE.TextureLoader();
 function loadTex(file, srgb) {
   return new Promise((res) => texLoader.load(ASSET + 'sprites/' + file, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; step(); res(t); }, undefined, () => { step(); res(null); }));
@@ -1161,21 +1177,35 @@ function mirror(v, s) { return s === 'Left' ? v.clone() : new THREE.Vector3(-v.x
 function mixDir(a, b, t) { return a.clone().lerp(b, t).normalize(); }
 
 /* skis: code-built, top sheet drawn from the ski color and the model */
-function skiTopTex(sc, tier) {
-  return canvasTex(256, 32, (c, w, h) => {
-    const A = sc.c, B = sc.c2 || sc.c;
-    c.fillStyle = B; c.fillRect(0, 0, w, h);
-    if (sc.pat === 'split') { c.fillStyle = A; c.fillRect(w * 0.48, 0, w * 0.52, h); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(w * 0.47, 0, w * 0.012, h); }
-    else if (sc.pat === 'fade') { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, B); g.addColorStop(1, A); c.fillStyle = g; c.fillRect(0, 0, w, h); }
-    else if (sc.pat === 'carbon') { for (let x = 0; x < w; x += 4) for (let y = 0; y < h; y += 4) { c.fillStyle = (x + y) % 8 ? '#2e333c' : '#1a1e25'; c.fillRect(x, y, 4, 4); } }
-    else { c.fillStyle = A; c.fillRect(0, 0, w, h); }
-    const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
-    const acc = lum(B) < 0.5 ? '#ffffff' : '#0f1b2d';
-    if (tier >= 1) { c.fillStyle = acc; c.fillRect(w * 0.08, h * 0.44, w * 0.34, h * 0.12); }
-    if (tier >= 2) { c.fillStyle = '#d7263d'; c.fillRect(w * 0.86, 0, w * 0.06, h); }
-    if (tier >= 4) { c.fillStyle = '#f2b705'; c.fillRect(w * 0.08, 0, w * 0.34, h * 0.1); c.fillRect(w * 0.08, h * 0.9, w * 0.34, h * 0.1); }
-    if (tier >= 5) { c.fillStyle = '#f2b705'; c.font = '900 italic 18px system-ui'; c.textBaseline = 'middle'; c.fillText('LEGEND', w * 0.12, h / 2 + 1); }
-  });
+function drawSkiTop(sc, tier) {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32; const c = cv.getContext('2d'), w = 256, h = 32;
+  const A = sc.c, B = sc.c2 || sc.c;
+  c.fillStyle = B; c.fillRect(0, 0, w, h);
+  if (sc.pat === 'split') { c.fillStyle = A; c.fillRect(w * 0.48, 0, w * 0.52, h); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(w * 0.47, 0, w * 0.012, h); }
+  else if (sc.pat === 'fade') { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, B); g.addColorStop(1, A); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  else if (sc.pat === 'carbon') { for (let x = 0; x < w; x += 4) for (let y = 0; y < h; y += 4) { c.fillStyle = (x + y) % 8 ? '#2e333c' : '#1a1e25'; c.fillRect(x, y, 4, 4); } }
+  else { c.fillStyle = A; c.fillRect(0, 0, w, h); }
+  const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255; };
+  const acc = lum(B) < 0.5 ? '#ffffff' : '#0f1b2d';
+  if (tier >= 1) { c.fillStyle = acc; c.fillRect(w * 0.08, h * 0.44, w * 0.34, h * 0.12); }
+  if (tier >= 2) { c.fillStyle = '#d7263d'; c.fillRect(w * 0.86, 0, w * 0.06, h); }
+  if (tier >= 3) { c.fillStyle = acc; c.fillRect(w * 0.08, h * 0.2, w * 0.2, h * 0.08); c.fillRect(w * 0.08, h * 0.72, w * 0.2, h * 0.08); }
+  if (tier >= 4) { c.fillStyle = '#f2b705'; c.fillRect(w * 0.08, 0, w * 0.34, h * 0.1); c.fillRect(w * 0.08, h * 0.9, w * 0.34, h * 0.1); }
+  if (tier >= 5) { c.fillStyle = '#f2b705'; c.font = '900 italic 18px system-ui'; c.textBaseline = 'middle'; c.fillText('LEGEND', w * 0.12, h / 2 + 1); }
+  return cv;
+}
+function skiTopTex(sc, tier) { const t = new THREE.CanvasTexture(drawSkiTop(sc, tier)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+const skiIconCache = {};
+function skiIcon(sc, tier) { // side picture of the ski for the shop cards
+  const key = sc.id + tier; if (skiIconCache[key]) return skiIconCache[key];
+  const cv = document.createElement('canvas'); cv.width = 300; cv.height = 70; const c = cv.getContext('2d');
+  const top = drawSkiTop(sc, tier);
+  const path = () => { c.beginPath(); c.moveTo(10, 44); c.lineTo(250, 44); c.quadraticCurveTo(280, 44, 292, 18); c.lineTo(284, 14); c.quadraticCurveTo(274, 32, 250, 32); c.lineTo(14, 32); c.quadraticCurveTo(4, 32, 4, 38); c.quadraticCurveTo(4, 44, 10, 44); c.closePath(); };
+  c.save(); c.translate(0, 6); c.fillStyle = 'rgba(15,27,45,.18)'; path(); c.fill(); c.restore();
+  path(); c.save(); c.clip(); c.drawImage(top, 0, 0, 256, 32, 4, 30, 292, 16); c.restore();
+  c.lineWidth = 2; c.strokeStyle = 'rgba(15,27,45,.55)'; path(); c.stroke();
+  c.fillStyle = '#2a3340'; c.fillRect(118, 22, 54, 12); c.fillStyle = '#c9d2dc'; c.fillRect(124, 25, 42, 4);
+  return (skiIconCache[key] = cv.toDataURL());
 }
 function makeSkis() {
   const g = new THREE.Group();
@@ -1221,19 +1251,18 @@ function recolorMaterial(mat) {
         '  float head = step(0.872, hf), gog = head * (1.0 - step(0.945, hf)) * step(0.5, nf.z), helm = head * (1.0 - gog);',
         '  float boot = 1.0 - step(0.205, hf), glove = step(0.72, lf) * step(0.4, hf) * (1.0 - step(0.6, hf)) * (1.0 - head);',
         '  float body = (1.0 - head) * (1.0 - boot) * (1.0 - glove);',
-        '  vec3 ya = vec3(0.18 + mx * 0.95), db = vec3(0.42 + mx * 6.0);',
+        '  float lum = dot(c0, vec3(0.299, 0.587, 0.114)); vec3 ya = vec3(0.18 + mx * 0.95), db = vec3(0.72 + mx * 4.5);',
         '  c = mix(c, uSuit * ya, yel * body * uSuitOn);',
         '  c = mix(c, uMask * ya, yel * gog * uMaskOn);',
         '  c = mix(c, uStripe * ya, yel * helm * uShellOn);',
-        '  c = mix(c, uGlove * (0.3 + mx * 0.9), yel * glove * uGloveOn);',
+        '  c = mix(c, uGlove * clamp(0.62 + lum * 2.2, 0.0, 1.15), glove * uGloveOn);',
         '  c = mix(c, uBootAcc * ya, yel * boot * uBootOn);',
         '  c = mix(c, uBase * db, dk * body * uBaseOn);',
         '  c = mix(c, uShell * db, dk * helm * uShellOn);',
-        '  c = mix(c, uGlove * db, dk * glove * uGloveOn);',
         '  c = mix(c, uBoot * db, dk * boot * uBootOn);',
         '  diffuseColor.rgb = c; }'].join('\n'));
   };
-  mat.customProgramCacheKey = () => 'sc-skin2';
+  mat.customProgramCacheKey = () => 'sc-skin3';
 }
 const eqOf = (k) => SLOTS[k].find((x) => x.id === PROF[k].eq) || SLOTS[k][0];
 function applyLoadout() {
@@ -1921,6 +1950,7 @@ function renderGarage() {
   const T = $('gTabs');
   if (!T.children.length) SHOP_TABS.forEach((x) => { const b = document.createElement('button'); b.dataset.t = x.t; b.textContent = x.label; b.onclick = () => { gTab = x.t; $('gList').scrollLeft = 0; renderGarage(); }; T.appendChild(b); });
   T.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x.dataset.t === gTab));
+  const selT = T.querySelector('.sel'); if (selT && (selT.offsetLeft < T.scrollLeft || selT.offsetLeft + selT.offsetWidth > T.scrollLeft + T.clientWidth)) T.scrollLeft = selT.offsetLeft - 12;
   const L = $('gList'); L.innerHTML = '';
   if (gTab === 'skis') {
     const sc = eqOf('skiCol');
@@ -1928,7 +1958,7 @@ function renderGarage() {
       const owned = PROF.skis.owned.includes(i), eq = PROF.skis.eq === i, prevOwned = i === 0 || PROF.skis.owned.includes(i - 1), building = PROF.build && PROF.build.tier === i;
       const el = document.createElement('div'); el.className = 'gi ski' + (eq ? ' eq' : '');
       const bar = (lbl, v) => `<div class="st">${lbl}<span>${v}%</span></div><div class="bar"><b style="width:${v}%"></b></div>`;
-      el.innerHTML = `<div class="sw" style="background:linear-gradient(90deg, ${sc.c2 || sc.c} 48%, ${sc.c} 48%)"></div><h5>${s.name}</h5>` + bar('SPEED', s.spd) + bar('TURN', s.trn) + bar('ACCEL', s.acc);
+      el.innerHTML = `<div class="sw skiPic"><img src="${skiIcon(sc, i)}" alt=""></div><h5>${s.name}</h5>` + bar('SPEED', s.spd) + bar('TURN', s.trn) + bar('ACCEL', s.acc);
       const btn = document.createElement('button'); btn.className = 'act';
       if (eq) { btn.textContent = 'EQUIPPED'; btn.classList.add('on'); }
       else if (owned) { btn.textContent = 'EQUIP'; btn.onclick = () => { PROF.skis.eq = i; saveProfile(); applyLoadout(); renderGarage(); }; }
@@ -1957,6 +1987,7 @@ function renderGarage() {
     });
   }
   renderWorkshop();
+  requestAnimationFrame(() => { updList(); updTabs(); });
 }
 function renderWorkshop() {
   const w = $('wshop'), b = PROF.build;
@@ -1988,6 +2019,19 @@ function workshopAction() {
     PROF.adCount++; PROF.build.end = buildLeft() <= 3600 ? Date.now() : PROF.build.end - 3600 * 1000; saveProfile(); renderGarage();
   });
 }
+function hScroll(wrap, el) { // arrows + edge fades show that there is more to the right / left; mouse wheel and drag scroll sideways
+  const upd = () => { wrap.classList.toggle('fl', el.scrollLeft > 4); wrap.classList.toggle('fr', el.scrollLeft < el.scrollWidth - el.clientWidth - 4); };
+  el.addEventListener('scroll', upd, { passive: true });
+  el.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') drag = { x: e.clientX, s: el.scrollLeft, moved: false }; });
+  window.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { drag.moved = true; el.style.scrollBehavior = 'auto'; el.scrollLeft = drag.s - dx; } });
+  window.addEventListener('pointerup', () => { if (drag && drag.moved) { el.style.scrollBehavior = ''; const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => el.removeEventListener('click', stop, { capture: true }), 50); } drag = null; });
+  wrap.querySelectorAll('.hsB').forEach((b) => b.addEventListener('click', () => { el.scrollLeft += (b.classList.contains('r') ? 1 : -1) * el.clientWidth * 0.8; }));
+  new ResizeObserver(upd).observe(el);
+  return upd;
+}
+const updList = hScroll($('gWrap'), $('gList')), updTabs = hScroll($('tWrap'), $('gTabs'));
 function openGarage(on) {
   S.garage = on; show($('garage'), on); show($('menu'), !on); document.body.classList.toggle('menuOn', !on);
   if (on) renderGarage(); else refreshCoins();
@@ -2114,12 +2158,17 @@ const PAR = { 'green-valley': 33.8, 'pine-ridge': 39.5, 'glacier-run': 41.5, 'bl
   skier = makeSkier(MODEL, false);
   if (ghostModel) { ghost = makeSkier(ghostModel, true); ghost.root.visible = false; }
   PISTES.forEach((P, i) => { P.par = PAR[P.id] || COURSES[i].L / 19; });
-  'SLALOM'.split('').forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; s.style.animationDelay = (i * 0.05) + 's'; $('logoWord').appendChild(s); });
   setPiste(S.pi);
   applyLoadout(); refreshCoins();
   S.mode = 'menu';
   updateCamera(0, true);
-  show($('loading'), false); show($('menu'), true); document.body.classList.add('menuOn');
+  // compile every shader and draw one frame behind the loading screen, so the reveal never stutters
+  try { renderer.compile(scene, camera); composer.render(); } catch (e) {}
+  const wait = Math.max(0, 1250 - (performance.now() - BOOT_T0)); // let the logo intro finish before revealing the menu
+  await new Promise((r) => setTimeout(r, wait));
+  document.body.classList.add('menuOn');
+  show($('loading'), false); show($('menu'), true);
+  setTimeout(() => document.body.classList.remove('boot'), 700);
   post({ type: 'RH_AUTH_REQUEST', game: GAME_ID });
   post({ type: 'RH_SAVE_LOAD', game: GAME_ID });
   show($('gLogin'), window.parent !== window && !AUTH.signedIn);
