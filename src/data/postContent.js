@@ -6,6 +6,7 @@
 import { posts as basePosts } from './blog'
 import { postContent } from './blogContent'
 import { TRANSLATIONS, missingTranslations as missingBase } from './localized'
+import { POST_CONTENT } from './postContentI18n'
 
 export function baseContent(p) {
   return (p && (p.content || postContent[p.slug])) || []
@@ -15,7 +16,7 @@ export function baseContent(p) {
    sinon le texte anglais. */
 export function getPostContent(slug, lang = 'en') {
   const base = baseContent(basePosts.find(p => p.slug === slug))
-  const tr = TRANSLATIONS[lang]?.posts?.[slug]?.content
+  const tr = POST_CONTENT[lang]?.[slug]
   return tr && tr.length === base.length ? tr : base
 }
 
@@ -23,7 +24,7 @@ export function getPostContent(slug, lang = 'en') {
 export function missingTranslations(lang) {
   const t = TRANSLATIONS[lang] || {}
   const posts = basePosts
-    .filter(p => !t.posts?.[p.slug] || t.posts[p.slug].content?.length !== baseContent(p).length)
+    .filter(p => !t.posts?.[p.slug] || POST_CONTENT[lang]?.[p.slug]?.length !== baseContent(p).length)
     .map(p => 'post:' + p.slug)
   return [...missingBase(lang), ...posts]
 }

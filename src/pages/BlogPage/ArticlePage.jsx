@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { usePosts, useGames } from '../../data/localized'
 import { getPostContent } from '../../data/postContent'
+import { usePostContentLang } from '../../data/postContentI18n'
 import { useParams } from 'react-router-dom'
 import { Link } from '../../i18n/locale'
 import Navbar from '../../components/Navbar/Navbar'
@@ -34,6 +35,7 @@ export default function ArticlePage() {
   const games = useGames()
   const { t } = useTranslation()
   const lang = useLang()
+  usePostContentLang(lang)
   const dateLocale = LOCALES[lang] || 'en-US'
   const { slug } = useParams()
   const post = posts.find(p => p.slug === slug) || null
