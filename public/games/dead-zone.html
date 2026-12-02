@@ -1739,7 +1739,7 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   };
 
 const hero = {
-  x:0, y:0, radius:19.2, speed:3.45, health:130, maxHealth:130,
+  x:0, y:0, radius:13.4, speed:3.45, // rayon reduit de 30 % le 2026-12-02 health:130, maxHealth:130,
     aim:0, visualAngle: 0, // NEW: Smooth rotation
     cooldown:0, damage:1, fireDelay:18, triple:false, iframes:0,
     vx:0, vy:0, bobPhase:0, bobOffset:0,
@@ -1759,19 +1759,21 @@ const hero = {
     tripleShot:{level:0,max:1,cost:200,name:"Triple Shot",desc:"Shoot 3 bullets"}
   };
 
+  // Rayons reduits de 30 % le 2026-12-02 (personnages a l'echelle de la ville,
+  // les zombies passent mieux dans les rues) ; l'image suit le rayon.
   const ENEMY = {
-    normal:{radius:18,speed:1.34,hp:2.1,damage:8,value:10,color:"#cc0000",bloodColor:"#8b0000"},
-    runner:{radius:12,speed:2.15,hp:1.25,damage:5,value:15,color:"#cc6600",bloodColor:"#cc5500"},
-    brute:{radius:25,speed:0.92,hp:8,damage:15,value:30,color:"#880000",bloodColor:"#6b0000"},
-    titan:{radius:40,speed:0.6,hp:25,damage:30,value:100,color:"#660066",bloodColor:"#4a004a"},
-    exploder:{radius:20,speed:1.5,hp:3,damage:10,value:25,color:"#ff6600",explosive:true,bloodColor:"#cc5500"},
-    splitter:{radius:28,speed:1,hp:6,damage:12,value:35,color:"#660066",splitter:true,bloodColor:"#4a004a"},
-    teleporter:{radius:16,speed:1.8,hp:2.5,damage:8,value:40,color:"#00ffff",teleporter:true,bloodColor:"#008b8b"},
+    normal:{radius:12.6,speed:1.34,hp:2.1,damage:8,value:10,color:"#cc0000",bloodColor:"#8b0000"},
+    runner:{radius:8.4,speed:2.15,hp:1.25,damage:5,value:15,color:"#cc6600",bloodColor:"#cc5500"},
+    brute:{radius:17.5,speed:0.92,hp:8,damage:15,value:30,color:"#880000",bloodColor:"#6b0000"},
+    titan:{radius:28,speed:0.6,hp:25,damage:30,value:100,color:"#660066",bloodColor:"#4a004a"},
+    exploder:{radius:14,speed:1.5,hp:3,damage:10,value:25,color:"#ff6600",explosive:true,bloodColor:"#cc5500"},
+    splitter:{radius:19.6,speed:1,hp:6,damage:12,value:35,color:"#660066",splitter:true,bloodColor:"#4a004a"},
+    teleporter:{radius:11.2,speed:1.8,hp:2.5,damage:8,value:40,color:"#00ffff",teleporter:true,bloodColor:"#008b8b"},
     // Lanceur : garde ses distances et crache des projectiles au lieu de
     // foncer au contact (voir updateEnemies pour le comportement de
     // maintien de distance, et updateEnemyShots pour les projectiles).
-    spitter:{radius:19,speed:1.1,hp:3.5,damage:9,value:28,color:"#33cc55",ranged:true,preferredRange:220,shotCooldown:2.2,shotSpeed:6,shotDamage:9,bloodColor:"#2a9944"},
-    boss:{radius:60,speed:0.5,hp:100,damage:25,value:500,color:"#ff0000",isBoss:true,bloodColor:"#8b0000"}
+    spitter:{radius:13.3,speed:1.1,hp:3.5,damage:9,value:28,color:"#33cc55",ranged:true,preferredRange:220,shotCooldown:2.2,shotSpeed:6,shotDamage:9,bloodColor:"#2a9944"},
+    boss:{radius:42,speed:0.5,hp:100,damage:25,value:500,color:"#ff0000",isBoss:true,bloodColor:"#8b0000"}
   };
 
   // innerHTML plutot que textContent : le texte des notifications embarque
@@ -1793,7 +1795,7 @@ const hero = {
     if (!game.active) return; // pas de fleches sur l'ecran titre
     for(const e of world.enemies) {
       if(!e.visible) continue;
-      const sp = worldToScreen(e.x, e.y);
+      const sp = toViewport(e.x, e.y);
       if(sp.x<0||sp.x>view.w||sp.y<0||sp.y>view.h) {
         const angle = Math.atan2(sp.y-view.h/2, sp.x-view.w/2);
         const dist = Math.min(view.w,view.h)/2-60;
@@ -1931,6 +1933,55 @@ const hero = {
     return 'dense';
   }
 
+  // ===== AGENCEMENT DES BLOCS (decision de Laurent du 2026-12-02) =====
+  // Chaque bloc de la grille recoit un type selon son quartier, et certaines
+  // rues disparaissent pour fondre des blocs voisins : grands parcs d'un seul
+  // tenant, pates de maisons plus longs. Tout se calcule a partir des
+  // coordonnees globales du bloc : deux chunks voisins tombent toujours
+  // d'accord sur les rues qui les separent.
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function cellHash(x, y) { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); }
+  const GREEN_KINDS = new Set(['lake', 'lawn', 'playground', 'square']);
+  function blockKind(bx, by) {
+    const district = districtType(Math.floor(bx / 3), Math.floor(by / 3));
+    const h = cellHash(bx * 1.37 + 11.1, by * 2.13 + 7.7);
+    // Trame (bx + 2by) mod 5 : deux cases de cette trame ne sont jamais
+    // voisines, donc deux aires de jeux (ou parkings) ne se touchent jamais.
+    const slot = mod(bx + 2 * by, 5) === 0;
+    if (district === 'park') {
+      if (mod(bx, 3) === 1 && mod(by, 3) === 1) return 'lake';
+      return slot && h < 0.55 ? 'playground' : 'lawn';
+    }
+    if (district === 'residential') {
+      if (slot && h < 0.3) return 'playground';
+      return h > 0.93 ? 'square' : 'houses';
+    }
+    if (slot && h < 0.3) return 'parking';
+    return h > 0.94 ? 'square' : 'buildings';
+  }
+  // Rue entre le bloc (bx,by) et son voisin de droite.
+  function streetOpenV(bx, by) {
+    const a = blockKind(bx, by), b = blockKind(bx + 1, by), h = cellHash(bx * 3.7 + 1.3, by * 1.9 + 5.1);
+    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return h > 0.75;
+    if (a === 'houses' && b === 'houses') return h > 0.45;
+    if (a === 'buildings' && b === 'buildings') return h > 0.25; // rue pietonne
+    return true;
+  }
+  // Rue entre le bloc (bx,by) et son voisin du dessous (les maisons gardent
+  // toujours leurs rues haute et basse, sur lesquelles elles donnent).
+  function streetOpenH(bx, by) {
+    const a = blockKind(bx, by), b = blockKind(bx, by + 1), h = cellHash(bx * 2.3 + 9.7, by * 4.1 + 0.3);
+    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return h > 0.75;
+    if (a === 'buildings' && b === 'buildings') return h > 0.25; // esplanade
+    return true;
+  }
+  function blockGroundColor(kind) {
+    if (kind === 'buildings' || kind === 'parking') return GROUND.concrete;
+    if (kind === 'houses') return GROUND.lawn;
+    return GROUND.grass;
+  }
+
+
   // Toits d'immeubles : teintes differenciees mais sobres (taupe, gris bleute,
   // sable, gris lavande, sauge, brique passee, ardoise).
   const facadePalette = ['#a59c90', '#8f969e', '#b0a58f', '#968f9e', '#9aa394', '#a8918a', '#8a8f96'];
@@ -1939,7 +1990,7 @@ const hero = {
   const roofKinds = ['flat', 'tank', 'aircon', 'antenna', 'ledge', 'solar', 'helipad'];
   // Tirage pondere : helipad et solar sont des elements marquants, donc plus
   // rares que le reste pour rester des "trouvailles" plutot que la norme.
-  const roofKindWeights = { flat:22, tank:16, aircon:18, antenna:16, ledge:16, solar:10, helipad:2 };
+  const roofKindWeights = { flat:24, tank:16, aircon:18, antenna:14, ledge:16, solar:6, helipad:1 };
   function pickRoofKind(rng) {
     const total = Object.values(roofKindWeights).reduce((a,b)=>a+b,0);
     let r = rng()*total;
@@ -2096,8 +2147,8 @@ const hero = {
     else placeSingleBuildingLayout(chunk, blockX, blockY, blockW, blockH, rng, overlapsExclusion);
   }
 
-  // Genere le contenu d'un chunk (3x3 blocs de la grille de rues) selon son
-  // type de quartier. Tout est deterministe (seed du chunk) : revenir dans un
+  // Genere le contenu d'un chunk (3x3 blocs) d'apres le type de chaque bloc
+  // (voir blockKind). Tout est deterministe (seed du chunk) : revenir dans un
   // quartier redonne exactement le meme decor. chunk.decor liste les
   // elements peints au sol une seule fois (voir bakeChunkGround).
   function generateChunk(cx, cy) {
@@ -2111,19 +2162,48 @@ const hero = {
     const blocksPerChunk = CHUNK_SIZE / BLOCK;
     for (let gx = 0; gx < blocksPerChunk; gx++) {
       for (let gy = 0; gy < blocksPerChunk; gy++) {
+        const bxg = cx * blocksPerChunk + gx, byg = cy * blocksPerChunk + gy;
         const bx = originX + gx * BLOCK, by = originY + gy * BLOCK;
-        if (type === 'dense') {
-          if (rng() < 0.88) placeBlock(chunk, bx, by, BLOCK_INNER, BLOCK_INNER, rng, 0, 0, SPAWN_CLEAR_RADIUS);
-          else chunk.decor.push({ kind: 'parking', x: bx, y: by, w: BLOCK_INNER, h: BLOCK_INNER });
-        } else if (type === 'residential') {
-          placeHouses(chunk, bx, by, rng);
-        } else {
-          placeParkBlock(chunk, bx, by, rng, gx === 1 && gy === 1);
+        const kind = blockKind(bxg, byg);
+        switch (kind) {
+          case 'buildings': {
+            const first = chunk.buildings.length;
+            placeBlock(chunk, bx, by, BLOCK_INNER, BLOCK_INNER, rng, 0, 0, SPAWN_CLEAR_RADIUS);
+            // Toits regroupes par bloc : la plupart des immeubles d'un meme
+            // bloc partagent le meme equipement (ex. un ilot de panneaux solaires).
+            const theme = BLOCK_ROOF_THEMES[Math.floor(rng() * BLOCK_ROOF_THEMES.length)];
+            for (let i = first; i < chunk.buildings.length; i++) if (rng() < 0.7) chunk.buildings[i].roofKind = theme;
+            break;
+          }
+          case 'parking': chunk.decor.push({ kind: 'parking', x: bx, y: by, w: BLOCK_INNER, h: BLOCK_INNER }); break;
+          case 'houses': placeHouses(chunk, bx, by, rng); break;
+          case 'lake': placeLake(chunk, bx, by, rng); break;
+          case 'playground': placePlayground(chunk, bx, by, rng); break;
+          default: placeLawn(chunk, bx, by, rng, kind === 'square');
         }
+        // Rues fondues : le passage entre deux blocs devient jardin ou pelouse.
+        if (!streetOpenV(bxg, byg)) fillGap(chunk, bx + BLOCK_INNER, by, STREET, BLOCK_INNER, kind, rng);
+        if (!streetOpenH(bxg, byg)) fillGap(chunk, bx, by + BLOCK_INNER, BLOCK_INNER, STREET, kind, rng);
       }
     }
     placeStreetFurniture(chunk, rng);
     return chunk;
+  }
+  const BLOCK_ROOF_THEMES = ['flat', 'tank', 'aircon', 'antenna', 'ledge', 'solar'];
+
+  // Bande de rue supprimee : quelques arbres (parcs, esplanades entre
+  // immeubles) ou une haie de jardin (maisons).
+  function fillGap(chunk, x, y, w, h, kind, rng) {
+    if (nearSpawn(x + w / 2, y + h / 2, w, h)) return;
+    if (kind === 'houses') {
+      chunk.decor.push({ kind: 'hedge', x: x + 4, y: y + 4, w: w - 8, h: h - 8 });
+      if (rng() < 0.6) chunk.trees.push({ x: x + w / 2, y: y + h / 2, r: 10 + rng() * 4, seed: rng() });
+      return;
+    }
+    const n = Math.max(1, Math.round((w * h) / 4000));
+    for (let i = 0; i < n; i++) {
+      if (rng() < 0.65) chunk.trees.push({ x: x + 12 + rng() * (w - 24), y: y + 12 + rng() * (h - 24), r: 11 + rng() * 7, seed: rng() });
+    }
   }
 
   // Quartier de maisons : 4 parcelles par bloc, maison cote rue, jardin
@@ -2151,51 +2231,57 @@ const hero = {
     }
   }
 
-  // Bloc de parc : le bloc central d'un chunk-parc recoit un lac entoure d'une
-  // promenade ; les autres sont soit une aire de jeux, soit une pelouse
-  // traversee d'allees, plantee d'arbres et de bancs.
-  function placeParkBlock(chunk, bx, by, rng, isCenter) {
+  // Lac au centre du bloc, entoure d'un chemin, d'arbres et de bancs.
+  function placeLake(chunk, bx, by, rng) {
     const cx = bx + BLOCK_INNER / 2, cy = by + BLOCK_INNER / 2;
-    if (isCenter && !nearSpawn(cx, cy, 130, 100)) {
-      chunk.decor.push({ kind: 'lakePath', x: cx, y: cy, rx: 78, ry: 62 });
-      chunk.buildings.push({ kind: 'pond', x: cx, y: cy, w: 124, h: 96, hp: Infinity, maxHp: Infinity, indestructible: true, roofSeed: rng(), roofProps: [] });
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + rng() * 0.3;
-        chunk.trees.push({ x: cx + Math.cos(a) * 82, y: cy + Math.sin(a) * 68, r: 11 + rng() * 5, seed: rng() });
-      }
-      chunk.benches.push({ x: cx, y: cy - 66, rotation: 0 }, { x: cx, y: cy + 66, rotation: Math.PI });
-      return;
+    if (nearSpawn(cx, cy, 130, 100)) { placeLawn(chunk, bx, by, rng, false); return; }
+    chunk.decor.push({ kind: 'lakePath', x: cx, y: cy, rx: 78, ry: 62 });
+    chunk.buildings.push({ kind: 'pond', x: cx, y: cy, w: 124, h: 96, hp: Infinity, maxHp: Infinity, indestructible: true, roofSeed: rng(), roofProps: [] });
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + rng() * 0.3;
+      chunk.trees.push({ x: cx + Math.cos(a) * 82, y: cy + Math.sin(a) * 68, r: 11 + rng() * 5, seed: rng() });
     }
-    if (rng() < 0.25) {
-      chunk.decor.push({ kind: 'playground', x: cx - 62, y: cy - 46, w: 124, h: 92, seed: rng() });
-      chunk.benches.push({ x: cx - 40, y: cy + 62, rotation: 0 }, { x: cx + 40, y: cy + 62, rotation: 0 });
-      for (const [tx, ty] of [[bx + 22, by + 22], [bx + BLOCK_INNER - 22, by + 22], [bx + 22, by + BLOCK_INNER - 22], [bx + BLOCK_INNER - 22, by + BLOCK_INNER - 22]]) {
-        if (rng() < 0.8) chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 5, seed: rng() });
-      }
-      return;
+    chunk.benches.push({ x: cx, y: cy - 66, rotation: 0 }, { x: cx, y: cy + 66, rotation: Math.PI });
+  }
+  // Aire de jeux entouree d'arbres, bancs pour les parents.
+  function placePlayground(chunk, bx, by, rng) {
+    const cx = bx + BLOCK_INNER / 2, cy = by + BLOCK_INNER / 2;
+    chunk.decor.push({ kind: 'playground', x: cx - 62, y: cy - 46, w: 124, h: 92, seed: rng() });
+    chunk.benches.push({ x: cx - 40, y: cy + 62, rotation: 0 }, { x: cx + 40, y: cy + 62, rotation: 0 });
+    for (const [tx, ty] of [[bx + 22, by + 22], [bx + BLOCK_INNER - 22, by + 22], [bx + 22, by + BLOCK_INNER - 22], [bx + BLOCK_INNER - 22, by + BLOCK_INNER - 22]]) {
+      if (rng() < 0.8) chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 5, seed: rng() });
     }
-    const cross = rng() < 0.5;
-    chunk.decor.push({ kind: 'parkPaths', x: bx, y: by, w: BLOCK_INNER, h: BLOCK_INNER, cross });
-    const n = 5 + Math.floor(rng() * 5);
-    for (let i = 0; i < n; i++) {
-      let tx = bx + 18 + rng() * (BLOCK_INNER - 36), ty = by + 18 + rng() * (BLOCK_INNER - 36);
-      // Ecarte les arbres des allees centrales
-      if (Math.abs(tx - cx) < 16) tx += tx < cx ? -20 : 20;
-      if (Math.abs(ty - cy) < 16) ty += ty < cy ? -20 : 20;
-      chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 8, seed: rng() });
+  }
+  // Pelouse de parc ou square de quartier : allees, arbres en bosquets, bancs.
+  function placeLawn(chunk, bx, by, rng, small) {
+    const cx = bx + BLOCK_INNER / 2, cy = by + BLOCK_INNER / 2;
+    chunk.decor.push({ kind: 'parkPaths', x: bx, y: by, w: BLOCK_INNER, h: BLOCK_INNER, cross: rng() < 0.5 });
+    // Arbres regroupes en 2 ou 3 bosquets plutot qu'eparpilles
+    const groves = small ? 2 : 2 + Math.floor(rng() * 2);
+    for (let g = 0; g < groves; g++) {
+      const gx = bx + 30 + rng() * (BLOCK_INNER - 60), gy = by + 30 + rng() * (BLOCK_INNER - 60);
+      const n = 2 + Math.floor(rng() * 3);
+      for (let i = 0; i < n; i++) {
+        let tx = gx + (rng() - 0.5) * 50, ty = gy + (rng() - 0.5) * 50;
+        if (Math.abs(tx - cx) < 16) tx += tx < cx ? -20 : 20;
+        if (Math.abs(ty - cy) < 16) ty += ty < cy ? -20 : 20;
+        chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 8, seed: rng() });
+      }
     }
     if (rng() < 0.7) chunk.benches.push({ x: cx + 28, y: cy - 20, rotation: Math.PI / 2 });
   }
 
-  // Lampadaires aux coins des blocs, voitures garees le long des trottoirs,
+  // Lampadaires aux carrefours, voitures garees le long des rues ouvertes,
   // poubelles, caisses et barils sur les trottoirs.
   function placeStreetFurniture(chunk, rng) {
     const urban = chunk.type === 'park' ? 0.35 : (chunk.type === 'residential' ? 0.7 : 1);
     const blocksPerChunk = CHUNK_SIZE / BLOCK;
     for (let gx = 0; gx < blocksPerChunk; gx++) {
       for (let gy = 0; gy < blocksPerChunk; gy++) {
+        const bxg = chunk.cx * blocksPerChunk + gx, byg = chunk.cy * blocksPerChunk + gy;
         const bx = chunk.originX + gx * BLOCK, by = chunk.originY + gy * BLOCK;
-        if (rng() < 0.4) {
+        const openR = streetOpenV(bxg, byg), openB = streetOpenH(bxg, byg), openT = streetOpenH(bxg, byg - 1);
+        if ((openR || openB) && rng() < 0.4) {
           chunk.streetLights.push({
             x: bx + BLOCK_INNER - 5, y: by + BLOCK_INNER - 5,
             radius: 60 + rng() * 30, flicker: rng() * Math.PI * 2, flickerSpeed: 0.5 + rng() * 2,
@@ -2205,12 +2291,14 @@ const hero = {
         // Voiture garee contre le trottoir droit (rue verticale) ou bas (rue horizontale)
         if (rng() < 0.45 * urban) {
           const vertical = rng() < 0.5;
-          const x = vertical ? bx + BLOCK_INNER + 13 : bx + 30 + rng() * (BLOCK_INNER - 60);
-          const y = vertical ? by + 30 + rng() * (BLOCK_INNER - 60) : by + BLOCK_INNER + 13;
-          if (!nearSpawn(x, y, 30, 50)) chunk.vehicles.push(makeVehicle(x, y, vertical ? 0 : Math.PI / 2, rng));
+          if (vertical ? openR : openB) {
+            const x = vertical ? bx + BLOCK_INNER + 13 : bx + 30 + rng() * (BLOCK_INNER - 60);
+            const y = vertical ? by + 30 + rng() * (BLOCK_INNER - 60) : by + BLOCK_INNER + 13;
+            if (!nearSpawn(x, y, 30, 50)) chunk.vehicles.push(makeVehicle(x, y, vertical ? 0 : Math.PI / 2, rng));
+          }
         }
         // Mobilier destructible sur le trottoir haut du bloc
-        if (rng() < 0.55 * urban) {
+        if (openT && rng() < 0.55 * urban) {
           const x = bx + 14 + rng() * (BLOCK_INNER - 28), y = by + 5;
           if (!nearSpawn(x, y, 20, 20) && !collidesBuildingsList(chunk.buildings, x, y, 12)) {
             const roll = rng();
@@ -2343,8 +2431,17 @@ const hero = {
 
   function rand(a,b){return a+Math.random()*(b-a);}
   function pressed(...n){return n.some(k=>input.keys.has(k));}
+  // Reperes : worldToScreen donne la position "monde centre sur la camera"
+  // (sans zoom), utilisee par tous les dessins faits sous la transformation
+  // de zoom de render(). toViewport donne la vraie position a l'ecran (zoom
+  // compris) pour ce qui est dessine hors transformation (sol, toits,
+  // fleches). screenToWorld convertit un point de l'ecran (souris) en monde.
   function screenToWorld(x,y){return{x:(x-view.w/2)/camera.zoom+camera.x,y:(y-view.h/2)/camera.zoom+camera.y};}
-  function worldToScreen(x,y){return{x:(x-camera.x)*camera.zoom+view.w/2,y:(y-camera.y)*camera.zoom+view.h/2};}
+  function worldToScreen(x,y){return{x:x-camera.x+view.w/2,y:y-camera.y+view.h/2};}
+  function toViewport(x,y){return{x:(x-camera.x)*camera.zoom+view.w/2,y:(y-camera.y)*camera.zoom+view.h/2};}
+  // Vue rapprochee (decision de Laurent du 2026-12-02 : ville a l'echelle des
+  // personnages), un peu moins sur petit ecran pour garder du champ.
+  function viewZoom(){ return view.w > 900 ? 1.3 : 1.15; }
 
   // ===== Grille spatiale (hash) pour eviter les tests O(n^2) entre ennemis =====
   // Regroupe les ennemis par cellule de CELL px ; on ne teste ensuite la separation
@@ -2823,7 +2920,7 @@ const hero = {
 
     // Ni zoom ni rotation de camera (decision de Laurent du 2026-12-02) :
     // la vue reste fixe, quel que soit le combo ou la vie restante.
-    camera.zoom = 1; camera.rotation = 0;
+    camera.zoom = viewZoom(); camera.rotation = 0;
   }
 
   // Nombre d'ennemis a tuer pour valider une vague : progression douce mais
@@ -2981,9 +3078,12 @@ const hero = {
       // que de rester coince indefiniment contre lui.
       if ((blockedX || blockedY) && step > 0) {
         e.blockedTimer = (e.blockedTimer||0) + realSec;
-        if (e.blockedTimer > 5) {
+        // Titans et boss enfoncent les batiments 3 fois plus vite : ils
+        // frappent apres 1,7 s de blocage (au lieu de 5) et 3 fois plus fort.
+        const heavy = e.kind === 'titan' || e.isBoss;
+        if (e.blockedTimer > (heavy ? 5 / 3 : 5)) {
           const target = findCollidingBuilding(e.x+dx, e.y+dy, e.radius) || findCollidingBuilding(e.x+dx, e.y, e.radius) || findCollidingBuilding(e.x, e.y+dy, e.radius);
-          if (target) damageBuilding(target, ENEMY[e.kind].damage * realSec * 2);
+          if (target) damageBuilding(target, ENEMY[e.kind].damage * realSec * 2 * (heavy ? 3 : 1));
         }
       } else {
         e.blockedTimer = 0;
@@ -3067,7 +3167,7 @@ const hero = {
       const off=count===1?0:(i-(count-1)/2)*w.spread;
       const a=hero.aim+off;
       world.shots.push({
-        x:hero.x+Math.cos(a)*24, y:hero.y+Math.sin(a)*24,
+        x:hero.x+Math.cos(a)*17, y:hero.y+Math.sin(a)*17,
         vx:Math.cos(a)*w.bulletSpeed*(w.chargeable?cm:1),
         vy:Math.sin(a)*w.bulletSpeed*(w.chargeable?cm:1),
         life:62, damage:hero.damage*w.damage*cm,
@@ -3078,7 +3178,7 @@ const hero = {
         explosive: w.explosive||false, blastRadius: w.blastRadius||0, blastDamage: w.blastDamage||0
       });
     }
-    sparks(hero.x+Math.cos(hero.aim)*30,hero.y+Math.sin(hero.aim)*30,hero.aim,game.currentWeapon===2?2:6,w.bulletColor,0.35,9);
+    sparks(hero.x+Math.cos(hero.aim)*21,hero.y+Math.sin(hero.aim)*21,hero.aim,game.currentWeapon===2?2:6,w.bulletColor,0.35,9);
     game.muzzle = 0.06;
     const sa=hero.aim+Math.PI/2+rand(-0.3,0.3);
     world.shellCasings.push({x:hero.x+Math.cos(hero.aim)*10,y:hero.y+Math.sin(hero.aim)*10,vx:Math.cos(sa)*rand(2,4),vy:Math.sin(sa)*rand(2,4),rotation:0,rotSpeed:rand(-0.3,0.3),life:3});
@@ -3202,10 +3302,10 @@ const hero = {
         e.x+=Math.cos(hitAngle)*kb;
         e.y+=Math.sin(hitAngle)*kb;
 
-        if(s.isShotgun && e.radius < 20 && !e.isBoss) {
+        if(s.isShotgun && e.radius < 14 && !e.isBoss) {
           e.juggle = 0.6; e.juggleVy = -8;
         }
-        if(e.radius >= 25) {
+        if(e.radius >= 17) {
           e.stagger = 0.4; e.staggerDir = hitAngle + (Math.random()-0.5)*0.5;
         }
 
@@ -3304,7 +3404,7 @@ const hero = {
     if(e.splitter) {
       for(let k=0;k<2;k++) {
         const a=Math.random()*Math.PI*2;
-        world.enemies.push({x:e.x+Math.cos(a)*30,y:e.y+Math.sin(a)*30,radius:12,speed:2+game.wave*0.15,hp:2+game.wave*0.3,maxHp:2+game.wave*0.3,kind:'runner',flash:0,visible:true,juggle:0,juggleVy:0,stagger:0,staggerDir:0,animSeed:Math.random()*100});
+        world.enemies.push({x:e.x+Math.cos(a)*30,y:e.y+Math.sin(a)*30,radius:8.4,speed:2+game.wave*0.15,hp:2+game.wave*0.3,maxHp:2+game.wave*0.3,kind:'runner',flash:0,visible:true,juggle:0,juggleVy:0,stagger:0,staggerDir:0,animSeed:Math.random()*100});
       }
       burst(e.x,e.y,"#ff00ff",20);
     }
@@ -3583,7 +3683,7 @@ const hero = {
   function drawTruckIndicators() {
     for (const t of world.trucks) {
       if (t.looted) continue;
-      const sp = worldToScreen(t.x, t.y);
+      const sp = toViewport(t.x, t.y);
       if (sp.x > 0 && sp.x < view.w && sp.y > 0 && sp.y < view.h) continue;
       const angle = Math.atan2(sp.y - view.h / 2, sp.x - view.w / 2);
       const dist = Math.min(view.w, view.h) / 2 - 40;
@@ -3904,7 +4004,7 @@ const hero = {
   // ===== FLASH DE TIR ET ONDES DE CHOC (DZ-5) =====
   // Bout du canon de l'arme equipee, en coordonnees ecran.
   function muzzlePoint() {
-    const reach = [44, 50, 54, 58][game.currentWeapon] || 44;
+    const reach = [31, 35, 38, 41][game.currentWeapon] || 31;
     return worldToScreen(hero.x + Math.cos(hero.visualAngle) * reach, hero.y + Math.sin(hero.visualAngle) * reach);
   }
   function drawMuzzleFlash() {
@@ -3976,15 +4076,23 @@ const hero = {
     const theme = getCurrentTheme();
 
     // Plus aucun tremblement d'ecran (decision de Laurent du 2026-12-02).
+    camera.zoom = viewZoom();
 
-    // Decor
+    // Sol et toits : colles hors transformation, au pixel entier et a
+    // l'echelle exacte de leur cache (aucune interpolation, voir drawGround).
     drawGround(theme);
+    drawBuildings();
+
+    // Tout le reste sous la transformation de zoom, centree sur l'ecran.
+    ctx.translate(view.w/2, view.h/2);
+    ctx.scale(camera.zoom, camera.zoom);
+    ctx.translate(-view.w/2, -view.h/2);
     drawStreetLightGlow();
     drawBloodSplats(false); drawBloodTrails();
     drawGibs();
     drawBenches();
     drawBuildingRubble();
-    drawBuildings();
+    drawAntennaBlinks();
     drawBuildingImpacts();
     drawTrees();
     drawVehicles();
@@ -4003,12 +4111,12 @@ const hero = {
     drawMuzzleFlash();
     drawOrbitParticles();
     drawParticles(); drawFloatingTexts(); drawChargeIndicator();
-    drawDirectionIndicators(); drawTruckIndicators();
     drawRain();
     drawLightningStrike();
-    drawScreenEffects(); drawComboBorderGlow();
 
     ctx.restore();
+    drawDirectionIndicators(); drawTruckIndicators();
+    drawScreenEffects(); drawComboBorderGlow();
     drawVignette(); // en coordonnees ecran fixes (apres restore), pour ne pas tourner/zoomer avec la camera
   }
 
@@ -4022,10 +4130,15 @@ const hero = {
     lawn: '#7ea064', grass: '#86aa6b', hedge: '#4f7442', path: '#cfc09a',
     sand: '#e2d2a4', pool: '#58b8d6', parking: '#6b6f77', lane: 'rgba(255,255,255,0.8)'
   };
-  const GROUND_CACHE_MAX = 12;
+  const GROUND_CACHE_MAX = 10;
   const groundLru = [];
+  // Echelle du cache = zoom x densite (plafonnee) : sur ordinateur (dpr 1),
+  // un pixel du cache tombe exactement sur un pixel de l'ecran.
+  // Densite des caches limitee (1 sur mobile) pour tenir en memoire.
+  function cacheDensity() { return view.w > 900 ? Math.min(view.dpr, 1.25) : 1; }
+  function groundScale() { return camera.zoom * cacheDensity(); }
   function chunkGround(chunk) {
-    const scale = view.w > 900 ? 1 : 1.25;
+    const scale = groundScale();
     if (!chunk.ground || chunk.groundScale !== scale) {
       const c = document.createElement('canvas');
       c.width = c.height = Math.ceil(CHUNK_SIZE * scale);
@@ -4044,10 +4157,13 @@ const hero = {
   // Les chunks charges (3x3 autour du heros) couvrent tout l'ecran : pas de
   // remplissage de fond. Collage au pixel entier (pas d'interpolation).
   function drawGround(theme) {
+    const size = CHUNK_SIZE * camera.zoom;
     for (const chunk of world.loadedChunks.values()) {
-      const p = worldToScreen(chunk.originX, chunk.originY);
-      if (p.x > view.w || p.y > view.h || p.x + CHUNK_SIZE < 0 || p.y + CHUNK_SIZE < 0) continue;
-      ctx.drawImage(chunkGround(chunk), Math.round(p.x), Math.round(p.y), CHUNK_SIZE, CHUNK_SIZE);
+      const p = toViewport(chunk.originX, chunk.originY);
+      if (p.x > view.w || p.y > view.h || p.x + size < 0 || p.y + size < 0) continue;
+      const img = chunkGround(chunk);
+      const density = cacheDensity();
+      ctx.drawImage(img, Math.round(p.x), Math.round(p.y), img.width / density, img.height / density);
     }
   }
   // Teinte legere des themes de carte deblocables, posee sur le decor.
@@ -4070,47 +4186,69 @@ const hero = {
       const x = rng() * CHUNK_SIZE, y = rng() * CHUNK_SIZE, a = rng() * Math.PI, l = 10 + rng() * 22;
       ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.lineTo(x + Math.cos(a + 0.5) * l * 1.5, y + Math.sin(a + 0.5) * l * 1.5); ctx.stroke();
     }
-    // Blocs : trottoir, bordure, puis sol propre au quartier
-    const inner = chunk.type === 'dense' ? GROUND.concrete : (chunk.type === 'residential' ? GROUND.lawn : GROUND.grass);
+    // Blocs : trottoir et bordure seulement du cote des rues ouvertes ; une
+    // rue fondue est peinte comme le sol du bloc (pelouse, jardin).
+    const bx0 = chunk.cx * n, by0 = chunk.cy * n;
     for (let gx = 0; gx < n; gx++) {
       for (let gy = 0; gy < n; gy++) {
+        const bxg = bx0 + gx, byg = by0 + gy;
         const x = gx * BLOCK, y = gy * BLOCK;
+        const inner = blockGroundColor(blockKind(bxg, byg));
+        const openL = streetOpenV(bxg - 1, byg), openR = streetOpenV(bxg, byg);
+        const openT = streetOpenH(bxg, byg - 1), openB = streetOpenH(bxg, byg);
         ctx.fillStyle = GROUND.sidewalk;
         ctx.fillRect(x, y, BLOCK_INNER, BLOCK_INNER);
-        ctx.strokeStyle = GROUND.curb; ctx.lineWidth = 2;
-        ctx.strokeRect(x + 1, y + 1, BLOCK_INNER - 2, BLOCK_INNER - 2);
-        // Joints des dalles du trottoir
+        // Joints des dalles
         ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 1;
+        ctx.beginPath();
         for (let t = 12; t < BLOCK_INNER; t += 12) {
-          ctx.beginPath(); ctx.moveTo(x + t, y); ctx.lineTo(x + t, y + SIDEWALK); ctx.moveTo(x + t, y + BLOCK_INNER - SIDEWALK); ctx.lineTo(x + t, y + BLOCK_INNER); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x, y + t); ctx.lineTo(x + SIDEWALK, y + t); ctx.moveTo(x + BLOCK_INNER - SIDEWALK, y + t); ctx.lineTo(x + BLOCK_INNER, y + t); ctx.stroke();
+          ctx.moveTo(x + t, y); ctx.lineTo(x + t, y + SIDEWALK); ctx.moveTo(x + t, y + BLOCK_INNER - SIDEWALK); ctx.lineTo(x + t, y + BLOCK_INNER);
+          ctx.moveTo(x, y + t); ctx.lineTo(x + SIDEWALK, y + t); ctx.moveTo(x + BLOCK_INNER - SIDEWALK, y + t); ctx.lineTo(x + BLOCK_INNER, y + t);
         }
+        ctx.stroke();
+        // Sol du bloc, etendu jusqu'au bord la ou la rue est fondue
+        const l = openL ? SIDEWALK : 0, t2 = openT ? SIDEWALK : 0, r = openR ? SIDEWALK : 0, b = openB ? SIDEWALK : 0;
         ctx.fillStyle = inner;
-        ctx.fillRect(x + SIDEWALK, y + SIDEWALK, BLOCK_INNER - SIDEWALK * 2, BLOCK_INNER - SIDEWALK * 2);
+        ctx.fillRect(x + l, y + t2, BLOCK_INNER - l - r, BLOCK_INNER - t2 - b);
+        // Bordures de trottoir cote rue
+        ctx.strokeStyle = GROUND.curb; ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (openL) { ctx.moveTo(x + 1, y); ctx.lineTo(x + 1, y + BLOCK_INNER); }
+        if (openR) { ctx.moveTo(x + BLOCK_INNER - 1, y); ctx.lineTo(x + BLOCK_INNER - 1, y + BLOCK_INNER); }
+        if (openT) { ctx.moveTo(x, y + 1); ctx.lineTo(x + BLOCK_INNER, y + 1); }
+        if (openB) { ctx.moveTo(x, y + BLOCK_INNER - 1); ctx.lineTo(x + BLOCK_INNER, y + BLOCK_INNER - 1); }
+        ctx.stroke();
+        // Bandes de rue : chaussee avec ligne discontinue, ou sol du bloc
+        ctx.fillStyle = openR ? GROUND.lane : inner;
+        if (openR) { for (let k = 14; k < BLOCK_INNER - 14; k += 34) ctx.fillRect(x + BLOCK_INNER + STREET / 2 - 1.5, y + k, 3, 18); }
+        else ctx.fillRect(x + BLOCK_INNER, y, STREET, BLOCK_INNER);
+        ctx.fillStyle = openB ? GROUND.lane : inner;
+        if (openB) { for (let k = 14; k < BLOCK_INNER - 14; k += 34) ctx.fillRect(x + k, y + BLOCK_INNER + STREET / 2 - 1.5, 18, 3); }
+        else ctx.fillRect(x, y + BLOCK_INNER, BLOCK_INNER, STREET);
       }
     }
-    // Lignes blanches discontinues au centre des rues (hors carrefours)
-    ctx.fillStyle = GROUND.lane;
-    for (let k = 0; k < n; k++) {
-      const c = k * BLOCK + BLOCK_INNER + STREET / 2;
-      for (let gy = 0; gy < n; gy++) {
-        for (let t = 14; t < BLOCK_INNER - 14; t += 34) {
-          ctx.fillRect(c - 1.5, gy * BLOCK + t, 3, 18);
-          ctx.fillRect(gy * BLOCK + t, c - 1.5, 18, 3);
-        }
-      }
-    }
-    // Passages pietons de part et d'autre de chaque carrefour (y compris
-    // ceux des carrefours voisins qui debordent sur ce chunk).
-    ctx.fillStyle = 'rgba(255,255,255,0.82)';
+    // Carrefours (y compris ceux des voisins qui debordent sur ce chunk) :
+    // pelouse si aucune rue n'y arrive, passages pietons s'il s'agit d'un
+    // vrai carrefour (au moins 3 rues).
     for (let gx = -1; gx < n; gx++) {
       for (let gy = -1; gy < n; gy++) {
-        const ix = gx * BLOCK + BLOCK_INNER, iy = gy * BLOCK + BLOCK_INNER; // coin haut-gauche du carrefour
+        const bxg = bx0 + gx, byg = by0 + gy;
+        const ix = gx * BLOCK + BLOCK_INNER, iy = gy * BLOCK + BLOCK_INNER;
+        const up = streetOpenV(bxg, byg), down = streetOpenV(bxg, byg + 1);
+        const left = streetOpenH(bxg, byg), right = streetOpenH(bxg + 1, byg);
+        const count = up + down + left + right;
+        if (count === 0) {
+          ctx.fillStyle = blockGroundColor(blockKind(bxg, byg));
+          ctx.fillRect(ix, iy, STREET, STREET);
+          continue;
+        }
+        if (count < 3) continue;
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
         for (let s = 6; s < STREET - 4; s += 9) {
-          ctx.fillRect(ix + s, iy - 16, 5, 13);           // au-dessus
-          ctx.fillRect(ix + s, iy + STREET + 3, 5, 13);   // en dessous
-          ctx.fillRect(ix - 16, iy + s, 13, 5);           // a gauche
-          ctx.fillRect(ix + STREET + 3, iy + s, 13, 5);   // a droite
+          if (up) ctx.fillRect(ix + s, iy - 16, 5, 13);
+          if (down) ctx.fillRect(ix + s, iy + STREET + 3, 5, 13);
+          if (left) ctx.fillRect(ix - 16, iy + s, 13, 5);
+          if (right) ctx.fillRect(ix + STREET + 3, iy + s, 13, 5);
         }
       }
     }
@@ -4302,8 +4440,9 @@ const hero = {
   // avec le batiment (dechargement du quartier ou effondrement).
   const BUILDING_PAD = 12;
   let paintingBuildingCache = false;
+  // Meme echelle que le sol (zoom x densite) : collage pixel pour pixel.
   function buildingSprite(b) {
-    const scale = Math.min(view.dpr, 1.5);
+    const scale = groundScale();
     if (b.sprite && b.spriteScale === scale) return b.sprite;
     const c = document.createElement('canvas');
     c.width = Math.ceil((b.w + BUILDING_PAD * 2) * scale);
@@ -4316,12 +4455,24 @@ const hero = {
     b.sprite = c; b.spriteScale = scale;
     return c;
   }
+  // Dessine hors transformation de zoom (voir render), en position ecran.
   function drawBuildings() {
+    const density = cacheDensity();
     for (const b of world.buildings) {
+      const p = toViewport(b.x - b.w / 2 - BUILDING_PAD, b.y - b.h / 2 - BUILDING_PAD);
+      const w = (b.w + BUILDING_PAD * 2) * camera.zoom, h = (b.h + BUILDING_PAD * 2) * camera.zoom;
+      if (p.x > view.w || p.y > view.h || p.x + w < 0 || p.y + h < 0) continue;
+      const img = buildingSprite(b);
+      ctx.drawImage(img, Math.round(p.x), Math.round(p.y), img.width / density, img.height / density);
+    }
+  }
+  // Voyants d'antenne (seule partie animee des toits), sous la transformation de zoom.
+  function drawAntennaBlinks() {
+    for (const b of world.buildings) {
+      if (b.roofKind !== 'antenna') continue;
       const p = worldToScreen(b.x, b.y);
-      if (p.x < -220 || p.x > view.w + 220 || p.y < -220 || p.y > view.h + 220) continue;
-      ctx.drawImage(buildingSprite(b), Math.round(p.x - b.w / 2 - BUILDING_PAD), Math.round(p.y - b.h / 2 - BUILDING_PAD), b.w + BUILDING_PAD * 2, b.h + BUILDING_PAD * 2);
-      if (b.roofKind === 'antenna') drawAntennaBlink(b, p.x - b.w / 2, p.y - b.h / 2);
+      if (p.x < -200 || p.x > view.w + 200 || p.y < -200 || p.y > view.h + 200) continue;
+      drawAntennaBlink(b, p.x - b.w / 2, p.y - b.h / 2);
     }
   }
   // Dessin complet d'un toit centre en (cx, cy), utilise pour le cache.
@@ -5881,7 +6032,7 @@ ctx.fillStyle = darkenHex(bc, 35);
     // Lente derive de camera autour du heros.
     camera.x = hero.x + Math.sin(game.elapsedSec * 0.25) * 40;
     camera.y = hero.y + 60 + Math.cos(game.elapsedSec * 0.2) * 30;
-    camera.zoom = 1; camera.rotation = 0;
+    camera.zoom = viewZoom(); camera.rotation = 0;
     updateParticles(dt); updateRain(dt); updateShockwaves(sec);
     render();
     attract.raf = requestAnimationFrame(attractFrame);
