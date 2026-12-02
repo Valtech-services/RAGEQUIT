@@ -13,6 +13,15 @@
    ===================================================================== */
 import { supabase } from './supabase'
 import { hasConsent } from './consent'
+import { isLikelyBot, uaFamily } from './botCheck'
+import { ADMIN_ID } from '../config/admin'
+import { langFromPath } from '../i18n/locale'
+
+/* A-040 : robots, navigateurs automatisés (Googlebot, tests Playwright...)
+   et compte admin ne sont jamais comptés. Calculé une fois au chargement. */
+const UA = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : ''
+const IS_BOT = typeof navigator !== 'undefined' && isLikelyBot(UA, !!navigator.webdriver)
+const UA_FAMILY = uaFamily(UA)
 
 function getDevice(){
   const w = window.innerWidth
@@ -54,8 +63,12 @@ async function getCountry(){
 
 export async function track(event, props = {}){
   try {
+    if (IS_BOT) return
+    if (window.location.pathname.startsWith('/admin')) return
+    const { data: { session } } = await supabase.auth.getSession()
+    const user = session?.user || null
+    if (user?.id === ADMIN_ID) return
     const country = await getCountry()
-    const { data: { user } } = await supabase.auth.getUser()
     await supabase.from('analytics_events').insert({
       event,
       game_id:    props.game_id   || null,
@@ -66,7 +79,8 @@ export async function track(event, props = {}){
       country:    country,
       referrer:   document.referrer || null,
       url:        window.location.pathname,
-      props:      Object.keys(props).length > 0 ? props : null,
+      // ua : famille de navigateur (A-040) ; lang : langue de la page (A-041)
+      props:      { ...props, ua: UA_FAMILY, lang: langFromPath(window.location.pathname) },
       created_at: new Date().toISOString(),
     })
   } catch(e) { /* fire & forget — jamais visible */ }
