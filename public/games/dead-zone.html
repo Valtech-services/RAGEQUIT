@@ -635,6 +635,32 @@ canvas {
     .xpBtn { background: linear-gradient(180deg, #5ff6ff, #138da0) !important; color: #031a1f !important; text-shadow: none !important; box-shadow: 0 0 24px rgba(61,240,255,0.4) !important; font-size: 15px !important; }
     .adCountdown { font: 900 64px/1 system-ui, sans-serif; color: #fff; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
     .adLabel { font: 800 11px/1 system-ui, sans-serif; letter-spacing: 3px; color: rgba(255,255,255,0.55); }
+    /* ===== PAUSE ===== */
+    .pausePanel { max-width: 420px; }
+    .pauseActions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .pauseActions button { margin: 0; width: 100%; }
+    .pauseToggles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .toggleBtn { font-size: 15px !important; padding: 14px 8px !important; white-space: nowrap; }
+    .toggleBtn.off { color: rgba(255,255,255,0.5); }
+    /* ===== MENUS SUR MOBILE (decision de Laurent du 2026-12-02) =====
+       Menus remontes d'environ 20 % de la hauteur (barre Safari) et boutons
+       agrandis d'environ 20 %. Le HUD de partie n'est pas concerne. */
+    @media (max-width: 700px) {
+      .logo { margin-top: 3dvh; }
+      .titleMenu { margin-bottom: 22dvh; max-width: 380px; gap: 12px; }
+      #startBtn { font-size: 26px; padding: 20px 32px; }
+      .titleMenu button, .goActions button, .pauseActions button { font-size: 20px; padding: 18px 28px; }
+      .toggleBtn { font-size: 16px !important; }
+      .levelChip { padding: 11px 16px; }
+      .levelChip b { font-size: 21px; }
+      .levelChip span { font-size: 13px; }
+      .cloudBar { font-size: 14px; }
+      .cloudBar button { font-size: 14px !important; padding: 10px 16px !important; }
+      #overlay:not(.titleMode) { align-items: flex-start; padding-top: calc(5dvh + var(--safe-top)); }
+      .goStat .v { font-size: 22px; }
+      .goStat .l { font-size: 10px; }
+      .tab { font-size: 15px; padding: 12px 18px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #startBtn, .goBest.new, .logo .w2 { animation: none; }
     }
@@ -777,6 +803,47 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   const isMobile = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window)
     && !window.matchMedia('(pointer: fine)').matches;
 
+  // ===== SPRITES (images vue-du-dessus, fond transparent, 1:1) =====
+  // Chemins attendus : /assets/sprites/<nom>.png, relatifs a ce fichier
+  // deadzone.html. Chaque cle correspond exactement a une arme (WEAPONS)
+  // ou un type d'ennemi (ENEMY) deja utilises dans le code : deposer un
+  // fichier au bon chemin l'active automatiquement, sans autre changement.
+  // Tant qu'un fichier n'existe pas (ou n'a pas fini de charger), le rendu
+  // vectoriel existant (drawHero/drawEnemies) reste utilise a sa place - le
+  // jeu ne casse jamais si un sprite manque.
+  const SPRITE_PATHS = {
+    player_pistol: 'dead-zone/player_pistol.png',
+    player_shotgun: 'dead-zone/player_shotgun.png',
+    player_minigun: 'dead-zone/player_minigun.png',
+    player_bazooka: 'dead-zone/player_bazooka.png',
+    enemy_normal: 'dead-zone/enemy_normal.png',
+    enemy_runner: 'dead-zone/enemy_runner.png',
+    enemy_brute: 'dead-zone/enemy_brute.png',
+    enemy_titan: 'dead-zone/enemy_titan.png',
+    enemy_exploder: 'dead-zone/enemy_exploder.png',
+    enemy_splitter: 'dead-zone/enemy_splitter.png',
+    enemy_teleporter: 'dead-zone/enemy_teleporter.png',
+    enemy_spitter: 'dead-zone/enemy_spitter.png',
+    enemy_boss: 'dead-zone/enemy_boss.png'
+  };
+  // sprites[key] -> HTMLImageElement une fois charge avec succes, sinon
+  // absent de l'objet (jamais null/undefined explicite, pour garder le test
+  // `sprites[key]` simple partout ou on l'utilise).
+  const sprites = {};
+  for (const key in SPRITE_PATHS) {
+    const img = new Image();
+    img.onload = () => { sprites[key] = img; };
+    img.onerror = () => { /* fichier absent : on reste sur le rendu vectoriel */ };
+    img.src = SPRITE_PATHS[key];
+  }
+  // Nom de sprite courant du heros, derive de l'arme equipee (voir
+  // updateWeaponUI/switchWeapon) : utilise par drawHero pour choisir
+  // sprites.player_xxx.
+  function currentPlayerSpriteKey() {
+    const names = ['player_pistol','player_shotgun','player_minigun','player_bazooka'];
+    return names[game.currentWeapon] || 'player_pistol';
+  }
+
   // ===== ICONES SVG (remplacent tous les emoji de l'UI) =====
   // Traits epures en currentColor : chaque icone herite naturellement de la
   // couleur du texte qui l'entoure (comme le faisait un emoji monochrome
@@ -912,10 +979,12 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   ];
 
   const MAP_THEMES = [
-    { id: 'night', name: 'Night', bg: '#000000', groundNear: '#0d0d10', grid: 'rgba(255,0,0,0.05)', req: 'Default', check: () => true },
-    { id: 'fog', name: 'Fog', bg: '#1a1a1a', groundNear: '#232323', grid: 'rgba(200,200,200,0.05)', req: 'Level 6', check: (p) => p.level >= 6 },
-    { id: 'neon', name: 'Neon City', bg: '#0a001a', groundNear: '#170826', grid: 'rgba(255,0,255,0.08)', req: 'Level 10', check: (p) => p.level >= 10 },
-    { id: 'blood', name: 'Blood Moon', bg: '#1a0000', groundNear: '#260808', grid: 'rgba(255,0,0,0.1)', req: 'Boss Slayer', check: (p) => p.achievements.includes('boss_slayer') }
+    // Sols eclaircis (decision de Laurent du 2026-12-02) : asphalte gris
+    // moyen bien distinct des toits pastel, lisible sur mobile au soleil.
+    { id: 'night', name: 'Night', bg: '#454a56', groundNear: '#565b68', grid: 'rgba(255,0,0,0.05)', req: 'Default', check: () => true },
+    { id: 'fog', name: 'Fog', bg: '#5d6168', groundNear: '#6d7178', grid: 'rgba(200,200,200,0.05)', req: 'Level 6', check: (p) => p.level >= 6 },
+    { id: 'neon', name: 'Neon City', bg: '#463e5c', groundNear: '#554c6e', grid: 'rgba(255,0,255,0.08)', req: 'Level 10', check: (p) => p.level >= 10 },
+    { id: 'blood', name: 'Blood Moon', bg: '#563a3e', groundNear: '#66474b', grid: 'rgba(255,0,0,0.1)', req: 'Boss Slayer', check: (p) => p.achievements.includes('boss_slayer') }
   ];
 
   const QUEST_TEMPLATES = [
@@ -1460,6 +1529,72 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     ambience = null;
   }
 
+  // ===== MUSIQUE (decision de Laurent du 2026-12-02) =====
+  // Pistes chiptune d'action, CC0 (voir ASSETS-LICENCES.md) : un theme pour
+  // le titre et le game over, deux pistes de combat (la seconde pour les
+  // vagues de boss). Chargees a la demande, jouees en boucle via Web Audio
+  // sur un bus dedie relie a masterGain (le bouton son coupe donc tout).
+  // Si un fichier ne charge pas, le jeu reste simplement sans musique.
+  const MUSIC_FILES = { title: 'dead-zone/audio/title.mp3', action1: 'dead-zone/audio/action-1.mp3', action2: 'dead-zone/audio/action-2.mp3' };
+  const MUSIC_VOLUME = 0.42;
+  const music = { bus: audioCtx.createGain(), buffers: {}, loading: {}, track: null, source: null, gain: null, enabled: true };
+  music.bus.connect(masterGain);
+  try { music.enabled = localStorage.getItem('deadzone_music') !== '0'; } catch (e) {}
+  music.bus.gain.value = music.enabled ? MUSIC_VOLUME : 0;
+
+  function loadMusic(key) {
+    if (music.buffers[key]) return Promise.resolve(music.buffers[key]);
+    if (!music.loading[key]) {
+      music.loading[key] = fetch(MUSIC_FILES[key])
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(data => new Promise((ok, ko) => audioCtx.decodeAudioData(data, ok, ko)))
+        .then(buf => (music.buffers[key] = buf))
+        .catch(() => null);
+    }
+    return music.loading[key];
+  }
+  // Enchaine sur la piste demandee avec un fondu enchaine d'une seconde.
+  function playMusic(key) {
+    if (music.track === key) return;
+    music.track = key;
+    const old = music.source, oldGain = music.gain;
+    if (old) {
+      const t = audioCtx.currentTime;
+      oldGain.gain.cancelScheduledValues(t);
+      oldGain.gain.setValueAtTime(oldGain.gain.value, t);
+      oldGain.gain.linearRampToValueAtTime(0, t + 1);
+      setTimeout(() => { try { old.stop(); } catch (e) {} old.disconnect(); oldGain.disconnect(); }, 1100);
+      music.source = null; music.gain = null;
+    }
+    loadMusic(key).then(buf => {
+      if (!buf || music.track !== key || music.source) return;
+      const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+      src.buffer = buf; src.loop = true;
+      g.gain.setValueAtTime(0, audioCtx.currentTime);
+      g.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 1);
+      src.connect(g); g.connect(music.bus);
+      src.start();
+      music.source = src; music.gain = g;
+    });
+  }
+  // Musique plus basse pendant la pause.
+  function duckMusic(on) {
+    if (!music.enabled) return;
+    music.bus.gain.setTargetAtTime(on ? MUSIC_VOLUME * 0.35 : MUSIC_VOLUME, audioCtx.currentTime, 0.15);
+  }
+  function toggleMusic() {
+    music.enabled = !music.enabled;
+    music.bus.gain.setTargetAtTime(music.enabled ? MUSIC_VOLUME : 0, audioCtx.currentTime, 0.1);
+    try { localStorage.setItem('deadzone_music', music.enabled ? '1' : '0'); } catch (e) {}
+  }
+  // iOS et Chrome n'autorisent le son qu'apres un geste : au premier toucher,
+  // on reveille l'audio et la musique de la scene en cours demarre.
+  addEventListener('pointerdown', function unlockAudio() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!music.track) playMusic(game.active ? 'action1' : 'title');
+    removeEventListener('pointerdown', unlockAudio);
+  });
+
   const WEAPONS = [
     { name:'PISTOL', fireDelay:12, damage:1, count:1, spread:0, pierce:0, bulletSpeed:14, bulletColor:'#ffff00', bulletSize:4, sound:'shoot', chargeable:true, ammoPerPickup:0 },
     // Shotgun : 5 balles (au lieu de 7) en eventail serre autour de l'axe de
@@ -1667,7 +1802,6 @@ const hero = {
     canvas.height=Math.floor(view.h*view.dpr);
     canvas.style.width=view.w+"px"; canvas.style.height=view.h+"px";
     ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
-    resizeLight();
   }
 
   function resetState() {
@@ -1773,7 +1907,9 @@ const hero = {
     return 'dense';
   }
 
-  const facadePalette = ['#23262b', '#262a24', '#20242c', '#282523', '#22252a'];
+  // Toits pastel facon Vice City (rose, turquoise, peche, lavande, creme, ciel),
+  // nettement plus clairs que l'asphalte pour lire les rues d'un coup d'oeil.
+  const facadePalette = ['#e59ab8', '#7fcdc4', '#efb48f', '#b8a2e3', '#e8d9ae', '#8fbbe3'];
   const roofKinds = ['flat', 'tank', 'aircon', 'antenna', 'ledge', 'solar', 'helipad'];
   // Tirage pondere : helipad et solar sont des elements marquants, donc plus
   // rares que le reste pour rester des "trouvailles" plutot que la norme.
@@ -2487,6 +2623,7 @@ const hero = {
   function start() {
     if(audioCtx.state==='suspended') audioCtx.resume();
     stopAttract();
+    playMusic('action1');
     cancelAnimationFrame(game.raf);
     resetState();
     game.lastTime=performance.now();
@@ -2873,7 +3010,7 @@ const hero = {
     world.enemies.push(boss); game.boss=boss;
     ui.bossBar.classList.add('active');
     ui.bossName.textContent=`BOSS - WAVE ${game.wave}`;
-    playSound('boss'); game.trauma=Math.max(game.trauma,30); game.flashRed=0.5;
+    playSound('boss'); playMusic('action2'); game.trauma=Math.max(game.trauma,30); game.flashRed=0.5;
     showNotification(`${icon('warning')} BOSS INCOMING!`,'warning',3);
   }
 
@@ -3263,7 +3400,7 @@ const hero = {
     // ces morceaux restent visibles plus longtemps pour un gore qui persiste
     // vraiment dans le decor, pas juste une flaque qui s'efface vite.
     createGibs(e.x, e.y, ENEMY[e.kind].color, e.isBoss?6:(e.kind==="titan"?4:2), baseAngle);
-    world.floatingTexts.push({x:e.x,y:e.y,text:hs?`HEADSHOT! +${pts}`:`+${pts}`,life:1.5,maxLife:1.5,color:hs?"#ffe45c":(ENEMY_LOOK[e.kind]||ENEMY_LOOK.normal).neon,size:hs?18:Math.min(24,15+game.combo),bounce:1,vy:-2});
+    world.floatingTexts.push({x:e.x,y:e.y,text:hs?`HEADSHOT! +${pts}`:`+${pts}`,life:1.5,maxLife:1.5,color:hs?"#ffe45c":ENEMY[e.kind].color,size:hs?18:Math.min(24,15+game.combo),bounce:1,vy:-2});
     maybeDropPickup(e.x, e.y);
     if(e.explosive) createExplosion(e.x,e.y,100,30);
     if(e.splitter) {
@@ -3274,7 +3411,7 @@ const hero = {
       burst(e.x,e.y,"#ff00ff",20);
     }
     if(e.isBoss){
-      game.boss=null;ui.bossBar.classList.remove('active');game.points+=500;playSound('explosion');
+      game.boss=null;ui.bossBar.classList.remove('active');game.points+=500;playSound('explosion');playMusic('action1');
       showNotification(`${icon('crown')} BOSS DEFEATED!`,'success',4);
       progression.bossesKilled++;
     }
@@ -3716,8 +3853,7 @@ const hero = {
   // ===== QUALITE AUTOMATIQUE ET MOUVEMENTS REDUITS =====
   // 2 = complete, 1 = reduite, 0 = minimale. On descend d'un cran apres
   // environ 2 s passees sous ~43 images/s (jamais de remontee, pour ne pas
-  // osciller) : moins de particules, eclairage en plus basse resolution,
-  // brume coupee.
+  // osciller) : moins de particules et de gouttes de pluie.
   const quality = { level: 2, slowFrames: 0 };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Facteur applique aux tremblements et flashs d'ecran.
@@ -3725,211 +3861,9 @@ const hero = {
   function updateQuality(dt) {
     if (dt > 1.4) quality.slowFrames += dt; else quality.slowFrames = Math.max(0, quality.slowFrames - dt * 0.5);
     if (quality.slowFrames > 120 && quality.level > 0) {
-      quality.level--; quality.slowFrames = 0; resizeLight();
+      quality.level--; quality.slowFrames = 0;
     }
   }
-
-  // ===== ECLAIRAGE DE LA VILLE (DZ-3) =====
-  // Calque d'obscurite en basse resolution, perce (destination-out) par la
-  // lampe-torche du heros, son halo, les lampadaires, les enseignes neon, les
-  // flashs de tir et les explosions. Il est pose apres le decor et avant les
-  // personnages : la ville reste sombre et inquietante, mais heros, zombies et
-  // projectiles restent toujours lisibles.
-  const light = { canvas: document.createElement('canvas'), ctx: null, scale: 0.5 };
-  light.ctx = light.canvas.getContext('2d');
-  // Tache de lumiere pre-calculee (degrade radial blanc -> transparent),
-  // redessinee a l'echelle : bien moins couteux qu'un degrade par lumiere.
-  const lightSprite = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(255,255,255,1)');
-    grad.addColorStop(0.45, 'rgba(255,255,255,0.55)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
-    return c;
-  })();
-  function resizeLight() {
-    light.scale = quality.level === 2 ? 0.5 : 0.33;
-    light.canvas.width = Math.max(1, Math.ceil(view.w * light.scale));
-    light.canvas.height = Math.max(1, Math.ceil(view.h * light.scale));
-  }
-  function punchLight(L, x, y, radius, alpha) {
-    if (alpha <= 0.01) return;
-    L.globalAlpha = Math.min(1, alpha);
-    L.drawImage(lightSprite, x - radius, y - radius, radius * 2, radius * 2);
-  }
-  // Obscurite de base selon le theme de carte, plus profonde au fil des vagues.
-  function darknessLevel() {
-    const theme = getCurrentTheme().id;
-    const base = theme === 'fog' ? 0.42 : (theme === 'neon' ? 0.5 : 0.6);
-    return Math.min(0.72, base + game.wave * 0.006) * (1 - Math.min(0.85, game.lightningFlash));
-  }
-  function drawLighting(shakeX, shakeY) {
-    const L = light.ctx, sc = light.scale;
-    L.setTransform(1, 0, 0, 1, 0, 0);
-    L.globalCompositeOperation = 'source-over';
-    L.globalAlpha = 1;
-    L.clearRect(0, 0, light.canvas.width, light.canvas.height);
-    L.fillStyle = `rgba(3,5,12,${darknessLevel()})`;
-    L.fillRect(0, 0, light.canvas.width, light.canvas.height);
-    // Meme transformation camera que render(), a l'echelle du calque.
-    L.setTransform(sc, 0, 0, sc, 0, 0);
-    L.translate(view.w / 2, view.h / 2);
-    L.rotate(camera.rotation);
-    L.scale(camera.zoom, camera.zoom);
-    L.translate(shakeX - view.w / 2, shakeY - view.h / 2);
-    L.globalCompositeOperation = 'destination-out';
-
-    const hp = worldToScreen(game.heroDying ? game.heroDeathPos.x : hero.x, game.heroDying ? game.heroDeathPos.y : hero.y);
-    punchLight(L, hp.x, hp.y, 150, 0.95);
-    if (!game.heroDying || !game.active) drawFlashlight(L, hp);
-
-    for (const l of world.streetLights) {
-      if (l.broken) continue;
-      const p = worldToScreen(l.x, l.y);
-      const rad = l.radius * 2.3;
-      if (p.x < -rad || p.x > view.w + rad || p.y < -rad || p.y > view.h + rad) continue;
-      const flicker = 0.75 + Math.sin(game.elapsed * l.flickerSpeed * 0.05 + l.flicker) * 0.15;
-      punchLight(L, p.x, p.y, rad, 0.85 * flicker);
-    }
-    for (const b of world.buildings) {
-      const sign = neonSignOf(b);
-      if (!sign || !sign.on) continue;
-      const p = worldToScreen(b.x + sign.cx, b.y + sign.cy);
-      if (p.x < -120 || p.x > view.w + 120 || p.y < -120 || p.y > view.h + 120) continue;
-      punchLight(L, p.x, p.y, 95, 0.6);
-    }
-    if (game.muzzle > 0) {
-      const m = muzzlePoint();
-      punchLight(L, m.x, m.y, 110 + (game.currentWeapon === 3 ? 60 : 0), game.muzzle / 0.06);
-    }
-    for (const e of world.explosions) {
-      const p = worldToScreen(e.x, e.y);
-      punchLight(L, p.x, p.y, e.maxRadius * 2.2, e.life / e.maxLife + 0.2);
-    }
-    for (const s of world.shots) {
-      if (!s.explosive) continue;
-      const p = worldToScreen(s.x, s.y);
-      punchLight(L, p.x, p.y, 60, 0.7);
-    }
-    for (const s of world.enemyShots) {
-      const p = worldToScreen(s.x, s.y);
-      punchLight(L, p.x, p.y, 36, 0.6);
-    }
-    for (const pk of world.pickups) {
-      const p = worldToScreen(pk.x, pk.y);
-      punchLight(L, p.x, p.y, 46, 0.55);
-    }
-
-    L.globalCompositeOperation = 'source-over';
-    L.globalAlpha = 1;
-    ctx.save();
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    ctx.drawImage(light.canvas, 0, 0, view.w, view.h);
-    ctx.restore();
-  }
-  // Cone de lampe-torche dans la direction du regard du heros.
-  function drawFlashlight(L, hp) {
-    const len = 380, half = 0.44;
-    L.save();
-    L.translate(hp.x, hp.y);
-    L.rotate(hero.visualAngle);
-    const g = L.createRadialGradient(0, 0, 10, 0, 0, len);
-    g.addColorStop(0, 'rgba(0,0,0,0.95)');
-    g.addColorStop(0.6, 'rgba(0,0,0,0.6)');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    L.fillStyle = g;
-    L.globalAlpha = 1;
-    L.beginPath(); L.moveTo(0, 0); L.arc(0, 0, len, -half, half); L.closePath(); L.fill();
-    L.restore();
-  }
-  // Teinte chaude du cone, posee par-dessus le calque d'obscurite.
-  function drawFlashlightTint() {
-    if (game.heroDying) return;
-    const hp = worldToScreen(hero.x, hero.y);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.translate(hp.x, hp.y);
-    ctx.rotate(hero.visualAngle);
-    const g = ctx.createRadialGradient(0, 0, 20, 0, 0, 360);
-    g.addColorStop(0, 'rgba(255,236,190,0.10)');
-    g.addColorStop(1, 'rgba(255,236,190,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 360, -0.44, 0.44); ctx.closePath(); ctx.fill();
-    ctx.restore();
-  }
-
-  // ===== ENSEIGNES NEON SUR LES TOITS =====
-  // Environ un batiment sur trois porte une enseigne le long d'un de ses bords.
-  // Tiree d'un hachage de sa position : stable quand le quartier est recharge.
-  const NEON_COLORS = ['#ff3b4e', '#3df0ff', '#ff4fd8', '#ffb02e', '#a3ff3b'];
-  function hash2(x, y) { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); }
-  function neonSignOf(b) {
-    if (b.neonSign === undefined) {
-      const h = hash2(b.x, b.y);
-      if (h > 0.34) { b.neonSign = null; return null; }
-      const side = Math.floor(hash2(b.y, b.x) * 4);
-      const frac = 0.35 + hash2(b.x + 7, b.y) * 0.35;
-      const horiz = side < 2;
-      const len = (horiz ? b.w : b.h) * frac;
-      const inset = 6;
-      const cx = horiz ? 0 : (side === 2 ? -b.w / 2 + inset : b.w / 2 - inset);
-      const cy = horiz ? (side === 0 ? -b.h / 2 + inset : b.h / 2 - inset) : 0;
-      b.neonSign = {
-        cx, cy, horiz, len, on: true,
-        color: NEON_COLORS[Math.floor(hash2(b.x + 3, b.y + 5) * NEON_COLORS.length)],
-        flickery: hash2(b.x + 11, b.y + 2) < 0.3, seed: h * 100
-      };
-    }
-    return b.neonSign;
-  }
-  function drawNeonSigns() {
-    ctx.lineCap = 'round';
-    for (const b of world.buildings) {
-      const sign = neonSignOf(b);
-      if (!sign) continue;
-      const p = worldToScreen(b.x + sign.cx, b.y + sign.cy);
-      if (p.x < -200 || p.x > view.w + 200 || p.y < -200 || p.y > view.h + 200) continue;
-      // Certaines enseignes gresillent (coupures breves et irregulieres).
-      sign.on = !sign.flickery || Math.sin(game.elapsed * 0.09 + sign.seed) > -0.85 || Math.random() < 0.5;
-      if (!sign.on) continue;
-      const hl = sign.len / 2;
-      ctx.beginPath();
-      if (sign.horiz) { ctx.moveTo(p.x - hl, p.y); ctx.lineTo(p.x + hl, p.y); }
-      else { ctx.moveTo(p.x, p.y - hl); ctx.lineTo(p.x, p.y + hl); }
-      neonStroke(sign.color, 2.4);
-      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.8; ctx.stroke();
-    }
-    ctx.lineCap = 'butt';
-  }
-
-  // ===== BRUME ET PLUIE =====
-  // Quelques nappes de brume tres legeres qui derivent lentement (coupees en
-  // qualite minimale).
-  const mist = Array.from({ length: 6 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.35 + Math.random() * 0.3, v: 0.00012 + i * 0.00004 }));
-  function drawMist() {
-    if (quality.level === 0) return;
-    ctx.save();
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    const span = Math.max(view.w, view.h);
-    for (const m of mist) {
-      const x = (((m.x + game.elapsed * m.v - camera.x / 4000) % 1) + 1) % 1 * (view.w + span) - span / 2;
-      const y = (((m.y - camera.y / 4000) % 1) + 1) % 1 * (view.h + span) - span / 2;
-      ctx.globalAlpha = 0.06;
-      ctx.drawImage(mistSprite, x - span * m.r, y - span * m.r, span * m.r * 2, span * m.r * 2);
-    }
-    ctx.restore();
-  }
-  const mistSprite = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 128;
-    const g = c.getContext('2d');
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    grad.addColorStop(0, 'rgba(150,170,210,1)');
-    grad.addColorStop(1, 'rgba(150,170,210,0)');
-    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
-    return c;
-  })();
 
   // ===== FLASH DE TIR ET ONDES DE CHOC (DZ-5) =====
   // Bout du canon de l'arme equipee, en coordonnees ecran.
@@ -4002,7 +3936,7 @@ const hero = {
     ctx.scale(camera.zoom, camera.zoom);
     ctx.translate(shakeX - view.w/2, shakeY - view.h/2);
 
-    // Decor (assombri ensuite par le calque d'eclairage)
+    // Decor
     drawGround(theme);
     drawGroundCracks();
     drawPuddles();
@@ -4019,14 +3953,11 @@ const hero = {
     drawBloodSplats(true);
     drawShellCasings();
 
-    drawLighting(shakeX, shakeY);
-    drawFlashlightTint();
-
-    // Elements lumineux et personnages, toujours lisibles
-    drawNeonSigns();
+    // Effets et personnages
     drawExplosions(); drawShockwaves(); drawMoveTrails(); drawShots(); drawEnemyShots();
     drawPickups();
     drawEnemies(); drawDashTrails();
+    drawHeroGroundRing();
     drawHero();
     drawMuzzleFlash();
     drawOrbitParticles();
@@ -4038,7 +3969,6 @@ const hero = {
     drawScreenEffects(); drawComboBorderGlow();
 
     ctx.restore();
-    drawMist();
     drawVignette(); // en coordonnees ecran fixes (apres restore), pour ne pas tourner/zoomer avec la camera
   }
 
@@ -4314,10 +4244,11 @@ const hero = {
       // Rebord/gouttiere sur tout le pourtour (remplace l'ancien liseret
       // rouge fin) : plus sombre que la surface, lit comme le bord releve
       // d'un toit-terrasse.
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
       ctx.lineWidth = 3;
       ctx.strokeRect(left+1.5, top+1.5, b.w-3, b.h-3);
-      ctx.strokeStyle = 'rgba(255,0,0,0.15)';
+      // Acrotere clair (liseret blanc) : silhouette nette des toits pastel.
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
       ctx.lineWidth = 1;
       ctx.strokeRect(left, top, b.w, b.h);
 
@@ -4719,285 +4650,195 @@ const hero = {
   function drawShots(){for(const s of world.shots){if(s.trail.length>1){ctx.strokeStyle=s.color+'99';ctx.lineWidth=s.size*0.8;ctx.beginPath();const f=worldToScreen(s.trail[0].x,s.trail[0].y);ctx.moveTo(f.x,f.y);for(let i=1;i<s.trail.length;i++){const t=worldToScreen(s.trail[i].x,s.trail[i].y);ctx.lineTo(t.x,t.y);}ctx.stroke();}const p=worldToScreen(s.x,s.y);ctx.shadowBlur=14;ctx.shadowColor=s.color;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(p.x,p.y,s.size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}
   function drawDashTrails(){for(const t of world.dashTrails){const p=worldToScreen(t.x,t.y),a=t.life/t.maxLife;ctx.fillStyle=`rgba(255,255,255,${a*0.5})`;ctx.beginPath();ctx.arc(p.x,p.y,hero.radius*a,0,Math.PI*2);ctx.fill();}}
 
-  // ===== PERSONNAGES DESSINES EN CODE (DZ-2) =====
-  // Heros et ennemis vus de dessus, sans aucune image : corps sombre, contour
-  // neon propre a chaque type (lisible sur l'asphalte), jambes et bras animes
-  // par une marche procedurale, flash blanc a l'impact. Convention locale :
-  // l'avant du personnage pointe vers +x (le repere est tourne vers sa cible).
-  const ENEMY_LOOK = {
-    normal:     { neon:'#ff3b4e', body:'#2a1218', head:'#6f8a58', rx:0.66, ry:0.9 },
-    runner:     { neon:'#ffb02e', body:'#2b1c0a', head:'#8a8f4e', rx:0.5,  ry:0.78 },
-    brute:      { neon:'#ff6a2e', body:'#2c120b', head:'#5e7a48', rx:0.82, ry:1.02 },
-    titan:      { neon:'#c25bff', body:'#1e0f2c', head:'#4f3f6a', rx:0.86, ry:1.04 },
-    exploder:   { neon:'#ffe14d', body:'#3a2c07', head:'#8c8a3a', rx:0.86, ry:0.86 },
-    splitter:   { neon:'#ff4fd8', body:'#2a0c27', head:'#7a4f74', rx:0.74, ry:0.92 },
-    teleporter: { neon:'#3df0ff', body:'#071f27', head:'#3f7f8a', rx:0.6,  ry:0.86 },
-    spitter:    { neon:'#58ff7a', body:'#0e2614', head:'#4f9a5a', rx:0.66, ry:0.9 },
-    boss:       { neon:'#ff1f3d', body:'#24070c', head:'#6a1622', rx:0.8,  ry:1.0 }
-  };
-  const HERO_RING = '#3df0ff';
-
-  // Contour neon en deux passes (halo large et transparent, puis trait net) :
-  // donne l'effet lumineux sans shadowBlur, trop couteux sur mobile avec des
-  // dizaines de personnages a l'ecran.
+  // Contour neon en deux passes (halo large et transparent, puis trait net),
+  // sans shadowBlur, trop couteux sur mobile : ondes de choc, anneau du heros.
   function neonStroke(color, width) {
     ctx.strokeStyle = color;
     ctx.globalAlpha = 0.28; ctx.lineWidth = width * 3.2; ctx.stroke();
     ctx.globalAlpha = 1;    ctx.lineWidth = width;       ctx.stroke();
   }
-  function limb(x0, y0, x1, y1, width, color) {
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  // Anneau discret au sol sous le heros : on le repere au milieu de la horde.
+  // Dessine sous le personnage, sans toucher a son apparence.
+  function drawHeroGroundRing() {
+    if (game.heroDying || !game.active) return;
+    const p = worldToScreen(hero.x, hero.y);
+    const pulse = 0.5 + Math.sin(game.elapsed * 0.12) * 0.5;
+    ctx.beginPath(); ctx.arc(p.x, p.y, hero.radius * 1.6 + pulse * 2, 0, Math.PI * 2);
+    neonStroke(hexToRgba('#3df0ff', 0.45 + pulse * 0.3), 1.4);
   }
 
+  // UPDATED: Hero with smooth rotation, recoil, damage flash, death animation
+  // Hero : avant, un simple cercle uni + un rectangle noir pour l'arme. On
+  // ajoute une ombre au sol, une silhouette a deux tons (corps + tete
+  // distincts) et une arme avec crosse/canon/poignee pour lire une vraie
+  // forme de personnage plutot qu'un pion abstrait.
   function drawHero() {
     const skin = getCurrentSkin();
-    const neon = skin.id === 'default' ? HERO_RING : skin.color;
 
+    // Death animation
     if (game.heroDying) {
       const t = 1 - (game.heroDeathTimer / 1.5);
       const p = worldToScreen(game.heroDeathPos.x, game.heroDeathPos.y);
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(game.heroDeathAngle + t * Math.PI);
-      ctx.scale(1 - t * 0.4, 1 - t * 0.4);
+      ctx.scale(1 - t * 0.5, 1 - t * 0.5);
       ctx.globalAlpha = 1 - t;
-      drawHeroFigure(hero.radius, neon, 0, 1);
+      ctx.fillStyle = '#ff0000';
+      ctx.beginPath(); ctx.arc(0, 0, hero.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.fillRect(5, -5, 30, 10);
       ctx.restore();
-      ctx.globalAlpha = 1;
       return;
     }
 
-    const p = worldToScreen(hero.x, hero.y);
+    if(hero.iframes>0&&Math.floor(hero.iframes*15)%2===0) return;
+
+    const p=worldToScreen(hero.x, hero.y + hero.bobOffset);
+
+    // Ombre au sol, fixe (ne tourne pas avec le personnage) : donne un point
+    // d'ancrage au sol au lieu d'un pion qui semble flotter.
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(2, hero.radius*0.55, hero.radius*0.95, hero.radius*0.45, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(p.x,p.y);
+    // Use visualAngle for smooth rotation
+    ctx.rotate(hero.visualAngle);
+
+    // Sprite image si disponible pour l'arme actuelle (voir SPRITE_PATHS en
+    // tete de fichier) : dessine et on sort avant le rendu vectoriel de
+    // repli. Le multiplicateur d'affichage (3.6) est volontairement plus
+    // grand que le rayon de collision reel (hero.radius, utilise partout
+    // ailleurs pour les tests de collision/hitbox) : le personnage parait
+    // plus grand/lisible a l'ecran sans que la zone de collision ne change.
+    const heroSpriteKey = currentPlayerSpriteKey();
+    if (sprites[heroSpriteKey]) {
+      const sd = hero.radius * 3.6;
+      // Rotation de 180 degres appliquee UNIQUEMENT sur le sprite, dans un
+      // sous-repere (save/restore) : ne touche ni hero.visualAngle, ni l'arme
+      // vectorielle, ni l'orientation des tirs (hero.aim).
+      ctx.save();
+      ctx.rotate(0);
+      ctx.drawImage(sprites[heroSpriteKey], -sd/2, -sd/2, sd, sd);
+      ctx.restore();
+      ctx.restore();
+      return;
+    }
+
+    // Damage flash: tint red
+    let bodyColor = skin.color;
+    if (hero.damageFlash > 0) {
+      const f = hero.damageFlash;
+      bodyColor = blendColors(skin.color, '#ff0000', f);
+    }
+    const lightBase = lightenHex(skin.color, 25);
+    let highlight = lightBase, shadow = bodyColor;
+    if (hero.damageFlash > 0) {
+      highlight = blendColors(skin.color, '#ff0000', hero.damageFlash * 0.6 + 0.2);
+      shadow = bodyColor;
+    }
+    // Teintes derivees toujours a partir de skin.color (hex garanti), jamais
+    // de bodyColor/shadow qui peuvent etre du rgb(...) issu de blendColors -
+    // darkenHex/lightenHex ne savent parser que de l'hex.
+
+    // Silhouette vue du dessus : jambes (derriere, cote oppose a la marche),
+    // torse/epaules (ovale plus large que long, "0" = direction de face),
+    // bras tendus vers l'avant, tete (cercle plus petit, decale en avant).
+    // Pas de jambes (vue du dessus stricte, comme pour les zombies) : le
+    // detail supplementaire du heros vient de l'arme animee (recul, flash)
+    // plutot que d'un membre de plus.
     const r = hero.radius;
 
-    // Anneau au sol toujours visible (DZ-3) : on repere le heros d'un coup
-    // d'oeil, meme au milieu de la horde ou dans le noir.
-    const pulse = 0.5 + Math.sin(game.elapsed * 0.12) * 0.5;
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    ctx.beginPath(); ctx.ellipse(3, 5, r * 1.05, r * 0.95, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, 0, r * 1.55 + pulse * 2, 0, Math.PI * 2);
-    neonStroke(hexToRgba(HERO_RING, 0.55 + pulse * 0.35), 1.6);
-    ctx.restore();
+    // Bras : tendus vers l'avant, tenant l'arme entre eux (la ligne
+    // superieure/inferieure du bras encadre le corps de l'arme dessine plus bas).
+    ctx.strokeStyle = shadow;
+    ctx.lineWidth = r*0.34;
+    ctx.beginPath(); ctx.moveTo(-r*0.1, -r*0.5); ctx.lineTo(r*0.75, -r*0.22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r*0.1, r*0.5); ctx.lineTo(r*0.75, r*0.22); ctx.stroke();
 
-    // Clignotement d'invincibilite : attenue au lieu de faire disparaitre.
-    const blink = hero.iframes > 0 && Math.floor(hero.iframes * 15) % 2 === 0;
-    const walk = hero.currentSpeed > 0.3 ? Math.sin(game.elapsed * 0.32) : 0;
+    // Corps : un seul ovale simple (les deux masses d'epaules distinctes
+    // essayees precedemment se fondaient en un blob a 16-40px de rayon,
+    // meme constat que pour les zombies) ; la lisibilite humanoide vient des
+    // bras/jambes et de la tete nettement detachee ci-dessous.
+    ctx.shadowBlur=18;
+    ctx.shadowColor=bodyColor;
+    const bodyGrad = ctx.createRadialGradient(-r*0.25,-r*0.15,r*0.1, 0,0,r*0.85);
+    bodyGrad.addColorStop(0, highlight);
+    bodyGrad.addColorStop(1, shadow);
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.88, 0, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.88, 0, 0, Math.PI*2); ctx.stroke();
 
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(hero.visualAngle);
-    if (blink) ctx.globalAlpha = 0.45;
-    drawHeroFigure(r, neon, walk, hero.damageFlash);
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
+    // Tete : nettement plus foncee et detachee du corps (meme logique que
+    // pour les zombies : contraste net plutot que subtilite anatomique qui
+    // se perd a cette echelle), avec la visiere sombre gardee par-dessus.
+    const headX = r*0.58;
+    ctx.fillStyle = darkenHex(skin.color, 30);
+    ctx.beginPath(); ctx.arc(headX, 0, r*0.44, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.arc(headX, 0, r*0.44, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.arc(headX, 0, r*0.42, -Math.PI*0.7, -Math.PI*0.05);
+    ctx.arc(headX, 0, r*0.24, -Math.PI*0.05, -Math.PI*0.7, true);
+    ctx.closePath(); ctx.fill();
 
-  // Silhouette du heros dans son repere local (avant = +x) : sac a dos,
-  // epaules, bras tendus vers une arme bien visible, casque a visiere neon.
-  function drawHeroFigure(r, neon, walk, hurt) {
-    const armor = hurt > 0.05 ? blendColors('#232c3d', '#ff2a3a', Math.min(1, hurt)) : '#232c3d';
-    // Jambes (pas alternes), visibles derriere le corps
-    limb(-r * 0.2, -r * 0.3, -r * 0.25 - walk * r * 0.5, -r * 0.32, r * 0.28, '#0d1118');
-    limb(-r * 0.2,  r * 0.3, -r * 0.25 + walk * r * 0.5,  r * 0.32, r * 0.28, '#0d1118');
-    // Sac a dos
-    ctx.fillStyle = '#141a24';
-    ctx.fillRect(-r * 0.95, -r * 0.42, r * 0.5, r * 0.84);
-    ctx.strokeStyle = hexToRgba(neon, 0.6); ctx.lineWidth = 1;
-    ctx.strokeRect(-r * 0.95, -r * 0.42, r * 0.5, r * 0.84);
-    // Arme (forme propre a l'arme equipee, avec recul)
-    const k = hero.recoil * 6, x0 = r * 0.45 - k;
-    const wpn = game.currentWeapon;
-    ctx.fillStyle = '#4a5468';
-    if (wpn === 1)      { ctx.fillRect(x0, -4.5, 34, 9); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 24, -3, 14, 6); }
-    else if (wpn === 2) { ctx.fillRect(x0, -6, 26, 12); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 24, -5, 20, 4); ctx.fillRect(x0 + 24, 1, 20, 4); }
-    else if (wpn === 3) { ctx.fillRect(x0 - 10, -7.5, 56, 15); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 40, -7, 8, 14); }
-    else                { ctx.fillRect(x0 + 4, -3.5, 26, 7); }
-    ctx.fillStyle = WEAPONS[wpn].bulletColor;
-    ctx.fillRect(x0 + 8, -1, 14, 2);
-    // Bras tendus vers l'arme
-    limb(-r * 0.05, -r * 0.6, r * 0.75, -r * 0.14, r * 0.24, '#313b4f');
-    limb(-r * 0.05,  r * 0.6, r * 0.75,  r * 0.14, r * 0.24, '#313b4f');
-    // Epaules / gilet
-    ctx.fillStyle = armor;
-    ctx.beginPath(); ctx.ellipse(-r * 0.1, 0, r * 0.5, r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
-    neonStroke(neon, 1.8);
-    // Casque + visiere lumineuse tournee vers l'avant
-    ctx.fillStyle = '#3a465c';
-    ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.3, -0.7, 0.7);
-    neonStroke(neon, 2.4);
-  }
-
-  function drawEnemies() {
-    for (const e of world.enemies) {
-      if (!e.visible) continue;
-      let juggleOffset = 0, juggleScale = 1;
-      if (e.juggle > 0) {
-        juggleOffset = -Math.sin(e.juggle * Math.PI / 0.6) * 20;
-        juggleScale = 0.8 + Math.sin(e.juggle * Math.PI / 0.6) * 0.2;
-      }
-      const staggerX = e.stagger > 0 ? Math.sin(e.stagger * 30) * e.stagger * 12 : 0;
-      const p = worldToScreen(e.x + staggerX, e.y + juggleOffset);
-      if (p.x < -120 || p.x > view.w + 120 || p.y < -120 || p.y > view.h + 120) continue;
-
-      const look = ENEMY_LOOK[e.kind] || ENEMY_LOOK.normal;
-      const r = e.radius;
-      // Ombre au sol, fixe meme quand l'ennemi est projete en l'air.
-      const g = worldToScreen(e.x + staggerX, e.y);
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.beginPath(); ctx.ellipse(g.x + 3, g.y + 4, r * 0.95, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
-
-      const walkAngle = Math.atan2(hero.y - e.y, hero.x - e.x);
-      const phase = game.elapsed * (0.1 + e.speed * 0.07) + (e.animSeed || 0);
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      if (e.isBoss) drawBossAura(r, look.neon);
-      ctx.scale(juggleScale, juggleScale);
-      ctx.rotate(walkAngle);
-      if (e.kind === 'teleporter') drawTeleporterGhost(e, r, look, walkAngle);
-      drawZombieFigure(e, r, look, phase);
-      ctx.restore();
-      ctx.globalAlpha = 1;
-
-      drawEnemyHealthBar(e, p);
-    }
-  }
-
-  // Zombie generique + details propres a chaque type, repere local avant = +x.
-  function drawZombieFigure(e, r, look, phase) {
-    const hit = e.flash > 0;
-    const body = hit ? '#ffffff' : look.body;
-    const skinCol = hit ? '#ffffff' : look.head;
-    const stride = Math.sin(phase), sway = Math.cos(phase);
-    const limbW = r * (e.kind === 'runner' ? 0.2 : 0.26);
-
-    // Jambes traineuses
-    limb(-r * 0.15, -r * 0.3, -r * 0.2 - stride * r * 0.45, -r * 0.34, limbW, '#120a0c');
-    limb(-r * 0.15,  r * 0.3, -r * 0.2 + stride * r * 0.45,  r * 0.34, limbW, '#120a0c');
-    // Bras tendus vers la cible, qui se balancent en alternance
-    if (e.kind !== 'exploder') {
-      const reach = r * (e.isBoss ? 1.05 : 1.15);
-      limb(0, -r * 0.5, reach + stride * r * 0.18, -r * 0.6 + sway * r * 0.1, limbW, skinCol);
-      limb(0,  r * 0.5, reach - stride * r * 0.18,  r * 0.6 - sway * r * 0.1, limbW, skinCol);
-    }
-
-    // Corps
-    ctx.fillStyle = body;
-    ctx.beginPath(); ctx.ellipse(-r * 0.05, 0, r * look.rx, r * look.ry, 0, 0, Math.PI * 2); ctx.fill();
-    neonStroke(look.neon, e.isBoss ? 3 : 1.7);
-
-    switch (e.kind) {
-      case 'brute':
-      case 'titan': {
-        // Pics d'epaules (titan : plus nombreux + plaques d'armure)
-        const n = e.kind === 'titan' ? 6 : 4;
-        ctx.fillStyle = hit ? '#fff' : look.neon;
-        for (let i = 0; i < n; i++) {
-          const a = Math.PI * 0.55 + (i / (n - 1)) * Math.PI * 0.9;
-          const bx = Math.cos(a) * r * look.rx * 0.95, by = Math.sin(a) * r * look.ry * 0.95;
-          ctx.beginPath();
-          ctx.moveTo(bx - Math.sin(a) * 3, by + Math.cos(a) * 3);
-          ctx.lineTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3);
-          ctx.lineTo(bx + Math.sin(a) * 3, by - Math.cos(a) * 3);
-          ctx.closePath(); ctx.fill();
-        }
-        if (e.kind === 'titan') {
-          ctx.strokeStyle = hexToRgba(look.neon, 0.6); ctx.lineWidth = 1.5;
-          for (let i = -1; i <= 1; i++) {
-            ctx.beginPath(); ctx.moveTo(-r * 0.5, i * r * 0.32); ctx.lineTo(r * 0.3, i * r * 0.32); ctx.stroke();
-          }
-        }
-        break;
-      }
-      case 'exploder': {
-        // Noyau instable qui pulse de plus en plus vite
-        const pulse = 0.5 + Math.sin(game.elapsed * 0.5) * 0.5;
-        ctx.fillStyle = hexToRgba('#ffe14d', 0.35 + pulse * 0.5);
-        ctx.beginPath(); ctx.arc(-r * 0.05, 0, r * (0.35 + pulse * 0.15), 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(-r * 0.05, 0, r + 4 + pulse * 3, 0, Math.PI * 2);
-        neonStroke(hexToRgba('#ffe14d', 0.4 + pulse * 0.4), 1.4);
-        break;
-      }
-      case 'splitter': {
-        // Coutures : annonce qu'il va se diviser en deux
-        ctx.strokeStyle = hit ? '#fff' : look.neon; ctx.lineWidth = 1.4;
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.moveTo(-r * 0.7, 0); ctx.lineTo(r * 0.5, 0); ctx.stroke();
-        ctx.setLineDash([]);
-        break;
-      }
-      case 'spitter': {
-        // Sacs de venin sur le dos, qui gonflent avant le tir
-        const swell = 0.85 + Math.sin(game.elapsed * 0.25) * 0.15;
-        ctx.fillStyle = hexToRgba(look.neon, 0.75);
-        for (let i = -1; i <= 1; i++) {
-          ctx.beginPath(); ctx.arc(-r * 0.55, i * r * 0.38, r * 0.2 * swell, 0, Math.PI * 2); ctx.fill();
-        }
-        break;
-      }
-      case 'runner': {
-        ctx.strokeStyle = hexToRgba(look.neon, 0.5); ctx.lineWidth = 1.5;
-        for (const oy of [-0.3, 0.25]) {
-          ctx.beginPath(); ctx.moveTo(-r * 1.6, r * oy); ctx.lineTo(-r * 0.9, r * oy); ctx.stroke();
-        }
-        break;
-      }
-    }
-
-    // Tete
-    const headR = r * (e.isBoss ? 0.36 : 0.38);
-    const hx = r * (e.kind === 'runner' ? 0.32 : 0.22);
-    ctx.fillStyle = skinCol;
-    ctx.beginPath(); ctx.arc(hx, 0, headR, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
-    if (e.isBoss) {
-      // Cornes et yeux rouges
-      ctx.fillStyle = hit ? '#fff' : '#ffb3bd';
-      for (const s of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(hx - headR * 0.1, s * headR * 0.75);
-        ctx.quadraticCurveTo(hx - headR * 0.5, s * headR * 1.5, hx - headR * 1.1, s * headR * 1.35);
-        ctx.lineTo(hx + headR * 0.25, s * headR * 0.92);
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.beginPath(); ctx.arc(hx, 0, headR, 0, Math.PI * 2);
-      neonStroke(look.neon, 1.6);
-      ctx.fillStyle = '#ff2a3a';
-      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + headR * 0.45, s * headR * 0.38, headR * 0.18, 0, Math.PI * 2); ctx.fill(); }
+    // Arme : crosse, corps, canon distincts, la silhouette variant selon
+    // l'arme equipee (avant : toujours la meme forme, seule la couleur
+    // d'accent changeait) pour que le changement d'arme se voie vraiment.
+    const wpn = WEAPONS[game.currentWeapon];
+    const recoilOffset = hero.recoil * 6;
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(r*0.2 - recoilOffset, -6, 12, 12); // crosse/poignee
+    ctx.fillStyle = '#111';
+    if (game.currentWeapon === 1) {
+      // Shotgun : corps plus court et plus large
+      ctx.fillRect(r*0.2+10 - recoilOffset, -5, 16, 10);
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(r*0.2+24 - recoilOffset, -3.5, 10, 7);
+    } else if (game.currentWeapon === 2) {
+      // Minigun : double canon empile
+      ctx.fillRect(r*0.2+10 - recoilOffset, -5, 20, 10);
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(r*0.2+28 - recoilOffset, -4, 14, 3);
+      ctx.fillRect(r*0.2+28 - recoilOffset, 1, 14, 3);
+    } else if (game.currentWeapon === 3) {
+      // Bazooka : tube large sur l'epaule, visuellement bien plus massif
+      ctx.fillRect(r*0.2+8 - recoilOffset, -8, 34, 16);
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(r*0.2+40 - recoilOffset, -7, 8, 14);
+      ctx.fillStyle = '#333';
+      ctx.fillRect(r*0.2+14 - recoilOffset, -8, 6, 3); // viseur
     } else {
-      // Yeux luisants (deux points de la couleur du type)
-      ctx.fillStyle = look.neon;
-      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + headR * 0.5, s * headR * 0.36, Math.max(1.2, headR * 0.16), 0, Math.PI * 2); ctx.fill(); }
+      // Pistolet (defaut)
+      ctx.fillRect(r*0.2+10 - recoilOffset, -4, 22, 8);
+      ctx.fillStyle = '#050505';
+      ctx.fillRect(r*0.2+28 - recoilOffset, -2.5, 14, 5);
     }
-  }
+    ctx.fillStyle=wpn.bulletColor;
+    ctx.fillRect(r*0.2+10 - recoilOffset, game.currentWeapon===3?-3:(game.currentWeapon===1||game.currentWeapon===2?-0.5:-1.5), 10, 2); // accent couleur arme active
 
-  // Aura tournante du boss (dans le repere ecran, avant la rotation de marche).
-  function drawBossAura(r, neon) {
-    const a = game.elapsed * 0.02;
-    ctx.save();
-    ctx.rotate(a);
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
-    neonStroke(hexToRgba(neon, 0.7), 2);
-    ctx.setLineDash([]);
-    ctx.restore();
-  }
+    // Muzzle flash when recoil is high
+    if (hero.recoil > 0.5) {
+      ctx.fillStyle = '#ffff88';
+      ctx.globalAlpha = hero.recoil;
+      ctx.beginPath();
+      const muzzleX = game.currentWeapon===3 ? r*0.2+48-recoilOffset : r*0.2+44-recoilOffset;
+      ctx.arc(muzzleX, 0, (game.currentWeapon===3?12:8) * hero.recoil, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
 
-  // Le teleporteur laisse une image fantome decalee et un anneau en pointilles.
-  function drawTeleporterGhost(e, r, look) {
-    ctx.save();
-    ctx.globalAlpha = 0.25;
-    ctx.fillStyle = look.neon;
-    ctx.beginPath(); ctx.ellipse(-r * 0.9, 0, r * look.rx, r * look.ry, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
-    neonStroke(hexToRgba(look.neon, 0.7), 1.2);
-    ctx.setLineDash([]);
   }
 
   // NEW: Color blending helper
@@ -5008,6 +4849,197 @@ const hero = {
     const g = Math.round(g1 + (g2 - g1) * t);
     const b = Math.round(b1 + (b2 - b1) * t);
     return `rgb(${r},${g},${b})`;
+  }
+
+  // Ennemis : avant, un cercle uni + 2 points noirs pour tous les types.
+  // On ajoute une ombre au sol, un corps en degrade (volume), un bord sombre
+  // qui detache la silhouette du fond, et des traits distinctifs plus marques
+  // par variante (crete/pics pour brute-titan, plaques pour splitter, etc.)
+  // pour que chaque type se reconnaisse d'un coup d'oeil, pas juste par sa couleur.
+  // Ennemis vus du dessus : tete, torse/epaules, bras tendus vers la cible
+  // (posture "zombie qui charge"), jambes suggerees derriere, ombre au sol,
+  // et desormais une barre de vie au-dessus de chaque ennemi (sauf a pleine
+  // vie, pour ne pas surcharger l'ecran en debut de combat). Avant : un
+  // cercle uni + 2 points noirs pour tous les types, sans indicateur de vie.
+  function drawEnemies() {
+    for(const e of world.enemies) {
+      if(!e.visible) continue;
+      let juggleOffset = 0, juggleScale = 1;
+      if(e.juggle > 0) {
+        juggleOffset = -Math.sin(e.juggle * Math.PI / 0.6) * 20;
+        juggleScale = 0.8 + Math.sin(e.juggle * Math.PI / 0.6) * 0.2;
+      }
+      let staggerOffsetX = 0;
+      if(e.stagger > 0) staggerOffsetX = Math.sin(e.stagger * 30) * e.stagger * 12;
+
+      const p = worldToScreen(e.x + staggerOffsetX, e.y + juggleOffset);
+      if(p.x<-100||p.x>view.w+100||p.y<-100||p.y>view.h+100) continue;
+
+      // Ombre au sol (position fixe, independante du juggle) : ancre
+      // l'ennemi au sol meme quand il est projete en l'air.
+      const groundP = worldToScreen(e.x + staggerOffsetX, e.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(groundP.x, groundP.y + e.radius*0.5, e.radius*0.85, e.radius*0.35, 0, 0, Math.PI*2);
+      ctx.fill();
+
+      // Direction de marche : les ennemis foncent toujours droit vers le
+      // heros (voir updateEnemies), donc l'angle se recalcule ici sans etat
+      // supplementaire a stocker sur l'objet.
+      const walkAngle = Math.atan2(hero.y-e.y, hero.x-e.x);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(juggleScale, juggleScale);
+      ctx.rotate(walkAngle);
+
+      if(e.juggle > 0) {
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.beginPath();
+        ctx.ellipse(0, -juggleOffset + 5, e.radius*0.8, e.radius*0.3, 0, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Sprite image si disponible pour ce type d'ennemi (voir SPRITE_PATHS
+      // en tete de fichier, cle "enemy_<kind>") : dessine et on sort avant
+      // le rendu vectoriel de repli plus bas. La barre de vie (dessinee
+      // apres ctx.restore(), plus bas dans la fonction) reste affichee
+      // normalement au-dessus, sprite ou pas.
+      const enemySpriteKey = 'enemy_' + e.kind;
+      if (sprites[enemySpriteKey]) {
+        // Multiplicateur d'affichage (3.6) plus grand que e.radius (le rayon
+        // de collision reel, inchange) : l'ennemi parait plus grand/lisible
+        // a l'ecran sans agrandir sa zone de collision.
+        const ed = e.radius * 3.6;
+        // Convention des sprites zombies (voir prompt de generation) : les
+        // bras tendus pointent vers le BAS de l'image source, alors que
+        // ctx.rotate(walkAngle) suppose une convention "avant = vers la
+        // droite" (angle 0). Rotation supplementaire de -90 degres (et non
+        // +90 comme precedemment - l'ecart entre les deux vaut exactement
+        // 180 degres, ce qui donnait des zombies tournant le dos au joueur)
+        // afin que l'avant reel du sprite (le bas de l'image) s'aligne avec
+        // walkAngle. Le rendu vectoriel de repli plus bas n'a pas besoin de
+        // cet ajustement, il est deja dessine "avant = droite" nativement.
+        ctx.rotate(-Math.PI/2);
+ctx.drawImage(sprites[enemySpriteKey], -ed/2, -ed/2, ed, ed);
+        ctx.restore();
+        drawEnemyHealthBar(e, p);
+        continue;
+      }
+
+      const bc=ENEMY[e.kind].color;
+      const r = e.radius;
+      const darkBc = darkenHex(bc, 25);
+
+      // Bras tendus vers l'avant, plus longs/epais qu'avant pour rester
+      // lisibles a petite echelle : c'est le trait le plus important pour
+      // lire "silhouette humanoide qui charge" au premier coup d'oeil.
+      if (!e.isBoss) {
+        ctx.strokeStyle = darkBc;
+        ctx.lineWidth = r*0.24;
+        ctx.beginPath(); ctx.moveTo(0,-r*0.5); ctx.lineTo(r*1.1,-r*0.62); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, r*0.5); ctx.lineTo(r*1.1, r*0.62); ctx.stroke();
+      }
+
+	ctx.shadowBlur = e.isBoss ? 30 : 10;
+	ctx.shadowColor = bc;
+
+      // Corps : un seul ovale simple (contrairement a la version precedente
+      // avec deux masses d'epaules distinctes, qui ne se distinguaient plus
+      // a 18-40px de rayon et se lisaient comme un simple blob). La
+      // silhouette humanoide vient desormais des bras/jambes tres visibles
+      // + de la tete nettement detachee ci-dessous, pas de la forme du corps.
+const grad = ctx.createRadialGradient(-r*0.25,-r*0.15,r*0.1, 0,0,r*0.9);
+grad.addColorStop(0, lightenHex(bc, 30));
+grad.addColorStop(1, bc);
+ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.9, 0, 0, Math.PI*2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.lineWidth = e.isBoss?3:1.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.9, 0, 0, Math.PI*2); ctx.stroke();
+
+      // Tete : nettement plus foncee et bien detachee du corps (contour net,
+      // decalage franc vers l'avant), sans yeux ni visage. C'est l'element
+      // qui doit le plus se voir pour lire "tete + corps" au lieu d'un blob :
+      // avant, le contraste tete/corps etait trop faible pour se distinguer
+      // a l'echelle reelle de rendu.
+      const headX = r*0.62;
+ctx.fillStyle = darkenHex(bc, 35);
+      ctx.beginPath(); ctx.arc(headX, 0, r*0.4, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.arc(headX, 0, r*0.4, 0, Math.PI*2); ctx.stroke();
+      // Reflet doux (lumiere nord-ouest, coherente avec le reste du decor),
+      // jamais un oeil : une seule tache asymetrique et discrete.
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.beginPath(); ctx.ellipse(headX-r*0.1, -r*0.12, r*0.16, r*0.1, -0.4, 0, Math.PI*2); ctx.fill();
+
+      // Traits distinctifs par variante (silhouette, pas seulement couleur)
+      if (e.kind === 'brute' || e.kind === 'titan') {
+        // Crete de pics sur le dessus : lecture immediate "gros costaud"
+        const spikes = e.kind==='titan' ? 6 : 4;
+        ctx.fillStyle = darkenHex(bc, 20);
+        for (let i=0;i<spikes;i++) {
+          const a = -Math.PI*0.8 + (i/(spikes-1))*Math.PI*0.6;
+          const bx = Math.cos(a)*e.radius*0.9, by = Math.sin(a)*e.radius*0.9;
+          const tx = Math.cos(a)*e.radius*1.25, ty = Math.sin(a)*e.radius*1.25;
+          ctx.beginPath();
+          ctx.moveTo(bx-3, by); ctx.lineTo(tx, ty); ctx.lineTo(bx+3, by);
+          ctx.closePath(); ctx.fill();
+        }
+      } else if (e.kind === 'runner') {
+        // Trainee de vitesse : deux traits derriere, lecture "rapide/agile"
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-e.radius*1.3,-e.radius*0.3); ctx.lineTo(-e.radius*0.9,-e.radius*0.3); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-e.radius*1.5,e.radius*0.2); ctx.lineTo(-e.radius*1.0,e.radius*0.2); ctx.stroke();
+      } else if (e.kind === 'spitter') {
+        // Pustules/sacs de venin sur le dos (cote oppose a la cible) :
+        // lecture immediate "cracheur a distance", distinct des corps a
+        // corps. Pulsent legerement pour suggerer une pression qui monte
+        // avant le prochain tir.
+        const pulse = 0.85 + Math.sin(game.elapsed*4)*0.15;
+        ctx.fillStyle = 'rgba(100,255,140,0.55)';
+        for (let i=0;i<3;i++) {
+          const a = Math.PI + (i-1)*0.5;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a)*e.radius*0.6, Math.sin(a)*e.radius*0.6, e.radius*0.22*pulse, 0, Math.PI*2);
+          ctx.fill();
+        }
+      }
+
+      if(e.explosive){
+        // Halo pulsant + point d'exclamation, plus lisible que le texte seul.
+        // Le texte est contre-tourne (-walkAngle) pour rester toujours droit
+        // a l'ecran malgre la rotation de la silhouette vers sa cible.
+        const pulse = 0.5+Math.sin(game.elapsed*8)*0.5;
+        ctx.strokeStyle = `rgba(255,255,0,${0.3+pulse*0.4})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();ctx.arc(0,0,e.radius+3+pulse*2,0,Math.PI*2);ctx.stroke();
+        ctx.save();
+        ctx.rotate(-walkAngle);
+        ctx.fillStyle="#ffff00";ctx.font=`900 ${e.radius}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",0,2);
+        ctx.restore();
+      }
+      else if(e.splitter){
+        // Plaques segmentees (suggere "va se diviser") au lieu d'un simple anneau
+        ctx.strokeStyle="#ff00ff";ctx.lineWidth=2;
+        for (let i=0;i<3;i++) {
+          const a0 = (i/3)*Math.PI*2, a1 = a0 + Math.PI*2/3 - 0.3;
+          ctx.beginPath(); ctx.arc(0,0,e.radius*0.62,a0,a1); ctx.stroke();
+        }
+      }
+      else if(e.teleporter){ctx.strokeStyle="#00ffff";ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,e.radius+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+      else if(e.isBoss){
+        ctx.fillStyle="#ffff00";
+        ctx.beginPath();ctx.moveTo(-e.radius*0.6,-e.radius-5);ctx.lineTo(-e.radius*0.3,-e.radius-15);ctx.lineTo(0,-e.radius-5);ctx.lineTo(e.radius*0.3,-e.radius-15);ctx.lineTo(e.radius*0.6,-e.radius-5);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="rgba(0,0,0,0.5)";ctx.lineWidth=1;ctx.stroke();
+      }
+
+      ctx.restore();
+
+      drawEnemyHealthBar(e, p);
+    }
   }
 
   // Barre de vie au-dessus de l'ennemi : seulement s'il a deja encaisse des
@@ -5127,7 +5159,7 @@ const hero = {
     if (game.fogDensity <= 0.05) return;
     const gradient = ctx.createRadialGradient(view.w/2, view.h/2, Math.min(view.w, view.h) * 0.2, view.w/2, view.h/2, Math.max(view.w, view.h) * 0.6);
     gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    gradient.addColorStop(1, `rgba(30, 30, 40, ${game.fogDensity})`);
+    gradient.addColorStop(1, `rgba(60, 64, 78, ${Math.min(0.18, game.fogDensity * 0.5)})`);
     ctx.fillStyle = gradient;
     ctx.fillRect(-view.w, -view.h, view.w * 3, view.h * 3);
   }
@@ -5139,7 +5171,7 @@ const hero = {
   function drawVignette() {
     const g = ctx.createRadialGradient(view.w/2, view.h/2, Math.min(view.w,view.h)*0.35, view.w/2, view.h/2, Math.max(view.w,view.h)*0.75);
     g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.45)');
+    g.addColorStop(1, 'rgba(0,0,0,0.22)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, view.w, view.h);
   }
@@ -5188,6 +5220,7 @@ const hero = {
   function endGame() {
     game.active=false; cancelAnimationFrame(game.raf);
     stopAmbience();
+    playMusic('title');
     const fs=Math.floor(game.score), st=Math.floor((Date.now()-game.startTime)/1000);
     const isNew=fs>getHighScore(); if(isNew) setHighScore(fs);
 
@@ -5330,6 +5363,7 @@ const hero = {
     world.shockwaves.push({ x: hero.x, y: hero.y, maxRadius: 480, life: 0.6, maxLife: 0.6, color: '#a3ff3b' });
     game.flashWhite = 0.3;
     startAmbience();
+    playMusic(game.boss ? 'action2' : 'action1');
     game.lastTime = performance.now();
     cancelAnimationFrame(game.raf);
     game.raf = requestAnimationFrame(frame);
@@ -5531,22 +5565,35 @@ const hero = {
 
   function showPauseMenu() {
     game.paused = true;
+    duckMusic(true);
     ui.overlay.classList.add('active');
-    ui.overlay.innerHTML = `<div class="panel">
+    ui.overlay.innerHTML = `<div class="panel pausePanel">
       <h1>PAUSED</h1>
-      <div>
+      <div class="pauseActions">
         <button id="resumeBtn">RESUME</button>
+        <div class="pauseToggles">
+          <button id="pauseSoundBtn" class="secondary toggleBtn">${soundEnabled ? 'SOUND ON' : 'SOUND OFF'}</button>
+          <button id="pauseMusicBtn" class="secondary toggleBtn">${music.enabled ? 'MUSIC ON' : 'MUSIC OFF'}</button>
+        </div>
         <button id="pauseRestartBtn" class="secondary">RESTART</button>
         <button id="pauseMenuBtn" class="secondary">MAIN MENU</button>
       </div>
     </div>`;
     document.querySelector('#resumeBtn').addEventListener('click', resumeGame);
+    // Son de tout le jeu (meme reglage que le bouton haut-droite) et musique seule.
+    const soundBtn = document.querySelector('#pauseSoundBtn');
+    soundBtn.addEventListener('click', () => { toggleSound(); soundBtn.textContent = soundEnabled ? 'SOUND ON' : 'SOUND OFF'; soundBtn.classList.toggle('off', !soundEnabled); });
+    soundBtn.classList.toggle('off', !soundEnabled);
+    const musicBtn = document.querySelector('#pauseMusicBtn');
+    musicBtn.addEventListener('click', () => { toggleMusic(); musicBtn.textContent = music.enabled ? 'MUSIC ON' : 'MUSIC OFF'; musicBtn.classList.toggle('off', !music.enabled); });
+    musicBtn.classList.toggle('off', !music.enabled);
     document.querySelector('#pauseRestartBtn').addEventListener('click', () => { resetUpgrades(); start(); });
     document.querySelector('#pauseMenuBtn').addEventListener('click', () => { stopAmbience(); showMainMenu(); });
   }
 
   function resumeGame() {
     game.paused = false;
+    duckMusic(false);
     ui.overlay.classList.remove('active');
     game.lastTime = performance.now(); // evite un grand saut de dt a la reprise
     // Pas besoin de relancer requestAnimationFrame ici : la boucle frame()
@@ -5637,6 +5684,8 @@ const hero = {
     cancelAnimationFrame(game.raf);
     document.body.classList.add('in-menu');
     ui.bossBar.classList.remove('active');
+    duckMusic(false);
+    playMusic('title');
     renderTitle();
     startAttract();
   }
