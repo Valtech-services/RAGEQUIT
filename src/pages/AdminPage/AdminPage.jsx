@@ -10,6 +10,10 @@ import usePageTitle from '../../hooks/usePageTitle'
 import { useGameBridge } from '../../lib/gameBridge'
 import { testGames } from '../../data/testGames'
 import backlogMd from '../../../backlog.md?raw'
+import feuVertMd from '../../../routines/feu-vert.md?raw'
+import consignesMd from '../../../routines/consignes-routines.md?raw'
+import auditSuiviMd from '../../../routines/audit-site-suivi.md?raw'
+import propositionsSuiviMd from '../../../routines/propositions-ameliorations-suivi.md?raw'
 import './AdminPage.css'
 import { watchVisibleViewport } from '../../lib/visibleViewport'
 import { ADMIN_ID } from '../../config/admin'
@@ -288,38 +292,69 @@ function GameTester(){
       </div>
     )
   }
+  const list = [...testGames].sort((a, b) => (a.addedAt || '9999').localeCompare(b.addedAt || '9999'))
   return (
     <div className="gt">
       <p className="gt-intro">
-        Ces jeux sont en test et ne sont <strong>pas visibles sur le site public</strong>.
-        Le jeu s'affiche ici <strong>dans les conditions réelles de ton écran</strong> : version mobile
-        sur smartphone ou tablette, version desktop sur ordinateur — exactement comme sur le site.
-        Pour ajouter un jeu, édite <code>src/data/testGames.js</code>.
+        Jeux invisibles sur le site public, du plus ancien au plus récent. « Lancer le test » ouvre le jeu
+        dans les conditions réelles de ton écran (mobile sur téléphone, desktop sur ordinateur).
       </p>
-      {testGames.length === 0 ? (
+      {list.length === 0 ? (
         <p className="adm-empty">Aucun jeu en test pour le moment.</p>
       ) : (
         <div className="gt-grid">
-          {testGames.map(g => (
-            <div key={g.id} className="gt-card">
-              <div className="gt-card__thumb">
-                {g.thumbnail
-                  ? <img src={g.thumbnail} alt={g.title} onError={e => { e.currentTarget.style.display='none' }} />
-                  : <span className="gt-card__ph">🎮</span>}
-                <span className="gt-card__cat">{g.category}</span>
-              </div>
-              <div className="gt-card__body">
-                <h4 className="gt-card__title">{g.title}</h4>
-                <p className="gt-card__desc">{g.description}</p>
-                {g.notes && <p className="gt-card__notes">{g.notes}</p>}
-                <button className="gt-card__play" onClick={() => setActive(g)}>▶ Lancer le test</button>
-              </div>
-            </div>
-          ))}
+          {list.map(g => {
+            const days = daysSince(g.addedAt)
+            return (
+              <article key={g.id} className="gt-card">
+                <div className="gt-card__thumb">
+                  <Thumb game={g} />
+                  <span className="gt-card__cat">{g.category}</span>
+                </div>
+                <div className="gt-card__body">
+                  <div className="gt-card__top">
+                    <h4 className="gt-card__title">{g.title}</h4>
+                    {days != null && <span className={`gt-card__age ${days >= 7 ? 'is-old' : ''}`}>{days === 0 ? "en test depuis aujourd'hui" : `en test depuis ${days} j`}</span>}
+                  </div>
+                  <p className="gt-card__desc">{g.description}</p>
+                  <div className="gt-card__actions">
+                    <button className="gt-card__play" onClick={() => setActive(g)}>▶ Lancer le test</button>
+                    {g.pr && <a className="gt-card__pr" href={`https://github.com/Valtech-services/ragequit/pull/${g.pr}`} target="_blank" rel="noreferrer">PR #{g.pr}</a>}
+                  </div>
+                  {g.notes && (
+                    <details className="gt-card__more">
+                      <summary>Détails techniques</summary>
+                      <p className="gt-card__notes">{g.notes}</p>
+                    </details>
+                  )}
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
     </div>
   )
+}
+
+/* Jours écoulés depuis une date AAAA-MM-JJ (heure locale). */
+function daysSince(iso){
+  if(!iso) return null
+  const d = new Date(iso + 'T00:00:00'); if(isNaN(d)) return null
+  const t = new Date(); t.setHours(0, 0, 0, 0)
+  return Math.max(0, Math.round((t - d) / 864e5))
+}
+
+/* A-047 : vignette du jeu, ou vignette dessinée avec son nom si l'image manque. */
+function Thumb({ game }){
+  const [broken, setBroken] = useState(!game.thumbnail)
+  if(broken) return (
+    <span className="gt-card__ph" aria-hidden="true">
+      <b>{game.title}</b>
+      <small>miniature manquante</small>
+    </span>
+  )
+  return <img src={game.thumbnail} alt={game.title} loading="lazy" onError={() => setBroken(true)} />
 }
 
 // ── STATISTIQUES ─────────────────────────────────────────────────────────
@@ -658,46 +693,75 @@ function parseBacklog(md){
   return rows
 }
 const STATUS_ORDER = [['à faire', 'En réserve'], ['en test', 'En test'], ['publié', 'Publiés']]
+/* Lien vers le dépôt seulement si la source ressemble à « propriétaire/dépôt ». */
+const repoUrl = src => {
+  const first = (src || '').split(' ')[0]
+  return /^[\w.-]+\/[\w.-]+$/.test(first) ? `https://github.com/${first}` : null
+}
+const WAIT_LIMIT = 5
 function Reserve(){
   const rows = useMemo(() => parseBacklog(backlogMd), [])
   const [filter, setFilter] = useState('all')
+  const [cat, setCat] = useState('all')
+  const [q, setQ] = useState('')
+  const cats = useMemo(() => [...new Set(rows.map(r => r.category).filter(Boolean))].sort(), [rows])
+  const inTest = rows.filter(r => r.status.toLowerCase().startsWith('en test')).length
+  const needle = q.trim().toLowerCase()
+  const keep = r => (filter === 'all' || (filter === '3d' ? r.is3d : !r.is3d))
+    && (cat === 'all' || r.category === cat)
+    && (!needle || [r.source, r.about, r.plan, r.category].join(' ').toLowerCase().includes(needle))
   return (
     <div className="gt">
-      <p className="gt-intro">
-        La réserve vient directement de <code>backlog.md</code> : la tâche quotidienne prend le premier jeu « à faire » dans cet ordre.
-        Les jeux 3D (personnage, Three.js) sont intercalés avec les jeux 2D.
+      <p className={`rs-limit ${inTest >= WAIT_LIMIT ? 'is-full' : ''}`}>
+        <b>{inTest} jeu{inTest > 1 ? 'x' : ''} en test sur {WAIT_LIMIT} autorisés.</b>{' '}
+        {inTest >= WAIT_LIMIT
+          ? 'La tâche de 8h50 attend ton feu vert ou une validation pour créer un nouveau jeu.'
+          : 'La tâche de 8h50 crée le prochain jeu « à faire » de la liste.'}
       </p>
       <div className="rs-filters">
-        {[['all','Tous'],['3d','3D'],['2d','2D']].map(([k,l]) => (
-          <button key={k} className={`adm-tab ${filter===k?'is-active':''}`} onClick={() => setFilter(k)}>{l}</button>
-        ))}
+        <div className="rs-seg" role="group" aria-label="2D ou 3D">
+          {[['all','Tous'],['3d','3D'],['2d','2D']].map(([k,l]) => (
+            <button key={k} className={`rs-seg__btn ${filter===k?'is-active':''}`} onClick={() => setFilter(k)} aria-pressed={filter===k}>{l}</button>
+          ))}
+        </div>
+        <select id="rs-cat" className="rs-select" value={cat} onChange={e => setCat(e.target.value)} aria-label="Catégorie">
+          <option value="all">Toutes les catégories</option>
+          {cats.map(c => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <input id="rs-search" className="rs-search" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un jeu, une idée..." aria-label="Rechercher" />
       </div>
       {STATUS_ORDER.map(([key, label]) => {
-        const list = rows.filter(r => r.status.toLowerCase().startsWith(key))
-          .filter(r => filter === 'all' || (filter === '3d' ? r.is3d : !r.is3d))
+        const all = rows.filter(r => r.status.toLowerCase().startsWith(key))
+        const list = all.filter(keep)
         if (!list.length) return null
         return (
           <section key={key} className="rs-section">
             <h3 className="rs-title">{label} <span>{list.length}</span></h3>
             <div className="rs-list">
-              {list.map((r, i) => (
-                <article key={r.num} className="rs-card">
-                  <div className="rs-card__head">
-                    {key === 'à faire' && <span className="rs-rank">{i + 1}</span>}
-                    <span className={`rs-badge ${r.is3d ? 'is-3d' : ''}`}>{r.is3d ? '3D' : '2D'}</span>
-                    <span className="rs-cat">{r.category}</span>
-                    <a className="rs-src" href={`https://github.com/${r.source.split(' ')[0]}`} target="_blank" rel="noreferrer">{r.source}</a>
-                    <span className="rs-lic">{r.licence}</span>
-                  </div>
-                  <p className="rs-about"><strong>Le jeu d'origine :</strong> {r.about}</p>
-                  <p className="rs-plan"><strong>Version RageQuit :</strong> {r.plan}</p>
-                  {key !== 'à faire' && <p className="rs-status">{r.status}</p>}
-                </article>
-              ))}
+              {list.map(r => {
+                const url = repoUrl(r.source)
+                return (
+                  <article key={r.num} className="rs-card">
+                    <div className="rs-card__head">
+                      {key === 'à faire' && <span className="rs-rank" title="Rang dans la file">{all.indexOf(r) + 1}</span>}
+                      <span className={`rs-badge ${r.is3d ? 'is-3d' : ''}`}>{r.is3d ? '3D' : '2D'}</span>
+                      <span className="rs-cat">{r.category}</span>
+                      {url
+                        ? <a className="rs-src" href={url} target="_blank" rel="noreferrer">{r.source}</a>
+                        : <span className="rs-src rs-src--idea">{r.source}</span>}
+                      <span className="rs-lic">{r.licence}</span>
+                    </div>
+                    <p className="rs-about"><strong>Le jeu d'origine :</strong> {r.about}</p>
+                    <p className="rs-plan"><strong>Version RageQuit :</strong> {r.plan}</p>
+                    {key !== 'à faire' && <p className="rs-status">{r.status}</p>}
+                  </article>
+                )
+              })}
             </div>
           </section>
         )
       })}
+      {STATUS_ORDER.every(([key]) => !rows.filter(r => r.status.toLowerCase().startsWith(key)).some(keep)) && <p className="adm-empty">Aucun jeu ne correspond à ces filtres.</p>}
     </div>
   )
 }
@@ -754,35 +818,122 @@ function Extras(){
   )
 }
 
+// ── À FAIRE AUJOURD'HUI (A-051) ─────────────────────────────────────────────
+/* Lit les fichiers du dépôt (à jour à chaque déploiement) et deux compteurs
+   de la base : ce qui attend une action de Laurent, en un coup d'œil. */
+const tableRows = md => md.split('\n').filter(l => /^\|\s*[^-|\s]/.test(l) && !/^\|\s*(Date|Routine|N°)\b/.test(l))
+  .map(l => l.split('|').slice(1, -1).map(c => c.trim()))
+const firstArtifact = md => (md.match(/https:\/\/claude\.ai\/artifact\/[\w-]+/) || [null])[0]
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/* Prochaine exécution d'une routine à hh:mm (aujourd'hui si l'heure n'est pas passée). */
+function nextRun(h, m){
+  const d = new Date(); const t = new Date(d); t.setHours(h, m, 0, 0)
+  if(d > t) t.setDate(t.getDate() + 1)
+  return t
+}
+const dayLabel = d => isoDay(d) === isoDay(new Date()) ? "aujourd'hui" : 'demain'
+
+function TodayBar({ onGo }){
+  const [unread, setUnread] = useState(null)
+  useEffect(() => {
+    let alive = true
+    Promise.all([
+      supabase.from('game_reports').select('id', { count: 'exact', head: true }).eq('read', false),
+      supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('read', false),
+    ]).then(([r, m]) => { if(alive) setUnread({ reports: r.count || 0, messages: m.count || 0 }) }).catch(() => {})
+    return () => { alive = false }
+  }, [])
+  const info = useMemo(() => {
+    const oldest = testGames.map(g => daysSince(g.addedAt)).filter(x => x != null).sort((a, b) => b - a)[0]
+    const inTest = parseBacklog(backlogMd).filter(r => r.status.toLowerCase().startsWith('en test')).length
+    const game = nextRun(8, 50), impro = nextRun(9, 48), audit = nextRun(11, 35)
+    const fv = tableRows(feuVertMd).filter(c => c[0] === isoDay(game) && !/utilisée/i.test(c[4] || '')).pop()
+    const cons = tableRows(consignesMd)
+    const consFor = (name, d) => cons.filter(c => c[0] === name && c[1] === isoDay(d)).pop()
+    return { oldest, inTest, game, impro, audit, fv, ci: consFor('amélioration', impro), ca: consFor('audit', audit),
+      auditUrl: firstArtifact(auditSuiviMd), propUrl: firstArtifact(propositionsSuiviMd) }
+  }, [])
+  const gameText = info.fv
+    ? (/pas de jeu/i.test(info.fv[1]) ? 'pas de jeu (consigne donnée)' : 'feu vert : un jeu sera créé')
+    : info.inTest >= WAIT_LIMIT ? `aucun feu vert : ${info.inTest} jeux en test, pas de nouveau jeu` : 'un jeu sera créé (sous la limite de 5)'
+  const routineText = (c) => !c ? 'normale' : /pas aujourd/i.test(c[2]) ? 'sautée (consigne)' : 'normale, consigne : ' + (c[3] || '').replace(/[«»"]/g, '').slice(0, 60) + ((c[3] || '').length > 60 ? '…' : '')
+  return (
+    <section className="adm-today" aria-label="À faire aujourd'hui">
+      <h2 className="adm-today__title">À faire aujourd'hui</h2>
+      <ul className="adm-today__list">
+        <li><button className="adm-today__item is-link" onClick={() => onGo('games')}>
+          <b>{testGames.length} jeux à tester</b>{info.oldest != null && <span>le plus ancien depuis {info.oldest} j</span>}
+        </button></li>
+        <li><button className="adm-today__item is-link" onClick={() => onGo('stats')}>
+          <b>{unread ? `${unread.reports + unread.messages} non lu${unread.reports + unread.messages > 1 ? 's' : ''}` : '… non lus'}</b>
+          <span>{unread ? `${unread.reports} signalement${unread.reports > 1 ? 's' : ''}, ${unread.messages} message${unread.messages > 1 ? 's' : ''}` : 'chargement'}</span>
+        </button></li>
+        <li className="adm-today__item">
+          <b>Prochain jeu, 8h50 {dayLabel(info.game)}</b><span>{gameText}</span>
+        </li>
+        <li className="adm-today__item">
+          <b>Routines</b>
+          <span>amélioration 9h48 {dayLabel(info.impro)} : {routineText(info.ci)} · audit 11h35 {dayLabel(info.audit)} : {routineText(info.ca)}</span>
+        </li>
+        {(info.propUrl || info.auditUrl) && (
+          <li className="adm-today__item adm-today__links">
+            <b>Rapports</b>
+            <span>
+              {info.propUrl && <a href={info.propUrl} target="_blank" rel="noreferrer">Propositions d'amélioration</a>}
+              {info.propUrl && info.auditUrl && ' · '}
+              {info.auditUrl && <a href={info.auditUrl} target="_blank" rel="noreferrer">Audit du site</a>}
+            </span>
+          </li>
+        )}
+      </ul>
+    </section>
+  )
+}
+
 // ── PAGE (onglets) ─────────────────────────────────────────────────────────
 /* A-045 : noms d'onglets explicites (anciens noms : Dashboard, Test des jeux,
    À côté, Réserve). */
 const TESTING_COUNT = testGames.length
 const TABS = [
-  { id: 'stats',   label: 'Statistiques' },
-  { id: 'games',   label: 'Jeux à tester', count: TESTING_COUNT },
-  { id: 'extras',  label: 'Prompts et PR' },
-  { id: 'reserve', label: 'Prochains jeux' },
+  { id: 'stats',   label: 'Statistiques', short: 'Stats' },
+  { id: 'games',   label: 'Jeux à tester', short: 'À tester', count: TESTING_COUNT },
+  { id: 'extras',  label: 'Prompts et PR', short: 'Prompts' },
+  { id: 'reserve', label: 'Prochains jeux', short: 'À venir' },
 ]
 function AdminShell(){
   const [tab, setTab] = useState('stats')
   const current = TABS.find(t => t.id === tab)
+  const go = id => { setTab(id); try { window.scrollTo({ top: 0 }) } catch { /* ignoré */ } }
   return (
     <div className="adm">
       <header className="adm-header">
         <img src="/ragequit-logo-white.png" alt="Ragequit" className="adm-header__logo" />
         <h1 className="adm-header__title">{current.label}</h1>
+        {/* A-049 : sur téléphone, ces onglets passent en barre fixe en bas de l'écran */}
         <nav className="adm-tabs" aria-label="Sections de l'admin">
           {TABS.map(t => (
-            <button key={t.id} className={`adm-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
-              {t.label}{t.count != null && <span className="adm-tab__count">{t.count}</span>}
+            <button key={t.id} className={`adm-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => go(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
+              <TabIcon id={t.id} />
+              <span className="adm-tab__label">{t.short ? <><span className="adm-tab__long">{t.label}</span><span className="adm-tab__short">{t.short}</span></> : t.label}</span>
+              {t.count != null && <span className="adm-tab__count">{t.count}</span>}
             </button>
           ))}
         </nav>
       </header>
+      {tab === 'stats' && <div className="adm-body adm-body--today"><TodayBar onGo={go} /></div>}
       {tab === 'stats' ? <Dashboard /> : <div className="adm-body">{tab === 'games' ? <GameTester /> : tab === 'extras' ? <Extras /> : <Reserve />}</div>}
     </div>
   )
+}
+
+function TabIcon({ id }){
+  const p = {
+    stats: 'M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z',
+    games: 'M8 5v14l11-7z',
+    extras: 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z',
+    reserve: 'M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z',
+  }[id]
+  return <svg className="adm-tab__icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={p} /></svg>
 }
 
 export default function AdminPage(){
