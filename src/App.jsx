@@ -55,6 +55,13 @@ function pageRoutes(prefix) {
   est fourni par main.jsx et entry-server.jsx, pour que la même App serve
   aux deux. Chaque page existe en anglais (racine) et sous /fr, /es, /pt.
 */
+/* A-049 : pas de bandeau cookies dans l'admin (il cachait les statistiques
+   sur iPhone) ; l'admin n'enregistre aucune visite. */
+function SiteCookieBanner() {
+  const { pathname } = useLocation()
+  return pathname.startsWith('/admin') ? null : <CookieBanner />
+}
+
 export default function App() {
   return (
     <>
@@ -66,7 +73,7 @@ export default function App() {
         <Route path="/admin" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <CookieBanner />
+      <SiteCookieBanner />
     </>
   )
 }

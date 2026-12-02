@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────
-//  JEUX EN TEST (staging) — visibles UNIQUEMENT dans la page admin "Test des jeux".
+//  JEUX EN TEST (staging) — visibles UNIQUEMENT dans la page admin « Jeux à tester ».
 //  Ils n'apparaissent PAS sur le site public tant qu'ils ne sont pas déplacés
 //  dans src/data/games.js.
 //
@@ -7,9 +7,10 @@
 //   1) dépose le HTML dans  public/games/<id>.html
 //   2) (optionnel) la miniature dans  public/thumbnails/<id>.jpg
 //   3) ajoute une entrée ci-dessous
-//   4) ouvre la page admin → onglet "Test des jeux" → Lancer
+//   4) ouvre la page admin → onglet « Jeux à tester » → Lancer
 //
-//  Champs optionnels pour l'onglet admin « À côté » : `pr` (numéro de la PR de
+//  `addedAt` : date d'entrée en test (AAAA-MM-JJ), affichée « en test depuis N jours ».
+//  Champs optionnels pour l'onglet admin « Prompts et PR » : `pr` (numéro de la PR de
 //  test) et `extras` ([{ label, text }] : prompts d'images, logo, etc.).
 //
 //  Quand le jeu est validé : copie l'entrée (au bon format) dans games.js
@@ -19,6 +20,7 @@
 export const testGames = [
   {
     id: 'mage-rush',
+    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'Mage Rush',
     description: 'Survis aux vagues, choisis ta maison de mage et maitrise tes sorts.',
     thumbnail: '/thumbnails/mage-rush.jpg',
@@ -29,6 +31,7 @@ export const testGames = [
   },
   {
     id: 'graviton',
+    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'GRAVITON',
     description: 'Plateforme 3D néon à gravité sphérique (v2 confort : planètes deux fois plus grandes, caméra calme, décors qui s\'effacent devant le héros). Cours autour des planètes, double saut, dash et attaque tournoyante, rampes de lancement. Un monde par thème : gravité basse, geysers, glace qui glisse, rivières et cheminées de lave, lune en orbite. Ramasse les éclats (radar en haut à droite) pour ouvrir le portail, écrase les monstres animés et le boss The Comet ; les éclats débloquent 7 costumes sauvegardés sur le compte.',
     thumbnail: '/thumbnails/graviton.jpg',
@@ -46,6 +49,7 @@ export const testGames = [
   },
   {
     id: 'syncrush',
+    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'SYNCRUSH',
     description: 'Puzzle de chiffres néon contre la montre : déplace l\'impulsion de case en case (glisser, faire glisser ou taper une case voisine), chaque cœur traversé prend +1, les cœurs inverseurs rouges perdent 1. Rends tous les cœurs égaux pour synchroniser la grille et recharger le chrono. PERFECT si tu tiens le PAR (combo jusqu\'à x8), grille OVERLOAD toutes les 5 grilles, pouvoirs UNDO, HINT, FREEZE et RESET.',
     thumbnail: '/thumbnails/syncrush.jpg',
@@ -62,6 +66,7 @@ export const testGames = [
   },
   {
     id: 'shardstorm',
+    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'SHARDSTORM',
     description: 'Shooter spatial néon à 360° : ton vaisseau traverse un champ d\'astéroïdes qui boucle sur les bords (sortir d\'un côté fait revenir par l\'autre). Glisse le doigt pour piloter, le tir est automatique. Fracasse les rochers (normaux, en fusion qui projettent des éclats, cristaux qui lâchent des bonus), ramasse les éclats pour le combo x8 et pour charger NOVA, esquive chasseurs, tireurs, kamikazes, poseurs de mines et soucoupes, et abats le DREADNOUGHT tous les 5 secteurs.',
     thumbnail: '/thumbnails/shardstorm.jpg',
@@ -78,6 +83,7 @@ export const testGames = [
   },
   {
     id: 'slamgrid',
+    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'SLAMGRID',
     description: 'Puzzle 3D néon : un ninja saute de cube en cube et chaque atterrissage retourne le cube (levé, il s\'écrase ; écrasé, il remonte). Écrase toute la grille avant d\'épuiser tes coups, idéalement au PAR pour enchaîner les PERFECT. Gremlins à écraser en atterrissant dessus (jamais les Spikers), spores, téléportations, cubes de cristal à frapper deux fois, et le boss THE MONOLITH tous les 5 plateaux, dont le laser balaie une rangée. 3 gemmes à ramasser par plateau (GEM SWEEP) et SLAM CHAIN pour les slams enchaînés. Pouvoirs UNDO, HINT et RESET.',
     thumbnail: '/thumbnails/slamgrid.jpg',
@@ -95,6 +101,7 @@ export const testGames = [
   },
   {
     id: 'hivebreak',
+    addedAt: '2026-11-24', // date d'entrée en test (onglet Jeux à tester)
     title: 'HIVEBREAK',
     description: 'Shoot\'em up vertical néon : tu pilotes au doigt (glisser n\'importe où, tir automatique) contre les vagues d\'une ruche extraterrestre. Frôler les balles ennemies (GRAZE) charge la jauge OVERDRIVE, qui change toutes les balles à l\'écran en miel, rend invincible et double tir et score pendant 6 s. Trois armes à fusionner jusqu\'au niveau V (SPREAD, LASER, STINGERS à tête chercheuse), combo x8, pouvoirs Shield / Magnet / Drones / Slow-mo / cœur, élite MANTIS à la 3e vague et boss HIVE QUEEN en 3 phases (spirales, anneaux, escortes, rayons annoncés) toutes les 5 vagues.',
     thumbnail: '/thumbnails/hivebreak.jpg',
