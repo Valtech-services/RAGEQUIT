@@ -8,6 +8,7 @@ import './styles/season.css'
 import i18n, { firstVisit } from './i18n/i18n'
 import { CONTENT_LANGS, langFromPath, withLang } from './i18n/locale'
 import { loadTranslations } from './data/localized'
+import { loadPostContent } from './data/postContentI18n'
 import { AuthProvider } from './context/AuthContext'
 import { initGA } from './lib/analytics-ga'
 import App from './App.jsx'
@@ -43,6 +44,8 @@ else if (firstVisit) {
    et la page d'arrivée si elle est chargée à la demande (légal, article). */
 Promise.allSettled([
   loadTranslations(langFromPath(window.location.pathname)),
+  // A-038 : texte de l'article traduit, seulement si on arrive sur un article.
+  /\/blog\/[^/]+/.test(window.location.pathname) ? loadPostContent(langFromPath(window.location.pathname)) : null,
   i18n.loadLanguages([langFromPath(window.location.pathname), (i18n.language || 'en').slice(0, 2)]),
   preloadPage(window.location.pathname),
 ]).finally(() => {
