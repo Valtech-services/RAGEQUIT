@@ -791,7 +791,14 @@ setVH();
 window.addEventListener('resize', setVH);
 window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   const canvas = document.querySelector("#game");
-  const ctx = canvas.getContext("2d");
+  // ctx est "let" : withContext() le redirige temporairement vers un canvas
+  // hors ecran pour mettre en cache des dessins statiques (toits).
+  let ctx = canvas.getContext("2d");
+  function withContext(target, fn) {
+    const main = ctx;
+    ctx = target;
+    try { fn(); } finally { ctx = main; }
+  }
   // miniMapCanvas retiree (minimap supprimee de l'UI) : plus de reference DOM ici.
 
   // Detection mobile/tactile : utilisee pour activer la visee+tir automatique
@@ -1600,14 +1607,14 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     // Shotgun : 5 balles (au lieu de 7) en eventail serre autour de l'axe de
     // tir exact, pour bien lire "ca part groupe la ou je vise" plutot qu'une
     // dispersion large qui touchait un peu partout.
-    { name:'SHOTGUN', fireDelay:28, damage:1, count:5, spread:0.22, pierce:0, bulletSpeed:12, bulletColor:'#ff6600', bulletSize:3, sound:'shotgun', chargeable:false, ammoPerPickup:16, kick:9 },
+    { name:'SHOTGUN', fireDelay:28, damage:1, count:5, spread:0.22, pierce:0, bulletSpeed:12, bulletColor:'#ff6600', bulletSize:3, sound:'shotgun', chargeable:false, ammoPerPickup:16 },
     // Minigun : full-auto (voir fireWeapon/updateHero) tant que le tir est
     // maintenu, pas de charge.
-    { name:'MINIGUN', fireDelay:3, damage:0.5, count:1, spread:0.15, pierce:0, bulletSpeed:16, bulletColor:'#ff00ff', bulletSize:3, sound:'minigun', chargeable:false, ammoPerPickup:80, fullAuto:true, kick:3.2 },
+    { name:'MINIGUN', fireDelay:3, damage:0.5, count:1, spread:0.15, pierce:0, bulletSpeed:16, bulletColor:'#ff00ff', bulletSize:3, sound:'minigun', chargeable:false, ammoPerPickup:80, fullAuto:true },
     // Bazooka : degats de zone nettement plus gros (rayon 90->140, degats de
     // zone 14->32) ; le joueur encaisse lui aussi ces degats de zone s'il
     // est proche de l'impact (deja gere par createExplosion, voir plus bas).
-    { name:'BAZOOKA', fireDelay:55, damage:4, count:1, spread:0, pierce:0, bulletSpeed:10, bulletColor:'#ff8800', bulletSize:8, sound:'explosion', chargeable:false, ammoPerPickup:5, explosive:true, blastRadius:140, blastDamage:32, kick:12 }
+    { name:'BAZOOKA', fireDelay:55, damage:4, count:1, spread:0, pierce:0, bulletSpeed:10, bulletColor:'#ff8800', bulletSize:8, sound:'explosion', chargeable:false, ammoPerPickup:5, explosive:true, blastRadius:140, blastDamage:32 }
   ];
 
   // Pouvoirs (dash/slow-mo/bomb/shield) retires : le joueur ne gere plus que
@@ -1689,7 +1696,7 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
 
   const game = {
     active:false, paused:false, score:0, points:0, wave:1, elapsed:0, elapsedSec:0,
-    spawnClock:0, trauma:0, raf:0, lastTime:0,
+    spawnClock:0, raf:0, lastTime:0,
     combo:0, comboTimer:0, maxCombo:0, displayScore:0,
     hitStop:0, flashRed:0, flashWhite:0, muzzle:0,
     multiKillTimer:0, multiKillCount:0, saturation:1.0,
@@ -1718,7 +1725,6 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     destroyedBuildings: new Set(),
     // NEW: Weather state
     lightningTimer: 0, lightningFlash: 0, lightningStrikePos: null,
-    fogDensity: 0.1,
     // NEW: Death animation
     heroDying: false, heroDeathTimer: 0, heroDeathPos: null, heroDeathAngle: 0,
     objectsDestroyedThisRun: 0,
@@ -1809,7 +1815,7 @@ const hero = {
     world.loadedChunks.clear(); // Map, pas un tableau : vidage explicite necessaire
     Object.assign(game, {
       active:true, paused:false, score:0, displayScore:0, points:0, wave:1, elapsed:0, elapsedSec:0,
-      spawnClock:0, trauma:0, combo:0, comboTimer:0, maxCombo:0,
+      spawnClock:0, combo:0, comboTimer:0, maxCombo:0,
       hitStop:0, flashRed:0, flashWhite:0, muzzle:0,
       multiKillTimer:0, multiKillCount:0, saturation:1.0,
       currentWeapon:0, chargeLevel:0, boss:null, lastBossWave:0,
@@ -1819,8 +1825,7 @@ const hero = {
       regenAccumulator: 0,
       waveKills:0, waveKillTarget:waveTargetFor(1), waveSpawned:0, waveTransition:0,
       lightningTimer: 10 + Math.random() * 20, lightningFlash: 0, lightningStrikePos: null,
-      fogDensity: 0.1,
-      heroDying: false, heroDeathTimer: 0, heroDeathPos: null, heroDeathAngle: 0,
+        heroDying: false, heroDeathTimer: 0, heroDeathPos: null, heroDeathAngle: 0,
       objectsDestroyedThisRun: 0,
       reviveUsed: false, runFinalized: false, xpThisRun: 0, xpDoubled: false,
       unlockedWeapons: new Set([0]), ammo: [Infinity, 0, 0, 0], ammoMax: [Infinity, 0, 0, 0],
@@ -2484,7 +2489,6 @@ const hero = {
       burst(b.x, b.y, '#8a8072', 25, PFX_SOLID);
       createBuildingRubble(b);
       playSound('explosion');
-      game.trauma = Math.max(game.trauma, 22);
       game.flashWhite = 0.25;
       game.objectsDestroyedThisRun++;
       progression.objectsDestroyed++;
@@ -2556,7 +2560,6 @@ const hero = {
           burst(v.x, v.y, '#ff6600', 25);
           burst(v.x, v.y, '#333333', 15, PFX_SOLID);
           playSound('explosion');
-          game.trauma = Math.max(game.trauma, 10);
           game.objectsDestroyedThisRun++;
           progression.objectsDestroyed++;
           updateQuestProgress('destroy', 1);
@@ -2607,7 +2610,6 @@ const hero = {
           burst(l.x, l.y, '#ffdd88', 20);
           burst(l.x, l.y, '#888888', 10, PFX_SOLID);
           playSound('destroy');
-          game.trauma = Math.max(game.trauma, 6);
           game.objectsDestroyedThisRun++;
           progression.objectsDestroyed++;
           updateQuestProgress('destroy', 1);
@@ -2734,16 +2736,9 @@ const hero = {
       game.waveTransition -= realSec;
       if (game.waveTransition <= 0) { game.waveTransition = 0; advanceWave(); }
     }
-    // Decroissance plus rapide (0.84 -> 0.72) : le trauma doit revenir a un
-    // niveau bas entre deux impacts, meme en rafale de kills, pour eviter
-    // l'effet de tremblement permanent signale.
-    game.trauma*=Math.pow(0.72,dt);
     if(hero.iframes>0) hero.iframes-=realSec;
     if(game.flashRed>0) game.flashRed-=dt;
     if(game.flashWhite>0) game.flashWhite-=dt;
-
-    // Fog increases with waves
-    game.fogDensity = Math.min(0.5, 0.1 + game.wave * 0.02);
 
     if(game.wave%5===0&&game.wave!==game.lastBossWave&&!game.boss) { spawnBoss(); game.lastBossWave=game.wave; }
     if(game.elapsedSec-game.lastProgressUpdate>2) {
@@ -2772,7 +2767,6 @@ const hero = {
         y: hero.y + Math.sin(angle) * dist
       };
       playSound('lightning');
-      game.trauma = Math.max(game.trauma, 8);
       progression.lightningsSurvived++;
       checkUnlocks();
       saveProgression();
@@ -2859,10 +2853,10 @@ const hero = {
     // Tir automatique (mobile uniquement) : le joueur ne gere que deplacement
     // + pouvoirs, la visee et le declenchement se font sur l'ennemi le plus
     // proche a portee. Sur desktop la visee/tir restent manuels (souris).
-    // Visée assistée sur mobile uniquement pendant qu'on maintient le bouton
-    // de tir : plus de tir automatique, c'est le joueur qui décide quand tirer
-    // (le bouton circulaire #fireBtn met input.pointer.held à true).
-    if (isMobile && input.pointer.held) {
+    // Visee assistee pendant qu'on tire, sur mobile (bouton #fireBtn) comme
+    // sur ordinateur (clic maintenu ou Espace) : le tir part vers le zombie le
+    // plus proche a portee, sinon vers la souris.
+    if (input.pointer.held || pressed(" ")) {
       const target2 = findNearestEnemy(WEAPONS[game.currentWeapon].autoRange || 420);
       if (target2) {
         hero.aim = Math.atan2(target2.y-hero.y, target2.x-hero.x);
@@ -2898,15 +2892,9 @@ const hero = {
     camera.x += (hero.x-camera.x)*smoothing;
     camera.y += (hero.y-camera.y)*smoothing;
 
-    let targetZoom = 1.0;
-    if(hero.health < hero.maxHealth*0.3) targetZoom = 1.15;
-    else if(game.combo >= 10) targetZoom = 0.88;
-    else if(game.combo >= 5) targetZoom = 0.94;
-    camera.targetZoom = targetZoom;
-    camera.zoom += (camera.targetZoom - camera.zoom) * 0.05;
-
-    camera.targetRotation = -hero.vx * 0.008;
-    camera.rotation += (camera.targetRotation - camera.rotation) * 0.06;
+    // Ni zoom ni rotation de camera (decision de Laurent du 2026-12-02) :
+    // la vue reste fixe, quel que soit le combo ou la vie restante.
+    camera.zoom = 1; camera.rotation = 0;
   }
 
   // Nombre d'ennemis a tuer pour valider une vague : progression douce mais
@@ -3010,7 +2998,7 @@ const hero = {
     world.enemies.push(boss); game.boss=boss;
     ui.bossBar.classList.add('active');
     ui.bossName.textContent=`BOSS - WAVE ${game.wave}`;
-    playSound('boss'); playMusic('action2'); game.trauma=Math.max(game.trauma,30); game.flashRed=0.5;
+    playSound('boss'); playMusic('action2'); game.flashRed=0.5;
     showNotification(`${icon('warning')} BOSS INCOMING!`,'warning',3);
   }
 
@@ -3100,8 +3088,7 @@ const hero = {
           hero.iframes=0.8;
           hero.damageFlash = 1.0; // NEW: Red flash
           game.tookDamageThisRun = true;
-          game.killsThisRunNoDamage = 0;
-          game.trauma=Math.max(game.trauma,15); game.flashRed=0.3;
+          game.killsThisRunNoDamage = 0; game.flashRed=0.3;
           playSound('damage');
           // Sang ejecte a l'oppose de l'ennemi qui frappe (donne l'impression
           // d'etre repousse par le coup) en plus de la flaque au sol.
@@ -3123,7 +3110,6 @@ const hero = {
     game.heroDeathTimer = 1.5;
     game.heroDeathPos = { x: hero.x, y: hero.y };
     game.heroDeathAngle = hero.aim;
-    game.trauma = Math.max(game.trauma, 25);
     burst(hero.x, hero.y, '#b0101c', 30, PFX_SOLID);
     createBloodSplat(hero.x, hero.y, 3, game.heroDeathAngle);
   }
@@ -3165,8 +3151,6 @@ const hero = {
     }
     sparks(hero.x+Math.cos(hero.aim)*30,hero.y+Math.sin(hero.aim)*30,hero.aim,game.currentWeapon===2?2:6,w.bulletColor,0.35,9);
     game.muzzle = 0.06;
-    // Recul ressenti propre a chaque arme (le pistolet ne secoue pas l'ecran).
-    if (w.kick) game.trauma = Math.max(game.trauma, w.kick);
     const sa=hero.aim+Math.PI/2+rand(-0.3,0.3);
     world.shellCasings.push({x:hero.x+Math.cos(hero.aim)*10,y:hero.y+Math.sin(hero.aim)*10,vx:Math.cos(sa)*rand(2,4),vy:Math.sin(sa)*rand(2,4),rotation:0,rotSpeed:rand(-0.3,0.3),life:3});
     game.chargeLevel=0; input.pointer.chargeTime=0;
@@ -3202,8 +3186,7 @@ const hero = {
           hero.iframes = 0.8;
           hero.damageFlash = 1.0;
           game.tookDamageThisRun = true;
-          game.killsThisRunNoDamage = 0;
-          game.trauma = Math.max(game.trauma, 12); game.flashRed = 0.3;
+          game.killsThisRunNoDamage = 0; game.flashRed = 0.3;
           playSound('damage');
           const hitAngle = Math.atan2(s.vy, s.vx);
           spurtBlood(hero.x, hero.y, hitAngle, 1.2);
@@ -3284,13 +3267,6 @@ const hero = {
         burst(s.x,s.y,bloodColor,8,PFX_SOLID);
 
         sparks(s.x, s.y, hitAngle + Math.PI, 3, '#fff2c4', 0.7, 6);
-        // Chiffre de degats flottant (plafonne pour ne pas saturer l'ecran au minigun).
-        if (e.hp > 0 && world.floatingTexts.length < 28) {
-          world.floatingTexts.push({
-            x: e.x + rand(-8, 8), y: e.y - e.radius, text: String(Math.max(1, Math.round(dmg * 10))) + (isCrit ? '!' : ''),
-            life: 0.6, maxLife: 0.6, color: isCrit ? '#ffe45c' : '#ffffff', size: isCrit ? 20 : 14, bounce: isCrit ? 1 : 0.4, vy: -1.6
-          });
-        }
 
 
         const kb = 5/(e.radius/10);
@@ -3307,8 +3283,7 @@ const hero = {
         // Hit-stop : un vrai freeze (gere dans killEnemy) seulement sur un kill,
         // sinon une micro-pause a peine perceptible pour garder le tir fluide
         // meme en rafale/minigun.
-        if(e.hp<=0) { killEnemy(e,j,prevHp,s.damage,s.weaponIndex,hitAngle); }
-        else { game.hitStop = 0.6; }
+        if(e.hp<=0) killEnemy(e,j,prevHp,s.damage,s.weaponIndex,hitAngle);
         // Le bazooka explose au premier contact (pas de perforation) et
         // inflige des degats de zone en plus du coup direct deja applique.
         if (s.explosive) { createExplosion(s.x, s.y, s.blastRadius, s.blastDamage); consumed=true; break; }
@@ -3362,16 +3337,9 @@ const hero = {
     if (e.isBoss) updateQuestProgress('boss', 1);
     if (!game.tookDamageThisRun) updateQuestProgress('no_damage', 1);
 
-    // Arret sur image proportionne a la cible (40 a 160 ms sur les gros).
-    game.hitStop = e.isBoss ? 10 : (e.kind === 'titan' ? 6 : (e.kind === 'brute' ? 4 : 1.5));
-    game.flashWhite = e.isBoss ? 0.4 : (e.radius >= 25 ? 0.12 : 0.05);
-    if (e.isBoss || e.radius >= 25) bumpScore();
-    // Trauma (camera shake) reduit sur un kill normal : avant, 12 minimum
-    // par kill avec une decroissance lente donnait un tremblement quasi
-    // permanent des que plusieurs ennemis mouraient rapprochees (combo dense),
-    // ce qui se lisait comme "le personnage tremble en continu" alors que
-    // c'est en realite toute la vue camera qui vibrait autour de lui.
-    game.trauma=Math.max(game.trauma,e.isBoss?40:(e.kind==="titan"?18:6));
+    // Plus d'arret sur image ni de flash a chaque kill (saccades en rafale) :
+    // seul le boss garde un court arret et un flash.
+    if (e.isBoss) { game.hitStop = 6; game.flashWhite = 0.2; bumpScore(); }
     const hs=prevHp<=lastDamage;
     playSound('kill',1+game.combo*0.15,{headshot:hs});
     game.multiKillCount++; game.multiKillTimer=0.5;
@@ -3400,7 +3368,8 @@ const hero = {
     // ces morceaux restent visibles plus longtemps pour un gore qui persiste
     // vraiment dans le decor, pas juste une flaque qui s'efface vite.
     createGibs(e.x, e.y, ENEMY[e.kind].color, e.isBoss?6:(e.kind==="titan"?4:2), baseAngle);
-    world.floatingTexts.push({x:e.x,y:e.y,text:hs?`HEADSHOT! +${pts}`:`+${pts}`,life:1.5,maxLife:1.5,color:hs?"#ffe45c":ENEMY[e.kind].color,size:hs?18:Math.min(24,15+game.combo),bounce:1,vy:-2});
+    // Score du kill : taille fixe, rouge vif, qui monte et s'efface.
+    world.floatingTexts.push({x:e.x,y:e.y-e.radius,text:`+${pts}`,life:1.1,maxLife:1.1,color:'#ff2a3a',size:22,bounce:0,vy:-1.6,kill:true});
     maybeDropPickup(e.x, e.y);
     if(e.explosive) createExplosion(e.x,e.y,100,30);
     if(e.splitter) {
@@ -3561,7 +3530,7 @@ const hero = {
   }
 
   function createExplosion(x,y,radius,damage) {
-    playSound('explosion'); game.trauma=Math.max(game.trauma,20); game.flashWhite=0.3;
+    playSound('explosion'); game.flashWhite=0.1;
     world.explosions.push({x,y,radius:0,maxRadius:radius,life:0.5,maxLife:0.5});
     world.shockwaves.push({x,y,maxRadius:radius*1.35,life:0.45,maxLife:0.45,color:'#ffb02e'});
     burst(x,y,"#ff6600",40); burst(x,y,"#ffff00",20);
@@ -3856,7 +3825,7 @@ const hero = {
   // osciller) : moins de particules et de gouttes de pluie.
   const quality = { level: 2, slowFrames: 0 };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Facteur applique aux tremblements et flashs d'ecran.
+  // Facteur applique aux flashs d'ecran.
   const FX = reduceMotion ? 0.35 : 1;
   function updateQuality(dt) {
     if (dt > 1.4) quality.slowFrames += dt; else quality.slowFrames = Math.max(0, quality.slowFrames - dt * 0.5);
@@ -3888,6 +3857,21 @@ const hero = {
     ctx.moveTo(size * 1.3, 0); ctx.lineTo(size * 0.2, size * 0.28); ctx.lineTo(-size * 0.1, 0); ctx.lineTo(size * 0.2, -size * 0.28);
     ctx.closePath(); ctx.fill();
     ctx.restore();
+  }
+  // Flaque de lumiere coloree d'un lampadaire, mise en cache par couleur.
+  const lightPoolCache = new Map();
+  function lightPoolSprite(color) {
+    let c = lightPoolCache.get(color);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, color + '55');
+    grad.addColorStop(0.5, color + '22');
+    grad.addColorStop(1, color + '00');
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    lightPoolCache.set(color, c);
+    return c;
   }
   // Sprites de halo colores, mis en cache par couleur.
   const glowCache = new Map();
@@ -3923,18 +3907,8 @@ const hero = {
   function render() {
     ctx.save();
     const theme = getCurrentTheme();
-    ctx.fillStyle = theme.bg; ctx.fillRect(0,0,view.w,view.h);
 
-    // Tremblement proportionne au trauma, attenue si l'OS demande moins de mouvement.
-    let shakeX = 0, shakeY = 0;
-    if (game.trauma > 2) {
-      const amp = game.trauma / 3 * FX;
-      shakeX = rand(-amp, amp); shakeY = rand(-amp, amp);
-    }
-    ctx.translate(view.w/2, view.h/2);
-    ctx.rotate(camera.rotation);
-    ctx.scale(camera.zoom, camera.zoom);
-    ctx.translate(shakeX - view.w/2, shakeY - view.h/2);
+    // Plus aucun tremblement d'ecran (decision de Laurent du 2026-12-02).
 
     // Decor
     drawGround(theme);
@@ -3965,7 +3939,6 @@ const hero = {
     drawDirectionIndicators();
     drawRain();
     drawLightningStrike();
-    drawFog();
     drawScreenEffects(); drawComboBorderGlow();
 
     ctx.restore();
@@ -3973,14 +3946,9 @@ const hero = {
   }
 
   function drawGround(theme) {
-    // Base asphalte : un aplat legerement plus clair que le fond de la scene,
-    // avec un tres leger vignettage radial pour donner du volume au sol plutot
-    // qu'un noir plat uniforme.
-    const cx = view.w/2, cy = view.h/2;
-    const vign = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(view.w, view.h)*0.7);
-    vign.addColorStop(0, theme.groundNear || '#0d0d0f');
-    vign.addColorStop(1, theme.bg);
-    ctx.fillStyle = vign;
+    // Base asphalte : un aplat uni (le vignettage final donne le volume).
+    // Un seul remplissage plein ecran par image, sans degrade.
+    ctx.fillStyle = theme.groundNear;
     ctx.fillRect(0, 0, view.w, view.h);
 
     // Texture d'usure organique a la place de l'ancienne grille reguliere
@@ -4123,16 +4091,9 @@ const hero = {
         continue;
       }
       const flicker = 0.7 + Math.sin(game.elapsed * light.flickerSpeed + light.flicker) * 0.15;
-      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, light.radius);
-      const color = light.color;
-      gradient.addColorStop(0, color + '55');
-      gradient.addColorStop(0.5, color + '22');
-      gradient.addColorStop(1, color + '00');
-      ctx.fillStyle = gradient;
+      // Halo pre-calcule par couleur (au lieu d'un degrade cree a chaque image).
       ctx.globalAlpha = flicker;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, light.radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(lightPoolSprite(light.color), p.x - light.radius, p.y - light.radius, light.radius * 2, light.radius * 2);
       ctx.globalAlpha = 1;
       // Poteau (petit cercle sombre au centre du halo, avec flash de degats)
       ctx.fillStyle = light.flash > 0 ? '#fff' : 'rgba(20,20,22,0.85)';
@@ -4217,49 +4178,82 @@ const hero = {
   // (tar/gravier/beton), un rebord/gouttiere sur tout le pourtour, et des
   // petits equipements poses dessus (events, trappes, tuyaux) a la place
   // des fenetres.
-  function drawBuildings(){
-    for(const b of world.buildings){
-      const p=worldToScreen(b.x,b.y);
-      if(p.x<-220||p.x>view.w+220||p.y<-220||p.y>view.h+220)continue;
-      const left=p.x-b.w/2, top=p.y-b.h/2;
-
-      // Ombre portee au sol : lumiere ambiante venant du nord-ouest, donc
-      // l'ombre s'etend vers le sud-est (decalage positif x/y), coherente
-      // sur tous les batiments plutot qu'un decalage arbitraire.
-      ctx.fillStyle='rgba(0,0,0,0.4)';
-      ctx.fillRect(left+7,top+9,b.w,b.h);
-
-      // Base du toit : degrade selon le materiau, plus sombre en bas-droite
-      // (oppose a la source de lumiere) pour donner un leger volume malgre
-      // la vue strictement aerienne.
-      const facade = b.facade || '#23262b';
-      const grad = ctx.createLinearGradient(left, top, left+b.w, top+b.h);
-      grad.addColorStop(0, lightenHex(facade, 12));
-      grad.addColorStop(1, darkenHex(facade, 12));
-      ctx.fillStyle = grad;
-      ctx.fillRect(left, top, b.w, b.h);
-
-      drawRoofTexture(b, left, top);
-
-      // Rebord/gouttiere sur tout le pourtour (remplace l'ancien liseret
-      // rouge fin) : plus sombre que la surface, lit comme le bord releve
-      // d'un toit-terrasse.
-      ctx.strokeStyle = 'rgba(0,0,0,0.28)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(left+1.5, top+1.5, b.w-3, b.h-3);
-      // Acrotere clair (liseret blanc) : silhouette nette des toits pastel.
-      ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(left, top, b.w, b.h);
-
-      drawBuildingRoof(b, left, top);
-
-      // Petits equipements de toit (bouches d'aeration, trappe, tuyau) a la
-      // place des fenetres : coherents avec une surface de toit reelle.
-      for (const prop of b.roofProps || []) {
-        drawRoofProp(prop, p.x + prop.rx, p.y + prop.ry);
-      }
+  // Toits mis en cache (decision de Laurent du 2026-12-02, fluidite) : chaque
+  // batiment (ombre, degrade, texture, rebords, equipements) est dessine une
+  // seule fois dans un petit canvas, puis simplement recolle a chaque image.
+  // Avant : des centaines de traces par batiment et par image, cause
+  // principale des saccades en plein ecran sur ordinateur. Le cache disparait
+  // avec le batiment (dechargement du quartier ou effondrement).
+  const BUILDING_PAD = 12;
+  let paintingBuildingCache = false;
+  function buildingSprite(b) {
+    const scale = Math.min(view.dpr, 1.5);
+    if (b.sprite && b.spriteScale === scale) return b.sprite;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil((b.w + BUILDING_PAD * 2) * scale);
+    c.height = Math.ceil((b.h + BUILDING_PAD * 2) * scale);
+    const g = c.getContext('2d');
+    g.scale(scale, scale);
+    paintingBuildingCache = true;
+    withContext(g, () => paintBuilding(b, BUILDING_PAD + b.w / 2, BUILDING_PAD + b.h / 2));
+    paintingBuildingCache = false;
+    b.sprite = c; b.spriteScale = scale;
+    return c;
+  }
+  function drawBuildings() {
+    for (const b of world.buildings) {
+      const p = worldToScreen(b.x, b.y);
+      if (p.x < -220 || p.x > view.w + 220 || p.y < -220 || p.y > view.h + 220) continue;
+      ctx.drawImage(buildingSprite(b), p.x - b.w / 2 - BUILDING_PAD, p.y - b.h / 2 - BUILDING_PAD, b.w + BUILDING_PAD * 2, b.h + BUILDING_PAD * 2);
+      if (b.roofKind === 'antenna') drawAntennaBlink(b, p.x - b.w / 2, p.y - b.h / 2);
     }
+  }
+  // Dessin complet d'un toit centre en (cx, cy), utilise pour le cache.
+  function paintBuilding(b, cx, cy) {
+    const left = cx - b.w / 2, top = cy - b.h / 2;
+
+    // Ombre portee au sol : lumiere ambiante venant du nord-ouest, donc
+    // l'ombre s'etend vers le sud-est (decalage positif x/y), coherente
+    // sur tous les batiments plutot qu'un decalage arbitraire.
+    ctx.fillStyle='rgba(0,0,0,0.4)';
+    ctx.fillRect(left+7,top+9,b.w,b.h);
+
+    // Base du toit : degrade selon le materiau, plus sombre en bas-droite
+    // (oppose a la source de lumiere) pour donner un leger volume malgre
+    // la vue strictement aerienne.
+    const facade = b.facade || '#23262b';
+    const grad = ctx.createLinearGradient(left, top, left+b.w, top+b.h);
+    grad.addColorStop(0, lightenHex(facade, 12));
+    grad.addColorStop(1, darkenHex(facade, 12));
+    ctx.fillStyle = grad;
+    ctx.fillRect(left, top, b.w, b.h);
+
+    drawRoofTexture(b, left, top);
+
+    // Rebord/gouttiere sur tout le pourtour (remplace l'ancien liseret
+    // rouge fin) : plus sombre que la surface, lit comme le bord releve
+    // d'un toit-terrasse.
+    ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(left+1.5, top+1.5, b.w-3, b.h-3);
+    // Acrotere clair (liseret blanc) : silhouette nette des toits pastel.
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left, top, b.w, b.h);
+
+    drawBuildingRoof(b, left, top);
+
+    // Petits equipements de toit (bouches d'aeration, trappe, tuyau) a la
+    // place des fenetres : coherents avec une surface de toit reelle.
+    for (const prop of b.roofProps || []) {
+      drawRoofProp(prop, cx + prop.rx, cy + prop.ry);
+    }
+  }
+  // Seul element anime d'un toit : le voyant rouge de l'antenne.
+  function drawAntennaBlink(b, left, top) {
+    if (Math.sin(game.elapsed * 3 + b.flickerSeed) <= 0) return;
+    const ax = left + b.w * (0.25 + b.roofSeed * 0.5), ay = top + b.h * (0.25 + b.roofSeed * 0.5);
+    ctx.drawImage(glowSprite('#ff2222'), ax - 6, ay - 6, 12, 12);
   }
 
   // Texture de la surface du toit elle-meme (avant : aplat uni). Trois
@@ -4408,7 +4402,7 @@ const hero = {
         for (let k=0;k<3;k++){ const ang=(k/3)*Math.PI*2+b.roofSeed*6; ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax+Math.cos(ang)*16, ay+Math.sin(ang)*16); ctx.stroke(); }
         ctx.fillStyle = '#444';
         ctx.beginPath(); ctx.arc(ax,ay,4,0,Math.PI*2); ctx.fill();
-        const blink = Math.sin(game.elapsed*3 + b.flickerSeed) > 0;
+        const blink = !paintingBuildingCache && Math.sin(game.elapsed*3 + b.flickerSeed) > 0;
         if (blink) { ctx.fillStyle='#ff2222'; ctx.shadowBlur=6; ctx.shadowColor='#ff2222'; ctx.beginPath(); ctx.arc(ax,ay,2,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0; }
         break;
       }
@@ -4647,7 +4641,7 @@ const hero = {
       ctx.beginPath();ctx.arc(p.x,p.y,t.radius*a,0,Math.PI*2);ctx.fill();
     }
   }
-  function drawShots(){for(const s of world.shots){if(s.trail.length>1){ctx.strokeStyle=s.color+'99';ctx.lineWidth=s.size*0.8;ctx.beginPath();const f=worldToScreen(s.trail[0].x,s.trail[0].y);ctx.moveTo(f.x,f.y);for(let i=1;i<s.trail.length;i++){const t=worldToScreen(s.trail[i].x,s.trail[i].y);ctx.lineTo(t.x,t.y);}ctx.stroke();}const p=worldToScreen(s.x,s.y);ctx.shadowBlur=14;ctx.shadowColor=s.color;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(p.x,p.y,s.size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}
+  function drawShots(){for(const s of world.shots){if(s.trail.length>1){ctx.strokeStyle=s.color+'99';ctx.lineWidth=s.size*0.8;ctx.beginPath();const f=worldToScreen(s.trail[0].x,s.trail[0].y);ctx.moveTo(f.x,f.y);for(let i=1;i<s.trail.length;i++){const t=worldToScreen(s.trail[i].x,s.trail[i].y);ctx.lineTo(t.x,t.y);}ctx.stroke();}const p=worldToScreen(s.x,s.y);const gs=s.size*3.2;ctx.drawImage(glowSprite(s.color),p.x-gs,p.y-gs,gs*2,gs*2);ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(p.x,p.y,s.size,0,Math.PI*2);ctx.fill();}}
   function drawDashTrails(){for(const t of world.dashTrails){const p=worldToScreen(t.x,t.y),a=t.life/t.maxLife;ctx.fillStyle=`rgba(255,255,255,${a*0.5})`;ctx.beginPath();ctx.arc(p.x,p.y,hero.radius*a,0,Math.PI*2);ctx.fill();}}
 
   // Contour neon en deux passes (halo large et transparent, puis trait net),
@@ -5096,9 +5090,17 @@ ctx.fillStyle = darkenHex(bc, 35);
       ctx.translate(p.x, p.y); ctx.scale(bs, bs);
       ctx.globalAlpha = Math.max(0, Math.min(1, t.life / t.maxLife * 1.6));
       ctx.font = `900 ${t.size}px system-ui, -apple-system, sans-serif`;
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
-      ctx.strokeText(t.text, 0, 0);
-      ctx.fillStyle = t.color; ctx.fillText(t.text, 0, 0);
+      if (t.kill) {
+        // Score de kill : contour clair epais et rouge vif, blanc au tout debut.
+        ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.strokeText(t.text, 0, 0);
+        ctx.fillStyle = (t.maxLife - t.life) < 0.08 ? '#ffffff' : t.color;
+      } else {
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+        ctx.strokeText(t.text, 0, 0);
+        ctx.fillStyle = t.color;
+      }
+      ctx.fillText(t.text, 0, 0);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -5154,36 +5156,45 @@ ctx.fillStyle = darkenHex(bc, 35);
     ctx.fill();
   }
 
-  // NEW: Dynamic fog
-  function drawFog() {
-    if (game.fogDensity <= 0.05) return;
-    const gradient = ctx.createRadialGradient(view.w/2, view.h/2, Math.min(view.w, view.h) * 0.2, view.w/2, view.h/2, Math.max(view.w, view.h) * 0.6);
-    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-    gradient.addColorStop(1, `rgba(60, 64, 78, ${Math.min(0.18, game.fogDensity * 0.5)})`);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(-view.w, -view.h, view.w * 3, view.h * 3);
-  }
 
   // Vignettage permanent et discret des bords de l'ecran (independant du
   // brouillard, qui lui n'apparait qu'a partir de certaines vagues) : assombrit
   // legerement les coins pour guider l'oeil vers le centre d'action autour
   // du heros, plutot qu'un cadrage plat sans aucune hierarchie visuelle.
+  // Vignettage pre-calcule a basse resolution (recalcule seulement au
+  // redimensionnement), puis etire : bien moins couteux qu'un degrade
+  // plein ecran a chaque image.
+  const vignette = { canvas: document.createElement('canvas'), w: 0, h: 0 };
   function drawVignette() {
-    const g = ctx.createRadialGradient(view.w/2, view.h/2, Math.min(view.w,view.h)*0.35, view.w/2, view.h/2, Math.max(view.w,view.h)*0.75);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.22)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, view.w, view.h);
+    if (vignette.w !== view.w || vignette.h !== view.h) {
+      vignette.w = view.w; vignette.h = view.h;
+      const c = vignette.canvas, k = 0.25;
+      c.width = Math.max(1, Math.ceil(view.w * k)); c.height = Math.max(1, Math.ceil(view.h * k));
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(c.width/2, c.height/2, Math.min(c.width, c.height)*0.35, c.width/2, c.height/2, Math.max(c.width, c.height)*0.75);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(0,0,0,0.22)');
+      g.fillStyle = grad; g.fillRect(0, 0, c.width, c.height);
+    }
+    ctx.drawImage(vignette.canvas, 0, 0, view.w, view.h);
   }
 
-  function drawScreenEffects(){
-    if(game.flashRed>0){ctx.fillStyle=`rgba(255,0,0,${game.flashRed*0.5*FX})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
-    if(game.flashWhite>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(0.6,game.flashWhite*2)*FX})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
-    // NEW: Lightning flash overlay
-    if(game.lightningFlash>0){ctx.fillStyle=`rgba(255,255,255,${game.lightningFlash*0.3})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
-    if(game.saturation>1){ctx.globalCompositeOperation='overlay';ctx.fillStyle=`rgba(255,100,0,${(game.saturation-1)*0.3})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);ctx.globalCompositeOperation='source-over';}
+  // Voiles d'ecran limites a la zone visible (avant : 9 fois la surface de
+  // l'ecran, tres couteux en plein ecran sur ordinateur). Plus de voile
+  // orange de saturation pendant les combos.
+  function drawScreenEffects() {
+    if (game.flashRed > 0) { ctx.fillStyle = `rgba(255,0,0,${game.flashRed*0.5*FX})`; ctx.fillRect(0, 0, view.w, view.h); }
+    if (game.flashWhite > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.5,game.flashWhite*2)*FX})`; ctx.fillRect(0, 0, view.w, view.h); }
+    if (game.lightningFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.lightningFlash*0.3})`; ctx.fillRect(0, 0, view.w, view.h); }
   }
-  function drawComboBorderGlow(){if(game.combo<3)return;const i=Math.min(1,(game.combo-3)/7);const g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*0.3,view.w/2,view.h/2,Math.max(view.w,view.h)*0.7);g.addColorStop(0,'rgba(255,0,0,0)');g.addColorStop(1,`rgba(255,0,0,${i*0.4})`);ctx.fillStyle=g;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
+  function drawComboBorderGlow() {
+    if (game.combo < 3) return;
+    const i = Math.min(1, (game.combo - 3) / 7);
+    const g = ctx.createRadialGradient(view.w/2, view.h/2, Math.min(view.w, view.h)*0.35, view.w/2, view.h/2, Math.max(view.w, view.h)*0.7);
+    g.addColorStop(0, 'rgba(255,0,0,0)');
+    g.addColorStop(1, `rgba(255,0,0,${i*0.22})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, view.w, view.h);
+  }
 
   // HUD : appele a chaque frame. Le score affiche defile vers le score reel
   // (au lieu de sauter), et ne touche le DOM que si une valeur a change.
@@ -5621,7 +5632,7 @@ ctx.fillStyle = darkenHex(bc, 35);
     if (attract.running) return;
     for (const k of ['enemies', 'shots', 'enemyShots', 'pickups', 'floatingTexts', 'explosions', 'shockwaves', 'moveTrails']) world[k].length = 0;
     clearParticles();
-    Object.assign(game, { wave: 1, trauma: 0, combo: 0, muzzle: 0, heroDying: false, flashRed: 0, flashWhite: 0, lightningFlash: 0, boss: null });
+    Object.assign(game, { wave: 1, combo: 0, muzzle: 0, heroDying: false, flashRed: 0, flashWhite: 0, lightningFlash: 0, boss: null });
     hero.iframes = 0; hero.damageFlash = 0; hero.currentSpeed = 0; hero.recoil = 0;
     for (let i = 0; i < 14; i++) spawnAttractZombie(true);
     attract.running = true;
@@ -5663,17 +5674,14 @@ ctx.fillStyle = darkenHex(bc, 35);
         burst(nearest.x, nearest.y, blood, 14, PFX_SOLID);
         world.enemies.splice(world.enemies.indexOf(nearest), 1);
         spawnAttractZombie(false);
-        if (!reduceMotion) game.trauma = Math.max(game.trauma, 3);
       }
     }
     if (game.muzzle > 0) game.muzzle -= sec;
     if (hero.recoil > 0) hero.recoil = Math.max(0, hero.recoil - dt * 0.2);
-    game.trauma *= Math.pow(0.8, dt);
     // Lente derive de camera autour du heros.
     camera.x = hero.x + Math.sin(game.elapsedSec * 0.25) * 40;
     camera.y = hero.y + 60 + Math.cos(game.elapsedSec * 0.2) * 30;
-    camera.zoom += (0.92 - camera.zoom) * 0.05;
-    camera.rotation *= 0.95;
+    camera.zoom = 1; camera.rotation = 0;
     updateParticles(dt); updateRain(dt); updateShockwaves(sec);
     render();
     attract.raf = requestAnimationFrame(attractFrame);
