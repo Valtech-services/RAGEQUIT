@@ -28,6 +28,8 @@
       background: #000; color: white;
       font-family: system-ui, Arial, sans-serif;
       touch-action: none;
+      /* Aucun appui long du navigateur (bulle Copier/Partager, loupe). */
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
       overscroll-behavior: none; /* empeche le rebond/pull-to-refresh du navigateur
         mobile : un swipe rapide vers le bas (ex. viser vers le bas) pouvait
         etre interprete comme un geste de rafraichissement de page, ce qui
@@ -51,126 +53,105 @@ canvas {
   touch-action: none;
   overscroll-behavior: none;
 }
-    /* ===== HUD PRINCIPAL (haut gauche) =====
-       Refonte : hierarchie claire (titre discret / stats en ligne / barres
-       separees et legendees par icone) au lieu de lignes de texte empilees
-       toutes au meme poids visuel. */
+    /* ===== HUD (bande haute compacte, DZ-1) =====
+       Score au centre, vague et progression dessous, combo seulement quand il
+       est actif ; vie et XP en jauges fines a droite, sous les boutons son et
+       pause. Le carre haut-gauche (56 x 56 px) reste libre pour le bouton
+       retour que le site superpose au jeu sur mobile. */
+    :root {
+      --dz-red: #ff3b4e; --dz-amber: #ffb02e; --dz-cyan: #3df0ff;
+      --dz-lime: #a3ff3b; --dz-ink: #07080c;
+    }
     #hud {
-      position: absolute; top: 16px; left: 16px; z-index: 5;
-      display: flex; flex-direction: column; gap: 8px;
-      padding: 12px 16px; border-radius: 14px;
-      width: 220px;
-      background: linear-gradient(180deg, rgba(14,14,16,0.92), rgba(8,8,9,0.92));
-      border: 1px solid rgba(255,255,255,0.08);
-      border-top: 1px solid rgba(255,60,60,0.35);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
-      pointer-events: none;
+      position: absolute; z-index: 5; pointer-events: none;
+      top: calc(6px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      width: min(40vw, 300px);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-variant-numeric: tabular-nums; text-align: center;
     }
-    .hudTitle {
-      font-size: 11px; font-weight: 800; letter-spacing: 3px;
-      color: rgba(255,90,90,0.85); text-transform: uppercase;
+    .hudScore {
+      font: 900 clamp(26px, 7.4vw, 40px)/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 1px; color: #fff;
+      text-shadow: 0 0 14px rgba(255,59,78,0.55), 0 2px 0 rgba(0,0,0,0.6);
     }
-    .hudStatsRow {
-      display: flex; justify-content: space-between; gap: 6px;
+    .hudScore.bump { animation: hudBump 0.22s ease-out; }
+    @keyframes hudBump { 0% { transform: scale(1.14); } 100% { transform: scale(1); } }
+    .hudWave { display: flex; align-items: center; gap: 6px; width: 100%; }
+    .hudWaveLabel {
+      font: 800 10px/1 system-ui, sans-serif; letter-spacing: 1.5px;
+      color: var(--dz-amber); white-space: nowrap; text-shadow: 0 0 6px rgba(255,176,46,0.5);
     }
-    .hudStat { display: flex; flex-direction: column; gap: 1px; }
-    .hudStatLabel {
-      font-size: 9px; font-weight: 700; letter-spacing: 1px;
-      color: rgba(255,255,255,0.4); text-transform: uppercase;
-    }
-    .hudStatValue {
-      font-size: 17px; font-weight: 800; color: #f2f2f2; line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .hudWaveRow { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+    .hudWaveLabel b { font-weight: 900; color: #fff; }
     #waveProgressBar {
-      flex: 1; height: 5px; background: rgba(255,255,255,0.06);
+      flex: 1; height: 4px; background: rgba(255,255,255,0.12);
       border-radius: 3px; overflow: hidden;
     }
     #waveProgressFill {
       height: 100%; width: 0%; border-radius: 3px;
-      background: linear-gradient(90deg, #ff8a3b, #ffd23b);
+      background: linear-gradient(90deg, var(--dz-amber), #ffe45c);
+      box-shadow: 0 0 8px rgba(255,176,46,0.8);
       transition: width 0.25s;
     }
-    .hudWaveRow .hudBarText { font-size: 9px; }
-    .hudBarRow { display: flex; align-items: center; gap: 7px; }
-    .hudBarIcon { font-size: 12px; width: 12px; text-align: center; flex-shrink: 0; }
-    .hudBarIcon.hp { color: #ff4d4d; }
-    .hudBarIcon.xp { color: #4dd8ff; }
     .hudBarText {
-      font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.55);
-      min-width: 20px; text-align: right; flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
-    #healthBar {
-      flex: 1; height: 9px; background: rgba(255,255,255,0.06);
-      border-radius: 5px; overflow: hidden; position: relative;
-    }
-    #healthBarFill {
-      height: 100%; width: 100%; border-radius: 5px;
-      background: linear-gradient(90deg, #ff3b3b, #ff8a3b);
-      transition: width 0.2s;
-    }
-    #healthBar.low #healthBarFill { animation: healthPulse 0.5s infinite; }
-    @keyframes healthPulse {
-      0%, 100% { background: linear-gradient(90deg, #ff3b3b, #ff8a3b); }
-      50% { background: linear-gradient(90deg, #ff8a3b, #ffd23b); box-shadow: 0 0 12px rgba(255,210,59,0.7); }
-    }
-    #xpBar {
-      flex: 1; height: 6px; background: rgba(255,255,255,0.06);
-      border-radius: 4px; overflow: hidden; position: relative;
-    }
-    #xpBarFill {
-      height: 100%; width: 0%; border-radius: 4px;
-      background: linear-gradient(90deg, #35c3ff, #35ffb0);
-      transition: width 0.3s;
+      font: 800 10px/1 system-ui, sans-serif; color: rgba(255,255,255,0.75);
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
     }
     .hudComboRow {
-      display: flex; align-items: baseline; gap: 5px;
-      opacity: 0.35; transition: opacity 0.2s;
+      display: flex; align-items: baseline; justify-content: center; gap: 3px;
+      margin-top: 2px; opacity: 0; transform: translateY(-4px) scale(0.9);
+      transition: opacity 0.18s, transform 0.18s;
+      color: var(--dz-amber); text-shadow: 0 0 10px rgba(255,176,46,0.7);
     }
-    .hudComboRow.active { opacity: 1; }
-    .hudComboRow .hudStatLabel { margin-right: 2px; }
-    .hudComboRow .hudStatValue { font-size: 15px; color: #ff8a3b; }
-    .hudComboX { font-size: 11px; font-weight: 700; color: rgba(255,138,59,0.7); }
-
-    #miniMap {
-      position: fixed; top: 16px; right: 16px; z-index: 5;
-      width: 128px; height: 128px;
-      background: rgba(8,8,9,0.85);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 50%; pointer-events: none; overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    .hudComboRow.active { opacity: 1; transform: none; }
+    .hudComboX { font: 900 13px/1 system-ui, sans-serif; }
+    #combo { font: 900 20px/1 system-ui, sans-serif; color: #fff; }
+    .hudComboLabel { font: 800 9px/1 system-ui, sans-serif; letter-spacing: 2px; margin-left: 3px; }
+    #comboBar {
+      width: 40px; height: 3px; margin-left: 6px; align-self: center;
+      background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden;
     }
-#topRightControls {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 6;
-  display: flex;
-  gap: 8px;
-}
-
-#pauseBtn, #soundBtn {
-  position: static;   /* plus d'absolute */
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  padding: 0;
-  margin: 0;
-  background: rgba(14,14,16,0.92);
-  border: 1px solid rgba(255,255,255,0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  pointer-events: auto;
-  backdrop-filter: blur(10px);
-}
-#pauseBtn:hover, #soundBtn:hover { background: rgba(255,255,255,0.12); }
-#pauseBtn svg, #soundBtn svg { width: 15px; height: 15px; color: #f2f2f2; }
-#soundBtn.muted svg { color: rgba(255,255,255,0.4); }
+    #comboBarFill { height: 100%; width: 0%; background: var(--dz-amber); box-shadow: 0 0 6px var(--dz-amber); }
+    /* Vie et XP : jauges fines a droite, sur leur propre ligne sous les boutons. */
+    #vitals {
+      position: absolute; z-index: 5; pointer-events: none;
+      top: calc(48px + var(--safe-top)); right: calc(8px + var(--safe-right));
+      width: 104px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .vitalRow { display: flex; align-items: center; gap: 5px; }
+    .vitalIcon { width: 11px; height: 11px; flex-shrink: 0; }
+    .vitalIcon.hp { color: var(--dz-red); filter: drop-shadow(0 0 4px rgba(255,59,78,0.8)); }
+    .vitalIcon.xp { color: var(--dz-cyan); filter: drop-shadow(0 0 4px rgba(61,240,255,0.8)); }
+    .vitalBar {
+      flex: 1; height: 6px; border-radius: 4px; overflow: hidden;
+      background: rgba(0,0,0,0.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+    }
+    #healthBarFill {
+      height: 100%; width: 100%; border-radius: 4px;
+      background: linear-gradient(90deg, var(--dz-red), #ff8a3b);
+      box-shadow: 0 0 8px rgba(255,59,78,0.8); transition: width 0.2s;
+    }
+    #healthBar.low #healthBarFill { animation: healthPulse 0.5s infinite; }
+    @keyframes healthPulse { 50% { filter: brightness(1.7); } }
+    #xpBarFill {
+      height: 100%; width: 0%; border-radius: 4px;
+      background: linear-gradient(90deg, #35c3ff, var(--dz-cyan));
+      box-shadow: 0 0 8px rgba(61,240,255,0.7); transition: width 0.3s;
+    }
+    .vitalRow .hudBarText { min-width: 34px; text-align: right; font-size: 9px; }
+    #topRightControls {
+      position: absolute; z-index: 6; display: flex; gap: 8px;
+      top: calc(8px + var(--safe-top)); right: calc(8px + var(--safe-right));
+    }
+    #pauseBtn, #soundBtn {
+      width: 32px; height: 32px; border-radius: 50%; padding: 0; margin: 0;
+      background: rgba(10,10,14,0.82); border: 1px solid rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; pointer-events: auto; box-shadow: none;
+    }
+    #pauseBtn:hover, #soundBtn:hover { background: rgba(255,255,255,0.12); transform: none; box-shadow: none; }
+    #pauseBtn svg, #soundBtn svg { width: 15px; height: 15px; color: #f2f2f2; }
+    #soundBtn.muted svg { color: rgba(255,255,255,0.4); }
 
     /* ===== BARRE D'ACTION (bas, unifiee) =====
        Avant : deux grilles independantes (armes a gauche / pouvoirs a droite)
@@ -247,57 +228,36 @@ canvas {
       color: rgba(255,255,255,0.5); margin-top: 1px;
     }
     .weaponSlot .weaponIcon { font-size: 17px; line-height: 1; position: relative; z-index: 1; }
+    /* Barre de boss : sous la bande haute (jamais par-dessus le score). */
     #bossBar {
-      position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
-      width: 600px; max-width: 80vw; height: 30px;
-      background: rgba(0, 0, 0, 0.8); border: 2px solid #ff0000;
-      border-radius: 15px; overflow: hidden; z-index: 6; pointer-events: none; display: none;
+      position: absolute; top: calc(92px + var(--safe-top)); left: 50%; transform: translateX(-50%);
+      width: min(70vw, 440px); height: 18px;
+      background: rgba(0,0,0,0.75); border: 1px solid rgba(255,59,78,0.9);
+      border-radius: 10px; overflow: hidden; z-index: 6; pointer-events: none; display: none;
+      box-shadow: 0 0 16px rgba(255,59,78,0.45);
     }
-    #bossBar.active { display: block; }
+    #bossBar.active { display: block; animation: slideDown 0.3s ease-out; }
+    @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -8px); } }
     #bossBarFill {
       height: 100%; width: 100%;
-      background: linear-gradient(90deg, #ff0000, #ff6600);
-      transition: width 0.2s; box-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+      background: linear-gradient(90deg, #ff1f3d, #ff8a3b);
+      transition: width 0.2s;
     }
     #bossName {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      font-weight: 900; font-size: 14px; letter-spacing: 3px; text-shadow: 0 0 10px rgba(0,0,0,1);
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font: 900 10px/1 system-ui, sans-serif; letter-spacing: 2px; text-shadow: 0 1px 3px #000;
     }
-    /* Feedback de kill (combo/double-triple kill) integre DANS le panneau
-       HUD (au lieu de flotter au centre de l'ecran independamment, ce qui
-       debordait du cadre du HUD sur petit ecran mobile - voir capture du
-       bug). Une seule ligne, largeur contrainte a celle du panneau parent,
-       qui affiche le dernier evenement puis disparait. */
+    /* Fil des kills (combo, DOUBLE KILL...) : une ligne sous le combo, dans la bande haute. */
     .hudKillFeed {
-      min-height: 16px; text-align: center; pointer-events: none;
-      font-size: 13px; font-weight: 900; opacity: 0; overflow: hidden;
-      text-overflow: ellipsis; white-space: nowrap;
+      min-height: 15px; pointer-events: none; white-space: nowrap;
+      font: 900 13px/1.1 system-ui, sans-serif; letter-spacing: 1px; opacity: 0;
     }
     .hudKillFeed.active { opacity: 1; animation: hudKillPulse 0.3s ease-out; }
-    .hudKillFeed.combo { color: #ff8a3b; text-shadow: 0 0 8px rgba(255,138,59,0.6); }
-    .hudKillFeed.multikill { color: #ffd23b; text-shadow: 0 0 8px rgba(255,210,59,0.7); }
-    @keyframes hudKillPulse {
-      0% { transform: scale(1.15); }
-      100% { transform: scale(1); }
-    }
-    /* Barre de combo integree DANS le panneau HUD (plus un element flottant
-       independant centre sur tout l'ecran) : largeur exactement celle du
-       panneau parent, meme comportement desktop et mobile puisqu'elle suit
-       maintenant le flux normal de #hud plutot que des coordonnees fixed
-       calculees a part. */
-    #comboBar {
-      width: 100%; height: 8px; margin-top: 2px;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 60, 60, 0.35); border-radius: 5px;
-      overflow: hidden; pointer-events: none;
-    }
-    #comboBarFill {
-      height: 100%; width: 0%;
-      background: linear-gradient(90deg, #ff0000, #ff6600, #ffff00);
-      transition: width 0.1s ease-out; box-shadow: 0 0 8px rgba(255, 255, 0, 0.6);
-    }
+    .hudKillFeed.combo { color: var(--dz-amber); text-shadow: 0 0 8px rgba(255,176,46,0.7); }
+    .hudKillFeed.multikill { color: #ffe45c; text-shadow: 0 0 10px rgba(255,228,92,0.8); }
+    @keyframes hudKillPulse { 0% { transform: scale(1.25); } 100% { transform: scale(1); } }
     #notifications {
-      position: absolute; top: 120px; right: 20px; z-index: 7;
+      position: absolute; top: calc(120px + var(--safe-top)); right: calc(12px + var(--safe-right)); z-index: 7;
       display: flex; flex-direction: column; gap: 10px;
       pointer-events: none; max-width: 300px;
     }
@@ -331,12 +291,25 @@ canvas {
       display: flex; align-items: center; justify-content: center;
       padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right)) calc(24px + var(--safe-bottom)) calc(24px + var(--safe-left));
       text-align: center;
-      background: radial-gradient(ellipse at 50% 30%, rgba(255,40,40,0.12), transparent 55%),
-                  radial-gradient(circle at 15% 85%, rgba(60,20,20,0.25), transparent 45%),
-                  linear-gradient(180deg, #060607, #0a0a0c 60%, #050506);
-      opacity: 0; transition: opacity 0.5s; pointer-events: none;
+      /* Voile semi-transparent : la ville reste visible derriere les menus. */
+      background: radial-gradient(ellipse at 50% 30%, rgba(255,40,40,0.10), transparent 60%),
+                  rgba(4,4,8,0.72);
+      opacity: 0; transition: opacity 0.3s; pointer-events: none;
     }
     #overlay.active { opacity: 1; pointer-events: auto; }
+    #overlay.active .panel { animation: panelIn 0.32s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+    /* Ecran titre : pas de voile plein, seulement un degrade haut/bas pour
+       garder la scene vivante (horde dans la rue) bien visible. */
+    #overlay.titleMode {
+      background: linear-gradient(180deg, rgba(4,4,8,0.75) 0%, rgba(4,4,8,0) 32%, rgba(4,4,8,0) 52%, rgba(4,4,8,0.82) 100%);
+      align-items: stretch;
+    }
+    /* En menu, le HUD de partie est masque. */
+    body.in-menu #hud, body.in-menu #vitals, body.in-menu #actionBar,
+    body.in-menu #fireBtn, body.in-menu #progressIndicator, body.in-menu #pauseBtn,
+    body.in-menu #bossBar { opacity: 0 !important; pointer-events: none !important; }
+    #hud, #vitals, #actionBar, #fireBtn { transition: opacity 0.3s; }
     .panel {
       max-width: 900px; width: 95%; padding: 40px; border-radius: 24px;
       background: linear-gradient(180deg, rgba(20,16,16,0.96), rgba(8,7,7,0.98));
@@ -575,6 +548,96 @@ canvas {
     .levelInfo .skillPoints {
       font-size: 16px; color: #ffd23b; margin-top: 8px; font-weight: 700;
     }
+    /* ===== ECRAN TITRE (DZ-4) ===== */
+    .titleScreen {
+      width: 100%; max-width: 520px; margin: 0 auto;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .logo {
+      margin-top: 6dvh; display: flex; flex-direction: column; align-items: center;
+      font: 900 clamp(58px, 19vw, 120px)/0.86 system-ui, -apple-system, "Segoe UI", sans-serif;
+      letter-spacing: 4px; user-select: none;
+    }
+    .logo .w1 {
+      color: #f4f1f6; text-shadow: 0 0 2px #fff, 0 4px 0 #3a0a10, 0 0 30px rgba(255,59,78,0.35);
+      animation: logoIn 0.6s cubic-bezier(.2,.9,.3,1.3) both;
+    }
+    .logo .w2 {
+      color: transparent; -webkit-text-stroke: 3px var(--dz-red);
+      text-shadow: 0 0 18px rgba(255,59,78,0.9), 0 0 42px rgba(255,59,78,0.6);
+      animation: logoIn 0.6s 0.12s cubic-bezier(.2,.9,.3,1.3) both, neonFlicker 4.5s 1s infinite;
+    }
+    @keyframes logoIn { from { opacity: 0; transform: translateY(-24px) scale(1.25); filter: blur(6px); } }
+    @keyframes neonFlicker {
+      0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+      20%, 63% { opacity: 0.35; }
+    }
+    .tagline {
+      margin-top: 12px; font: 800 12px/1 system-ui, sans-serif; letter-spacing: 6px;
+      color: var(--dz-amber); text-shadow: 0 0 10px rgba(255,176,46,0.6);
+      animation: fadeUp 0.5s 0.35s both;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } }
+    .titleMenu {
+      margin-top: auto; margin-bottom: 4dvh; width: 100%; max-width: 340px;
+      display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+      animation: fadeUp 0.5s 0.45s both;
+    }
+    .levelChip {
+      display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px;
+      background: rgba(8,20,26,0.72); border: 1px solid rgba(61,240,255,0.45);
+      box-shadow: 0 0 18px rgba(61,240,255,0.15); text-align: left;
+    }
+    .levelChip b { font: 900 18px/1 system-ui, sans-serif; color: var(--dz-cyan); white-space: nowrap; text-shadow: 0 0 10px rgba(61,240,255,0.6); }
+    .levelChip .chipBar { flex: 1; height: 6px; border-radius: 4px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .levelChip .chipBar i { display: block; height: 100%; background: var(--dz-cyan); box-shadow: 0 0 8px var(--dz-cyan); }
+    .levelChip span { font: 700 11px/1.2 system-ui, sans-serif; color: rgba(255,255,255,0.7); white-space: nowrap; }
+    .titleMenu button { margin: 0; width: 100%; }
+    #startBtn { font-size: 22px; padding: 16px 32px; letter-spacing: 3px; animation: playPulse 1.6s ease-in-out infinite; }
+    @keyframes playPulse {
+      0%, 100% { box-shadow: 0 0 24px rgba(255,30,30,0.45), inset 0 1px 0 rgba(255,255,255,0.25); transform: scale(1); }
+      50% { box-shadow: 0 0 46px rgba(255,30,30,0.85), inset 0 1px 0 rgba(255,255,255,0.3); transform: scale(1.035); }
+    }
+    /* Bandeau de connexion (sauvegarde en ligne, DZ-7) */
+    .cloudBar {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: 12px;
+      background: rgba(10,10,14,0.78); border: 1px solid rgba(255,255,255,0.14);
+      font: 700 12px/1.3 system-ui, sans-serif; color: rgba(255,255,255,0.85); text-align: left;
+    }
+    .cloudBar button { width: auto !important; flex-shrink: 0; padding: 8px 14px; font-size: 12px; letter-spacing: 1px; }
+    .cloudBar.ok { justify-content: center; color: var(--dz-lime); border-color: rgba(163,255,59,0.35); }
+    /* ===== GAME OVER ANIME ===== */
+    .goPanel { max-width: 460px; padding: 26px 22px; }
+    .goTitle {
+      font: 900 clamp(34px, 10vw, 52px)/1 system-ui, sans-serif; letter-spacing: 3px;
+      color: transparent; -webkit-text-stroke: 2px var(--dz-red);
+      text-shadow: 0 0 22px rgba(255,59,78,0.8);
+    }
+    .goScore {
+      margin-top: 14px; font: 900 clamp(44px, 14vw, 64px)/1 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 20px rgba(255,176,46,0.55);
+    }
+    .goBest { display: inline-block; margin-top: 6px; font: 800 12px/1 system-ui, sans-serif; letter-spacing: 2px; color: rgba(255,255,255,0.6); }
+    .goBest.new { color: #ffe45c; text-shadow: 0 0 12px rgba(255,228,92,0.8); animation: bestGlow 1.2s ease-in-out infinite; }
+    @keyframes bestGlow { 50% { text-shadow: 0 0 22px rgba(255,228,92,1); transform: scale(1.06); } }
+    .goStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 16px; }
+    .goStat {
+      padding: 10px 4px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08); opacity: 0; animation: statIn 0.35s forwards;
+    }
+    @keyframes statIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .goStat .v { font: 900 20px/1 system-ui, sans-serif; color: #fff; font-variant-numeric: tabular-nums; }
+    .goStat .l { margin-top: 5px; font: 800 9px/1 system-ui, sans-serif; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); }
+    .goActions { display: flex; flex-direction: column; gap: 9px; }
+    .goActions button { margin: 0; width: 100%; }
+    .adBtn { background: linear-gradient(180deg, #b8ff5a, #5fae12) !important; color: #102004 !important; text-shadow: none !important; box-shadow: 0 0 26px rgba(163,255,59,0.45) !important; }
+    .adTag { font: 900 10px/1 system-ui, sans-serif; padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,0.25); margin-right: 8px; vertical-align: 2px; }
+    .xpBtn { background: linear-gradient(180deg, #5ff6ff, #138da0) !important; color: #031a1f !important; text-shadow: none !important; box-shadow: 0 0 24px rgba(61,240,255,0.4) !important; font-size: 15px !important; }
+    .adCountdown { font: 900 64px/1 system-ui, sans-serif; color: #fff; margin: 18px 0 6px; font-variant-numeric: tabular-nums; }
+    .adLabel { font: 800 11px/1 system-ui, sans-serif; letter-spacing: 3px; color: rgba(255,255,255,0.55); }
+    @media (prefers-reduced-motion: reduce) {
+      #startBtn, .goBest.new, .logo .w2 { animation: none; }
+    }
 #fireBtn {
       position: absolute;
       right: 24px;
@@ -605,24 +668,13 @@ canvas {
       box-shadow: 0 0 36px rgba(255,80,80,0.9), inset 0 2px 6px rgba(255,255,255,0.25);
     }
     /* ===== RESPONSIVE (mobile/tablette portrait) ===== */
+    @media (min-width: 701px) {
+      #vitals { top: calc(54px + var(--safe-top)); width: 170px; gap: 7px; }
+      .vitalBar { height: 8px; }
+      .vitalRow .hudBarText { font-size: 10px; min-width: 52px; }
+    }
     @media (max-width: 700px) {
-      #hud {
-        top: 8px; left: 8px; padding: 9px 11px; border-radius: 12px;
-        width: 168px; gap: 6px;
-      }
-      .hudTitle { font-size: 9px; }
-      .hudStatLabel { font-size: 8px; }
-      .hudStatValue { font-size: 14px; }
-      #healthBar, #xpBar, #waveProgressBar { height: 7px; }
-      .hudBarText { font-size: 9px; }
-
-      #miniMap { top: 8px; right: 8px; width: 84px; height: 84px; }
-#topRightControls { top: 8px; right: 8px; }
-#pauseBtn, #soundBtn { width: 28px; height: 28px; }
-      #bossBar { width: 90vw; height: 22px; top: 8px; }
-      #bossName { font-size: 10px; letter-spacing: 1px; }
-
-      #notifications { top: 90px; right: 8px; max-width: 60vw; }
+      #notifications { top: calc(112px + var(--safe-top)); right: calc(8px + var(--safe-right)); max-width: 60vw; }
       .notification { padding: 8px 12px; font-size: 11px; }
 
       /* Barre d'action : desormais seulement les armes (pouvoirs retires),
@@ -646,15 +698,16 @@ canvas {
       #fireBtn svg { width: 30px; height: 30px; }
     }
 
-    /* petits téléphones en paysage : le HUD haut prend trop de hauteur sinon */
+    /* petits telephones en paysage : bande haute plus compacte */
     @media (max-height: 420px) and (orientation: landscape) {
-      #hud { transform: scale(0.8); transform-origin: top left; }
-      #bossBar { top: 4px; height: 18px; }
-      #actionBar { transform: scale(0.85); transform-origin: bottom center; }
+      .hudScore { font-size: 24px; }
+      #vitals { top: calc(44px + var(--safe-top)); }
+      #bossBar { top: calc(64px + var(--safe-top)); height: 14px; }
+      #actionBar { transform: translateX(-50%) scale(0.85); transform-origin: bottom center; }
     }
   </style>
 </head>
-<body>
+<body class="in-menu">
 	<div id="game-root">
   <canvas id="game"></canvas>
  <div id="topRightControls">
@@ -662,29 +715,26 @@ canvas {
     <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
  </div>
   <div id="hud">
-    <div class="hudTitle">DEAD ZONE</div>
-    <div class="hudStatsRow">
-      <div class="hudStat"><span class="hudStatLabel">Score</span><span class="hudStatValue" id="score">0</span></div>
-      <div class="hudStat"><span class="hudStatLabel">Wave</span><span class="hudStatValue" id="wave">1</span></div>
-      <div class="hudStat"><span class="hudStatLabel">Points</span><span class="hudStatValue" id="points">0</span></div>
-    </div>
-    <div class="hudWaveRow" id="hudWaveRow">
+    <div class="hudScore" id="score">0</div>
+    <div class="hudWave">
+      <span class="hudWaveLabel">WAVE <b id="wave">1</b></span>
       <div id="waveProgressBar"><div id="waveProgressFill"></div></div>
       <span class="hudBarText" id="waveProgressText">0/15</span>
     </div>
-    <div class="hudBarRow">
-      <span class="hudBarIcon hp"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9C.8 8.4 2 5 5.2 4.2 7.4 3.6 9.6 4.6 12 7.2c2.4-2.6 4.6-3.6 6.8-3 3.2.8 4.4 4.2 2.7 7.8-2.5 4.5-9.5 9-9.5 9z"/></svg></span>
-      <div id="healthBar"><div id="healthBarFill"></div></div>
-      <span class="hudBarText" id="healthText">130/130</span>
-    </div>
-    <div class="hudBarRow">
-      <span class="hudBarIcon xp"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.8L18.2 21 12 17.3 5.8 21l1.6-7-5.4-4.8 7.1-.6z"/></svg></span>
-      <div id="xpBar"><div id="xpBarFill"></div></div>
-      <span class="hudBarText" id="xpText">1</span>
-    </div>
-    <div class="hudComboRow" id="hudComboRow"><span class="hudStatLabel">Combo</span><span class="hudStatValue" id="combo">0</span><span class="hudComboX">x</span></div>
+    <div class="hudComboRow" id="hudComboRow"><span class="hudComboX">x</span><span id="combo">0</span><span class="hudComboLabel">COMBO</span><div id="comboBar"><div id="comboBarFill"></div></div></div>
     <div class="hudKillFeed" id="hudKillFeed"></div>
-    <div id="comboBar"><div id="comboBarFill"></div></div>
+  </div>
+  <div id="vitals">
+    <div class="vitalRow">
+      <svg class="vitalIcon hp" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9C.8 8.4 2 5 5.2 4.2 7.4 3.6 9.6 4.6 12 7.2c2.4-2.6 4.6-3.6 6.8-3 3.2.8 4.4 4.2 2.7 7.8-2.5 4.5-9.5 9-9.5 9z"/></svg>
+      <div class="vitalBar" id="healthBar"><div id="healthBarFill"></div></div>
+      <span class="hudBarText" id="healthText">130</span>
+    </div>
+    <div class="vitalRow">
+      <svg class="vitalIcon xp" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.8L18.2 21 12 17.3 5.8 21l1.6-7-5.4-4.8 7.1-.6z"/></svg>
+      <div class="vitalBar" id="xpBar"><div id="xpBarFill"></div></div>
+      <span class="hudBarText" id="xpText">LVL 1</span>
+    </div>
   </div>
   <div id="actionBar">
     <div id="weaponDisplay">
@@ -703,16 +753,7 @@ canvas {
   <div id="bossBar"><div id="bossBarFill"></div><div id="bossName">BOSS</div></div>
   <div id="notifications"></div>
   <div id="progressIndicator"></div>
-  <div id="overlay">
-    <div class="panel" id="mainPanel">
-      <h1>DEAD ZONE</h1>
-      <p>Survive endless hordes in a dead city.<br>Pick up weapons from fallen enemies and dominate!</p>
-      <div>
-        <button id="startBtn">START</button>
-        <button id="progressionBtn" class="secondary">PROGRESSION</button>
-      </div>
-    </div>
-  </div>
+  <div id="overlay"></div>
 
   <script>
 (() => {
@@ -735,47 +776,6 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   // large ou un PC a ecran tactile avec souris branchee.
   const isMobile = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window)
     && !window.matchMedia('(pointer: fine)').matches;
-
-  // ===== SPRITES (images vue-du-dessus, fond transparent, 1:1) =====
-  // Chemins attendus : /assets/sprites/<nom>.png, relatifs a ce fichier
-  // deadzone.html. Chaque cle correspond exactement a une arme (WEAPONS)
-  // ou un type d'ennemi (ENEMY) deja utilises dans le code : deposer un
-  // fichier au bon chemin l'active automatiquement, sans autre changement.
-  // Tant qu'un fichier n'existe pas (ou n'a pas fini de charger), le rendu
-  // vectoriel existant (drawHero/drawEnemies) reste utilise a sa place - le
-  // jeu ne casse jamais si un sprite manque.
-  const SPRITE_PATHS = {
-    player_pistol: 'dead-zone/player_pistol.png',
-    player_shotgun: 'dead-zone/player_shotgun.png',
-    player_minigun: 'dead-zone/player_minigun.png',
-    player_bazooka: 'dead-zone/player_bazooka.png',
-    enemy_normal: 'dead-zone/enemy_normal.png',
-    enemy_runner: 'dead-zone/enemy_runner.png',
-    enemy_brute: 'dead-zone/enemy_brute.png',
-    enemy_titan: 'dead-zone/enemy_titan.png',
-    enemy_exploder: 'dead-zone/enemy_exploder.png',
-    enemy_splitter: 'dead-zone/enemy_splitter.png',
-    enemy_teleporter: 'dead-zone/enemy_teleporter.png',
-    enemy_spitter: 'dead-zone/enemy_spitter.png',
-    enemy_boss: 'dead-zone/enemy_boss.png'
-  };
-  // sprites[key] -> HTMLImageElement une fois charge avec succes, sinon
-  // absent de l'objet (jamais null/undefined explicite, pour garder le test
-  // `sprites[key]` simple partout ou on l'utilise).
-  const sprites = {};
-  for (const key in SPRITE_PATHS) {
-    const img = new Image();
-    img.onload = () => { sprites[key] = img; };
-    img.onerror = () => { /* fichier absent : on reste sur le rendu vectoriel */ };
-    img.src = SPRITE_PATHS[key];
-  }
-  // Nom de sprite courant du heros, derive de l'arme equipee (voir
-  // updateWeaponUI/switchWeapon) : utilise par drawHero pour choisir
-  // sprites.player_xxx.
-  function currentPlayerSpriteKey() {
-    const names = ['player_pistol','player_shotgun','player_minigun','player_bazooka'];
-    return names[game.currentWeapon] || 'player_pistol';
-  }
 
   // ===== ICONES SVG (remplacent tous les emoji de l'UI) =====
   // Traits epures en currentColor : chaque icone herite naturellement de la
@@ -928,17 +928,20 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     { type: 'destroy', title: 'Demolition', desc: 'Destroy {target} objects', targets: [10, 20, 30], reward: 'xp', rewardAmount: 60 }
   ];
 
-  let progression = {
-    level: 1, xp: 0, skillPoints: 0, skills: {},
-    achievements: [], unlockedSkins: ['default'],
-    selectedSkin: 'default', selectedTrail: 'none', selectedTheme: 'night',
-    quests: [], questDate: '',
-    totalKills: 0, bestKillsInRun: 0, bestKillsNoDamage: 0,
-    bestCombo: 0, bossesKilled: 0,
-    killsByWeapon: { pistol: 0, shotgun: 0, minigun: 0, bazooka: 0 },
-    bestSurvivalTime: 0, bestWave: 0,
-    objectsDestroyed: 0, lightningsSurvived: 0
-  };
+  function defaultProgression() {
+    return {
+      level: 1, xp: 0, skillPoints: 0, skills: {},
+      achievements: [], unlockedSkins: ['default'],
+      selectedSkin: 'default', selectedTrail: 'none', selectedTheme: 'night',
+      quests: [], questDate: '',
+      totalKills: 0, bestKillsInRun: 0, bestKillsNoDamage: 0,
+      bestCombo: 0, bossesKilled: 0,
+      killsByWeapon: { pistol: 0, shotgun: 0, minigun: 0, bazooka: 0 },
+      bestSurvivalTime: 0, bestWave: 0,
+      objectsDestroyed: 0, lightningsSurvived: 0
+    };
+  }
+  let progression = defaultProgression();
 
   function loadProgression() {
     try {
@@ -950,6 +953,8 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
 
   function saveProgressionNow() {
     try { localStorage.setItem('deadzone_progression', JSON.stringify(progression)); } catch (e) {}
+    // En ligne : seulement hors partie (fin de run, menus), pas a chaque kill.
+    if (!game.active) pushCloudSave();
   }
 
   // Ecriture localStorage debouncee : appelee a chaque kill dans le code existant,
@@ -969,6 +974,7 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
 
   function addXP(amount) {
     progression.xp += amount;
+    if (game.active) game.xpThisRun += amount; // base de la pub « DOUBLE XP » en fin de partie
     while (progression.xp >= xpForLevel(progression.level)) {
       progression.xp -= xpForLevel(progression.level);
       progression.level++;
@@ -1092,6 +1098,88 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   function getCurrentSkin() { return SKINS.find(s => s.id === progression.selectedSkin) || SKINS[0]; }
   function getCurrentTrail() { return TRAIL_EFFECTS.find(t => t.id === progression.selectedTrail) || TRAIL_EFFECTS[0]; }
   function getCurrentTheme() { return MAP_THEMES.find(t => t.id === progression.selectedTheme) || MAP_THEMES[0]; }
+
+  // ===== SAUVEGARDE EN LIGNE (DZ-7) =====
+  // Le site relaie la sauvegarde du compte du joueur (RH_SAVE / RH_SAVE_LOAD).
+  // Une copie locale reste toujours ecrite ; on adopte la plus avancee des
+  // deux, mesuree par l'XP totale gagnee (ne fait que croitre).
+  const GAME_ID = 'dead-zone';
+  const cloud = { inFrame: window.parent && window.parent !== window, signedIn: false, username: null, synced: false };
+  function post(msg) {
+    if (!cloud.inFrame) return;
+    try { window.parent.postMessage(msg, '*'); } catch (e) {}
+  }
+  function progressValue(p = progression) { return 50 * p.level * (p.level - 1) + p.xp; }
+  // Ne garde que des champs connus et des valeurs bornees (donnees venues du reseau).
+  function sanitizeProgression(o) {
+    const d = defaultProgression();
+    if (!o || typeof o !== 'object') return d;
+    const num = (v, min, max) => (typeof v === 'number' && isFinite(v)) ? Math.max(min, Math.min(max, Math.floor(v))) : min;
+    d.level = Math.max(1, num(o.level, 1, 10000)); d.xp = num(o.xp, 0, 1e9); d.skillPoints = num(o.skillPoints, 0, 10000);
+    for (const b in SKILLS) for (const sk of SKILLS[b]) if (o.skills && o.skills[sk.id]) d.skills[sk.id] = num(o.skills[sk.id], 0, sk.max);
+    if (Array.isArray(o.achievements)) d.achievements = ACHIEVEMENTS.map(a => a.id).filter(id => o.achievements.includes(id));
+    if (Array.isArray(o.unlockedSkins)) d.unlockedSkins = SKINS.map(k => k.id).filter(id => id === 'default' || o.unlockedSkins.includes(id));
+    if (d.unlockedSkins.includes(o.selectedSkin)) d.selectedSkin = o.selectedSkin;
+    if (TRAIL_EFFECTS.some(t => t.id === o.selectedTrail)) d.selectedTrail = o.selectedTrail;
+    if (MAP_THEMES.some(t => t.id === o.selectedTheme)) d.selectedTheme = o.selectedTheme;
+    if (Array.isArray(o.quests)) d.quests = o.quests.slice(0, 3).filter(q => q && typeof q === 'object').map(q => ({
+      type: String(q.type || '').slice(0, 20), title: String(q.title || '').slice(0, 40), desc: String(q.desc || '').slice(0, 80),
+      target: num(q.target, 1, 10000), progress: num(q.progress, 0, 10000), reward: 'xp', rewardAmount: num(q.rewardAmount, 0, 1000),
+      completed: !!q.completed, claimed: !!q.claimed
+    }));
+    d.questDate = String(o.questDate || '').slice(0, 40);
+    for (const k of ['totalKills', 'bestKillsInRun', 'bestKillsNoDamage', 'bestCombo', 'bossesKilled', 'bestSurvivalTime', 'bestWave', 'objectsDestroyed', 'lightningsSurvived']) d[k] = num(o[k], 0, 1e9);
+    if (o.killsByWeapon && typeof o.killsByWeapon === 'object') for (const w in d.killsByWeapon) d.killsByWeapon[w] = num(o.killsByWeapon[w], 0, 1e9);
+    return d;
+  }
+  function pushCloudSave() {
+    if (cloud.signedIn) post({ type: 'RH_SAVE', game: GAME_ID, state: progression, progress: progressValue() });
+  }
+  addEventListener('message', (e) => {
+    if (!cloud.inFrame || e.source !== window.parent) return;
+    const d = e.data;
+    if (!d || typeof d.type !== 'string') return;
+    if (d.type === 'RH_AUTH') {
+      const was = cloud.signedIn;
+      cloud.signedIn = !!d.signedIn;
+      cloud.username = d.username ? String(d.username).slice(0, 40) : null;
+      if (cloud.signedIn && !was) post({ type: 'RH_SAVE_LOAD', game: GAME_ID });
+      if (!cloud.signedIn) cloud.synced = false;
+      refreshCloudBar();
+    } else if (d.type === 'RH_SAVE_STATE' && d.game === GAME_ID) {
+      const cloudProgress = Number(d.progress) || 0;
+      if (d.state && cloudProgress > progressValue()) {
+        progression = sanitizeProgression(d.state);
+        checkDailyQuests();
+        try { localStorage.setItem('deadzone_progression', JSON.stringify(progression)); } catch (err) {}
+        if (document.body.classList.contains('in-menu')) renderTitle();
+      } else if (cloud.signedIn && progressValue() > cloudProgress) {
+        pushCloudSave();
+      }
+      cloud.synced = cloud.signedIn;
+      refreshCloudBar();
+    } else if (d.type === 'RH_SAVE_ACK' && d.game === GAME_ID) {
+      cloud.synced = !!d.ok;
+      refreshCloudBar();
+    }
+  });
+  // Bandeau : invite a se connecter, ou confirme que la progression est en ligne.
+  function cloudBarHtml() {
+    if (!cloud.inFrame) return '';
+    if (!cloud.signedIn) return `<div class="cloudBar" id="cloudBar"><span>Sign in to keep your level, skills and achievements on all your devices.</span><button id="signInBtn" class="secondary">SIGN IN</button></div>`;
+    return `<div class="cloudBar ok" id="cloudBar">${icon('check')} ${cloud.synced ? 'Progress saved' : 'Signed in'}${cloud.username ? ' · ' + escapeHtml(cloud.username) : ''}</div>`;
+  }
+  function bindCloudBar() {
+    const btn = document.querySelector('#signInBtn');
+    if (btn) btn.addEventListener('click', () => post({ type: 'RH_LOGIN_REQUEST', game: GAME_ID }));
+  }
+  function refreshCloudBar() {
+    const bar = document.querySelector('#cloudBar');
+    if (!bar) return;
+    bar.outerHTML = cloudBarHtml();
+    bindCloudBar();
+  }
+  function escapeHtml(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
   // ========== AUDIO SYSTEM ==========
   function playSound(type, pitch = 1, extra = {}) {
@@ -1377,14 +1465,14 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     // Shotgun : 5 balles (au lieu de 7) en eventail serre autour de l'axe de
     // tir exact, pour bien lire "ca part groupe la ou je vise" plutot qu'une
     // dispersion large qui touchait un peu partout.
-    { name:'SHOTGUN', fireDelay:28, damage:1, count:5, spread:0.22, pierce:0, bulletSpeed:12, bulletColor:'#ff6600', bulletSize:3, sound:'shotgun', chargeable:false, ammoPerPickup:16 },
+    { name:'SHOTGUN', fireDelay:28, damage:1, count:5, spread:0.22, pierce:0, bulletSpeed:12, bulletColor:'#ff6600', bulletSize:3, sound:'shotgun', chargeable:false, ammoPerPickup:16, kick:9 },
     // Minigun : full-auto (voir fireWeapon/updateHero) tant que le tir est
     // maintenu, pas de charge.
-    { name:'MINIGUN', fireDelay:3, damage:0.5, count:1, spread:0.15, pierce:0, bulletSpeed:16, bulletColor:'#ff00ff', bulletSize:3, sound:'minigun', chargeable:false, ammoPerPickup:80, fullAuto:true },
+    { name:'MINIGUN', fireDelay:3, damage:0.5, count:1, spread:0.15, pierce:0, bulletSpeed:16, bulletColor:'#ff00ff', bulletSize:3, sound:'minigun', chargeable:false, ammoPerPickup:80, fullAuto:true, kick:3.2 },
     // Bazooka : degats de zone nettement plus gros (rayon 90->140, degats de
     // zone 14->32) ; le joueur encaisse lui aussi ces degats de zone s'il
     // est proche de l'impact (deja gere par createExplosion, voir plus bas).
-    { name:'BAZOOKA', fireDelay:55, damage:4, count:1, spread:0, pierce:0, bulletSpeed:10, bulletColor:'#ff8800', bulletSize:8, sound:'explosion', chargeable:false, ammoPerPickup:5, explosive:true, blastRadius:140, blastDamage:32 }
+    { name:'BAZOOKA', fireDelay:55, damage:4, count:1, spread:0, pierce:0, bulletSpeed:10, bulletColor:'#ff8800', bulletSize:8, sound:'explosion', chargeable:false, ammoPerPickup:5, explosive:true, blastRadius:140, blastDamage:32, kick:12 }
   ];
 
   // Pouvoirs (dash/slow-mo/bomb/shield) retires : le joueur ne gere plus que
@@ -1392,7 +1480,7 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   // coup subsistent (voir updateEnemies) mais ne dependent plus d'un pouvoir.
 
   const ui = {
-    score:document.querySelector("#score"), points:document.querySelector("#points"),
+    score:document.querySelector("#score"),
     wave:document.querySelector("#wave"), health:document.querySelector("#healthText"),
     waveProgressFill:document.querySelector("#waveProgressFill"), waveProgressText:document.querySelector("#waveProgressText"),
     healthBar:document.querySelector("#healthBar"), healthBarFill:document.querySelector("#healthBarFill"),
@@ -1403,8 +1491,6 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     comboBarFill:document.querySelector("#comboBarFill"), bossBar:document.querySelector("#bossBar"),
     bossBarFill:document.querySelector("#bossBarFill"), bossName:document.querySelector("#bossName"),
     notifications:document.querySelector("#notifications"), progressIndicator:document.querySelector("#progressIndicator"),
-    start:document.querySelector("#startBtn"), progressionBtn:document.querySelector("#progressionBtn"),
-    mainPanel:document.querySelector("#mainPanel"),
     // Cache en tableau pour eviter un querySelectorAll a chaque frame
     // (updateWeaponUI tourne a chaque tir).
     weaponSlots: Array.from(document.querySelectorAll('.weaponSlot'))
@@ -1421,7 +1507,7 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   const camera = { x:0, y:0, zoom:1, targetZoom:1, rotation:0, targetRotation:0 };
 
   const world = {
-    buildings:[], enemies:[], shots:[], particles:[],
+    buildings:[], enemies:[], shots:[], shockwaves:[],
     bloodSplats:[], bloodTrails:[], shellCasings:[],
     floatingTexts:[], orbitParticles:[], dashTrails:[], explosions:[],
     moveTrails: [],
@@ -1469,8 +1555,8 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
   const game = {
     active:false, paused:false, score:0, points:0, wave:1, elapsed:0, elapsedSec:0,
     spawnClock:0, trauma:0, raf:0, lastTime:0,
-    combo:0, comboTimer:0, maxCombo:0,
-    hitStop:0, flashRed:0, flashWhite:0,
+    combo:0, comboTimer:0, maxCombo:0, displayScore:0,
+    hitStop:0, flashRed:0, flashWhite:0, muzzle:0,
     multiKillTimer:0, multiKillCount:0, saturation:1.0,
     // Systeme de vagues par objectif de kills (style horde) : une vague se
     // termine quand waveKills atteint waveKillTarget, pas juste apres un
@@ -1500,7 +1586,9 @@ window.addEventListener('orientationchange', () => setTimeout(setVH, 200));
     fogDensity: 0.1,
     // NEW: Death animation
     heroDying: false, heroDeathTimer: 0, heroDeathPos: null, heroDeathAngle: 0,
-    objectsDestroyedThisRun: 0
+    objectsDestroyedThisRun: 0,
+    // Pubs de fin de partie et envoi unique du score (voir finalizeRun)
+    reviveUsed: false, runFinalized: false, xpThisRun: 0, xpDoubled: false
   };
 
 const hero = {
@@ -1554,28 +1642,8 @@ const hero = {
   function getHighScore() { return parseInt(localStorage.getItem('deadzone_hs')||'0'); }
   function setHighScore(s) { localStorage.setItem('deadzone_hs', s.toString()); }
 
-  function drawMiniMap() {
-    miniMapCtx.fillStyle='rgba(0,0,0,0.8)'; miniMapCtx.fillRect(0,0,150,150);
-    const scale=0.05, cx=75, cy=75;
-    miniMapCtx.fillStyle='rgba(255,0,0,0.3)';
-    for(const b of world.buildings) {
-      const dx=(b.x-hero.x)*scale, dy=(b.y-hero.y)*scale;
-      if(Math.abs(dx)<75&&Math.abs(dy)<75) miniMapCtx.fillRect(cx+dx-2,cy+dy-2,4,4);
-    }
-    for(const e of world.enemies) {
-      if(!e.visible) continue;
-      const dx=(e.x-hero.x)*scale, dy=(e.y-hero.y)*scale;
-      if(Math.abs(dx)<75&&Math.abs(dy)<75) {
-        miniMapCtx.fillStyle=e.isBoss?'#ffff00':'#ff0000';
-        miniMapCtx.beginPath(); miniMapCtx.arc(cx+dx,cy+dy,e.isBoss?4:2,0,Math.PI*2); miniMapCtx.fill();
-      }
-    }
-    miniMapCtx.fillStyle='#00ff00'; miniMapCtx.beginPath(); miniMapCtx.arc(cx,cy,3,0,Math.PI*2); miniMapCtx.fill();
-    miniMapCtx.strokeStyle='rgba(255,0,0,0.5)'; miniMapCtx.lineWidth=2;
-    miniMapCtx.beginPath(); miniMapCtx.arc(75,75,73,0,Math.PI*2); miniMapCtx.stroke();
-  }
-
   function drawDirectionIndicators() {
+    if (!game.active) return; // pas de fleches sur l'ecran titre
     for(const e of world.enemies) {
       if(!e.visible) continue;
       const sp = worldToScreen(e.x, e.y);
@@ -1599,15 +1667,16 @@ const hero = {
     canvas.height=Math.floor(view.h*view.dpr);
     canvas.style.width=view.w+"px"; canvas.style.height=view.h+"px";
     ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+    resizeLight();
   }
 
   function resetState() {
     for(const k in world) if (Array.isArray(world[k])) world[k].length=0;
     world.loadedChunks.clear(); // Map, pas un tableau : vidage explicite necessaire
     Object.assign(game, {
-      active:true, paused:false, score:0, points:0, wave:1, elapsed:0, elapsedSec:0,
+      active:true, paused:false, score:0, displayScore:0, points:0, wave:1, elapsed:0, elapsedSec:0,
       spawnClock:0, trauma:0, combo:0, comboTimer:0, maxCombo:0,
-      hitStop:0, flashRed:0, flashWhite:0,
+      hitStop:0, flashRed:0, flashWhite:0, muzzle:0,
       multiKillTimer:0, multiKillCount:0, saturation:1.0,
       currentWeapon:0, chargeLevel:0, boss:null, lastBossWave:0,
       totalKills:0, startTime:Date.now(), lastProgressUpdate:0,
@@ -1619,6 +1688,7 @@ const hero = {
       fogDensity: 0.1,
       heroDying: false, heroDeathTimer: 0, heroDeathPos: null, heroDeathAngle: 0,
       objectsDestroyedThisRun: 0,
+      reviveUsed: false, runFinalized: false, xpThisRun: 0, xpDoubled: false,
       unlockedWeapons: new Set([0]), ammo: [Infinity, 0, 0, 0], ammoMax: [Infinity, 0, 0, 0],
       destroyedBuildings: new Set()
     });
@@ -1642,7 +1712,6 @@ const hero = {
     Object.assign(camera, { x:0, y:0, zoom:1, targetZoom:1, rotation:0, targetRotation:0 });
     makeCity();
     generateEnvironment();
-    ui.overlay.classList.remove('active');
     // Vide aussi le contenu (pas seulement la classe .active) : sinon les
     // boutons du dernier menu affiche (START/PROGRESSION, PLAY AGAIN...)
     // restent dans le DOM avec leurs ecouteurs de clic attaches. Comme les
@@ -1653,6 +1722,9 @@ const hero = {
     // un bouton invisible et rouvrir le menu, ce qui ressemblait a un
     // redemarrage impromptu du jeu.
     ui.overlay.innerHTML = '';
+    ui.overlay.className = '';
+    document.body.classList.remove('in-menu');
+    clearParticles();
     ui.bossBar.classList.remove('active');
     updateWeaponUI(); syncHud();
   }
@@ -2272,8 +2344,8 @@ const hero = {
       // Impacts de balle deja existants sur ce batiment : les detacher
       // n'est pas necessaire (ils sont indexes par position, pas par
       // batiment), ils resteront simplement au sol sur les gravats.
-      burst(b.x, b.y, '#3a362e', 40);
-      burst(b.x, b.y, '#8a8072', 25);
+      burst(b.x, b.y, '#3a362e', 40, PFX_SOLID);
+      burst(b.x, b.y, '#8a8072', 25, PFX_SOLID);
       createBuildingRubble(b);
       playSound('explosion');
       game.trauma = Math.max(game.trauma, 22);
@@ -2346,7 +2418,7 @@ const hero = {
         burst(x, y, '#ffaa44', 5);
         if (v.hp <= 0) {
           burst(v.x, v.y, '#ff6600', 25);
-          burst(v.x, v.y, '#333333', 15);
+          burst(v.x, v.y, '#333333', 15, PFX_SOLID);
           playSound('explosion');
           game.trauma = Math.max(game.trauma, 10);
           game.objectsDestroyedThisRun++;
@@ -2397,7 +2469,7 @@ const hero = {
         if (l.hp <= 0) {
           l.broken = true;
           burst(l.x, l.y, '#ffdd88', 20);
-          burst(l.x, l.y, '#888888', 10);
+          burst(l.x, l.y, '#888888', 10, PFX_SOLID);
           playSound('destroy');
           game.trauma = Math.max(game.trauma, 6);
           game.objectsDestroyedThisRun++;
@@ -2414,6 +2486,7 @@ const hero = {
 
   function start() {
     if(audioCtx.state==='suspended') audioCtx.resume();
+    stopAttract();
     cancelAnimationFrame(game.raf);
     resetState();
     game.lastTime=performance.now();
@@ -2423,8 +2496,10 @@ const hero = {
 
   function frame(now) {
     if(!game.active) return;
-    let dt=Math.min((now-game.lastTime)/16.6667,2.2);
+    const rawDt=(now-game.lastTime)/16.6667;
+    let dt=Math.min(rawDt,2.2);
     game.lastTime=now;
+    if(rawDt<10) updateQuality(rawDt);
     // Pause : on continue de planifier requestAnimationFrame (pour reprendre
     // instantanement sans a-coup) mais on saute totalement simulate() -
     // la scene reste figee, seul l'overlay de pause est visible par-dessus.
@@ -2511,7 +2586,8 @@ const hero = {
     updatePickups(realSec);
     updateGibs(dt, realSec);
     updateFloatingTexts(dt); updateOrbitParticles(dt); updateDashTrails(dt);
-    updateExplosions(dt); updateMoveTrails(dt); updateObstacles(dt);
+    updateExplosions(sec); updateShockwaves(sec); updateMoveTrails(dt); updateObstacles(dt);
+    if(game.muzzle>0) game.muzzle-=realSec;
     updateComboBar(); updateBossBar();
 
     game.score+=dt;
@@ -2911,7 +2987,7 @@ const hero = {
     game.heroDeathPos = { x: hero.x, y: hero.y };
     game.heroDeathAngle = hero.aim;
     game.trauma = Math.max(game.trauma, 25);
-    burst(hero.x, hero.y, '#ff0000', 30);
+    burst(hero.x, hero.y, '#b0101c', 30, PFX_SOLID);
     createBloodSplat(hero.x, hero.y, 3, game.heroDeathAngle);
   }
 
@@ -2950,7 +3026,10 @@ const hero = {
         explosive: w.explosive||false, blastRadius: w.blastRadius||0, blastDamage: w.blastDamage||0
       });
     }
-    burst(hero.x+Math.cos(hero.aim)*25,hero.y+Math.sin(hero.aim)*25,w.bulletColor,8);
+    sparks(hero.x+Math.cos(hero.aim)*30,hero.y+Math.sin(hero.aim)*30,hero.aim,game.currentWeapon===2?2:6,w.bulletColor,0.35,9);
+    game.muzzle = 0.06;
+    // Recul ressenti propre a chaque arme (le pistolet ne secoue pas l'ecran).
+    if (w.kick) game.trauma = Math.max(game.trauma, w.kick);
     const sa=hero.aim+Math.PI/2+rand(-0.3,0.3);
     world.shellCasings.push({x:hero.x+Math.cos(hero.aim)*10,y:hero.y+Math.sin(hero.aim)*10,vx:Math.cos(sa)*rand(2,4),vy:Math.sin(sa)*rand(2,4),rotation:0,rotSpeed:rand(-0.3,0.3),life:3});
     game.chargeLevel=0; input.pointer.chargeTime=0;
@@ -3024,7 +3103,7 @@ const hero = {
       s.x+=s.vx*dt; s.y+=s.vy*dt; s.life-=dt;
       if(s.life<=0||collidesBuilding(s.x,s.y,3)) {
         if(collidesBuilding(s.x,s.y,3)) {
-          burst(s.x,s.y,"#ffaa00",6);
+          sparks(s.x,s.y,Math.atan2(s.vy,s.vx)+Math.PI,6,"#ffcf6b");
           createBuildingImpact(s.x, s.y, Math.atan2(s.vy,s.vx));
           if (s.explosive) createExplosion(s.x, s.y, s.blastRadius, s.blastDamage);
         }
@@ -3065,12 +3144,14 @@ const hero = {
         const bloodColor = ENEMY[e.kind].bloodColor || '#8b0000';
         spurtBlood(s.x, s.y, hitAngle, 1.2, bloodColor);
         createBloodSplat(e.x,e.y,1.5,hitAngle,bloodColor); playSound('splat');
-        burst(s.x,s.y,bloodColor,8);
+        burst(s.x,s.y,bloodColor,8,PFX_SOLID);
 
-        if (isCrit) {
+        sparks(s.x, s.y, hitAngle + Math.PI, 3, '#fff2c4', 0.7, 6);
+        // Chiffre de degats flottant (plafonne pour ne pas saturer l'ecran au minigun).
+        if (e.hp > 0 && world.floatingTexts.length < 28) {
           world.floatingTexts.push({
-            x: e.x, y: e.y - 20, text: 'CRIT!', life: 0.8, maxLife: 0.8,
-            color: '#ffff00', size: 24, bounce: 1, vy: -2
+            x: e.x + rand(-8, 8), y: e.y - e.radius, text: String(Math.max(1, Math.round(dmg * 10))) + (isCrit ? '!' : ''),
+            life: 0.6, maxLife: 0.6, color: isCrit ? '#ffe45c' : '#ffffff', size: isCrit ? 20 : 14, bounce: isCrit ? 1 : 0.4, vy: -1.6
           });
         }
 
@@ -3144,8 +3225,10 @@ const hero = {
     if (e.isBoss) updateQuestProgress('boss', 1);
     if (!game.tookDamageThisRun) updateQuestProgress('no_damage', 1);
 
-    game.hitStop=e.isBoss?10:3;
-    game.flashWhite=e.isBoss?0.4:0.15;
+    // Arret sur image proportionne a la cible (40 a 160 ms sur les gros).
+    game.hitStop = e.isBoss ? 10 : (e.kind === 'titan' ? 6 : (e.kind === 'brute' ? 4 : 1.5));
+    game.flashWhite = e.isBoss ? 0.4 : (e.radius >= 25 ? 0.12 : 0.05);
+    if (e.isBoss || e.radius >= 25) bumpScore();
     // Trauma (camera shake) reduit sur un kill normal : avant, 12 minimum
     // par kill avec une decroissance lente donnait un tremblement quasi
     // permanent des que plusieurs ennemis mouraient rapprochees (combo dense),
@@ -3161,11 +3244,11 @@ const hero = {
     // l'autre dans la meme ligne du HUD.
     if(game.multiKillCount>=2) showMultiKill(game.multiKillCount);
     else if(game.combo>1) {
+      // Le compteur de combo est deja affiche dans la bande haute : son seul ici.
       playSound('combo',1+game.combo*0.1);
-      showHudKillFeed(`x${game.combo} COMBO!`, 'combo');
     }
     const deathBloodColor = ENEMY[e.kind].bloodColor || '#8b0000';
-    burst(e.x,e.y,deathBloodColor,e.isBoss?80:(e.kind==="titan"?40:20));
+    burst(e.x,e.y,deathBloodColor,e.isBoss?80:(e.kind==="titan"?40:20),PFX_SOLID);
     // Jet de sang du coup fatal : oriente dans l'axe du tir (killAngle) avec
     // un leger etalement autour, plutot qu'aleatoire dans toutes les
     // directions - on doit pouvoir lire "il a ete tue en tirant depuis la".
@@ -3180,7 +3263,7 @@ const hero = {
     // ces morceaux restent visibles plus longtemps pour un gore qui persiste
     // vraiment dans le decor, pas juste une flaque qui s'efface vite.
     createGibs(e.x, e.y, ENEMY[e.kind].color, e.isBoss?6:(e.kind==="titan"?4:2), baseAngle);
-    world.floatingTexts.push({x:e.x,y:e.y,text:hs?`HEADSHOT! +${pts}`:`+${pts}`,life:1.5,maxLife:1.5,color:hs?"#ffff00":ENEMY[e.kind].color,size:hs?28:(20+game.combo*2),bounce:1,vy:-2});
+    world.floatingTexts.push({x:e.x,y:e.y,text:hs?`HEADSHOT! +${pts}`:`+${pts}`,life:1.5,maxLife:1.5,color:hs?"#ffe45c":(ENEMY_LOOK[e.kind]||ENEMY_LOOK.normal).neon,size:hs?18:Math.min(24,15+game.combo),bounce:1,vy:-2});
     maybeDropPickup(e.x, e.y);
     if(e.explosive) createExplosion(e.x,e.y,100,30);
     if(e.splitter) {
@@ -3343,7 +3426,9 @@ const hero = {
   function createExplosion(x,y,radius,damage) {
     playSound('explosion'); game.trauma=Math.max(game.trauma,20); game.flashWhite=0.3;
     world.explosions.push({x,y,radius:0,maxRadius:radius,life:0.5,maxLife:0.5});
+    world.shockwaves.push({x,y,maxRadius:radius*1.35,life:0.45,maxLife:0.45,color:'#ffb02e'});
     burst(x,y,"#ff6600",40); burst(x,y,"#ffff00",20);
+    sparks(x,y,0,18,'#ffe7a0',Math.PI,11);
     // Itere sur une copie (snapshot) plutot que world.enemies directement :
     // un ennemi explosif touche ici peut mourir et declencher sa propre
     // createExplosion() en cascade, qui splice world.enemies pendant qu'on
@@ -3545,8 +3630,7 @@ const hero = {
   // Jet de sang ejecte avec velocite, dans la direction de l'impact (angle du
   // tir) plutot qu'une simple tache statique posee sur place. createBloodSplat
   // reste utilisee pour la flaque au sol qui persiste ; celle-ci ajoute les
-  // particules qui "giclent" au moment du coup, en reutilisant world.particles
-  // (meme systeme que burst(), donc aucun cout de rendu supplementaire).
+  // particules qui "giclent" au moment du coup (meme pool que burst()).
   function spurtBlood(x, y, angle, scale=1, color='#8b0000') {
     const n = 5 + Math.floor(scale*4);
     for (let i=0;i<n;i++) {
@@ -3554,17 +3638,14 @@ const hero = {
       // lit clairement comme "ejecte par le coup", pas comme une explosion isotrope.
       const a = angle + rand(-0.5, 0.5);
       const sp = rand(2, 6) * scale;
-      world.particles.push({
-        x, y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp,
-        life: rand(15,35), size: rand(1.5, 3.5)*scale, color
-      });
+      spawnParticle(x, y, Math.cos(a)*sp, Math.sin(a)*sp, rand(15,35), rand(1.5, 3.5)*scale, color, PFX_SOLID);
     }
   }
 
   function updateBloodTrails(dt){for(let i=world.bloodTrails.length-1;i>=0;i--){world.bloodTrails[i].life-=dt;if(world.bloodTrails[i].life<=0)world.bloodTrails.splice(i,1);}}
   function updateBloodSplats(dt){for(let i=world.bloodSplats.length-1;i>=0;i--){world.bloodSplats[i].life-=dt;if(world.bloodSplats[i].life<=0)world.bloodSplats.splice(i,1);}}
   function updateShellCasings(dt){for(let i=world.shellCasings.length-1;i>=0;i--){const c=world.shellCasings[i];c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=0.95;c.vy*=0.95;c.rotation+=c.rotSpeed*dt;c.life-=dt;if(c.life<=0)world.shellCasings.splice(i,1);}}
-  function updateFloatingTexts(dt){for(let i=world.floatingTexts.length-1;i>=0;i--){const t=world.floatingTexts[i];t.y+=t.vy*dt;t.vy-=0.1*dt;t.life-=dt;if(t.bounce>0){t.bounce-=dt*3;if(t.bounce<0)t.bounce=0;}if(t.life<=0)world.floatingTexts.splice(i,1);}}
+  function updateFloatingTexts(dt){for(let i=world.floatingTexts.length-1;i>=0;i--){const t=world.floatingTexts[i];t.y+=t.vy*dt;t.vy-=0.1*dt;t.life-=dt/60;if(t.bounce>0){t.bounce-=dt/60*3;if(t.bounce<0)t.bounce=0;}if(t.life<=0)world.floatingTexts.splice(i,1);}}
   // Particules orbitales ("confettis") autour du heros a partir de combo 5 :
   // coupees au-dela de combo 25 (au lieu de continuer a grossir sans fin
   // avec le combo), pour eviter que l'effet ne sature l'ecran et ne geen
@@ -3575,6 +3656,7 @@ const hero = {
   // render(), mais ne pousse plus jamais rien dans world.orbitParticles.
   function updateOrbitParticles(dt){ world.orbitParticles.length=0; }
   function updateDashTrails(dt){for(let i=world.dashTrails.length-1;i>=0;i--){world.dashTrails[i].life-=dt;if(world.dashTrails[i].life<=0)world.dashTrails.splice(i,1);}}
+  // dt en secondes (avant : en images, l'explosion ne durait qu'une frame).
   function updateExplosions(dt){for(let i=world.explosions.length-1;i>=0;i--){const e=world.explosions[i];e.life-=dt;e.radius=e.maxRadius*(1-e.life/e.maxLife);if(e.life<=0)world.explosions.splice(i,1);}}
   function updateMoveTrails(dt){for(let i=world.moveTrails.length-1;i>=0;i--){world.moveTrails[i].life-=dt;if(world.moveTrails[i].life<=0)world.moveTrails.splice(i,1);}}
 
@@ -3588,55 +3670,375 @@ const hero = {
     }
   }
 
-  function burst(x,y,color,count){for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,sp=rand(1,5);world.particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rand(20,50),size:rand(1,5),color});}}
-  function updateParticles(dt){for(const p of world.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(0.95,dt);p.vy*=Math.pow(0.95,dt);p.life-=dt;}world.particles=world.particles.filter(p=>p.life>0);}
+  // ===== PARTICULES (pool fixe, DZ-5) =====
+  // Objets crees une seule fois et reutilises en anneau : aucune allocation
+  // pendant les combos. Trois rendus : eclats lumineux (composition
+  // additive), etincelles etirees dans l'axe de leur vitesse, sang et
+  // gravats (opaques).
+  const PFX_GLOW = 0, PFX_SPARK = 1, PFX_SOLID = 2;
+  const PARTICLE_MAX = 700;
+  const particlePool = Array.from({ length: PARTICLE_MAX }, () => ({ x:0, y:0, vx:0, vy:0, life:0, maxLife:1, size:1, color:'#fff', kind:0 }));
+  let particleCursor = 0;
+  function spawnParticle(x, y, vx, vy, life, size, color, kind) {
+    const p = particlePool[particleCursor];
+    particleCursor = (particleCursor + 1) % PARTICLE_MAX;
+    p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = life; p.maxLife = life;
+    p.size = size; p.color = color; p.kind = kind;
+  }
+  function clearParticles() { for (const p of particlePool) p.life = 0; }
+  // Moins de particules en qualite reduite (voir quality).
+  function particleBudget(count) { return quality.level === 0 ? Math.ceil(count * 0.4) : (quality.level === 1 ? Math.ceil(count * 0.7) : count); }
+  function burst(x, y, color, count, kind = PFX_GLOW) {
+    const n = particleBudget(count);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = rand(1, 5);
+      spawnParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rand(20, 50), rand(1, 4.5), color, kind);
+    }
+  }
+  // Etincelles d'impact projetees dans un cone autour de l'angle donne.
+  function sparks(x, y, angle, count, color, spread = 0.9, speed = 7) {
+    const n = particleBudget(count);
+    for (let i = 0; i < n; i++) {
+      const a = angle + rand(-spread, spread), sp = rand(speed * 0.5, speed);
+      spawnParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rand(8, 18), rand(1, 2), color, PFX_SPARK);
+    }
+  }
+  function updateParticles(dt) {
+    const drag = Math.pow(0.93, dt);
+    for (const p of particlePool) {
+      if (p.life <= 0) continue;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= drag; p.vy *= drag;
+      p.life -= dt;
+    }
+  }
+
+  // ===== QUALITE AUTOMATIQUE ET MOUVEMENTS REDUITS =====
+  // 2 = complete, 1 = reduite, 0 = minimale. On descend d'un cran apres
+  // environ 2 s passees sous ~43 images/s (jamais de remontee, pour ne pas
+  // osciller) : moins de particules, eclairage en plus basse resolution,
+  // brume coupee.
+  const quality = { level: 2, slowFrames: 0 };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Facteur applique aux tremblements et flashs d'ecran.
+  const FX = reduceMotion ? 0.35 : 1;
+  function updateQuality(dt) {
+    if (dt > 1.4) quality.slowFrames += dt; else quality.slowFrames = Math.max(0, quality.slowFrames - dt * 0.5);
+    if (quality.slowFrames > 120 && quality.level > 0) {
+      quality.level--; quality.slowFrames = 0; resizeLight();
+    }
+  }
+
+  // ===== ECLAIRAGE DE LA VILLE (DZ-3) =====
+  // Calque d'obscurite en basse resolution, perce (destination-out) par la
+  // lampe-torche du heros, son halo, les lampadaires, les enseignes neon, les
+  // flashs de tir et les explosions. Il est pose apres le decor et avant les
+  // personnages : la ville reste sombre et inquietante, mais heros, zombies et
+  // projectiles restent toujours lisibles.
+  const light = { canvas: document.createElement('canvas'), ctx: null, scale: 0.5 };
+  light.ctx = light.canvas.getContext('2d');
+  // Tache de lumiere pre-calculee (degrade radial blanc -> transparent),
+  // redessinee a l'echelle : bien moins couteux qu'un degrade par lumiere.
+  const lightSprite = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    return c;
+  })();
+  function resizeLight() {
+    light.scale = quality.level === 2 ? 0.5 : 0.33;
+    light.canvas.width = Math.max(1, Math.ceil(view.w * light.scale));
+    light.canvas.height = Math.max(1, Math.ceil(view.h * light.scale));
+  }
+  function punchLight(L, x, y, radius, alpha) {
+    if (alpha <= 0.01) return;
+    L.globalAlpha = Math.min(1, alpha);
+    L.drawImage(lightSprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+  // Obscurite de base selon le theme de carte, plus profonde au fil des vagues.
+  function darknessLevel() {
+    const theme = getCurrentTheme().id;
+    const base = theme === 'fog' ? 0.42 : (theme === 'neon' ? 0.5 : 0.6);
+    return Math.min(0.72, base + game.wave * 0.006) * (1 - Math.min(0.85, game.lightningFlash));
+  }
+  function drawLighting(shakeX, shakeY) {
+    const L = light.ctx, sc = light.scale;
+    L.setTransform(1, 0, 0, 1, 0, 0);
+    L.globalCompositeOperation = 'source-over';
+    L.globalAlpha = 1;
+    L.clearRect(0, 0, light.canvas.width, light.canvas.height);
+    L.fillStyle = `rgba(3,5,12,${darknessLevel()})`;
+    L.fillRect(0, 0, light.canvas.width, light.canvas.height);
+    // Meme transformation camera que render(), a l'echelle du calque.
+    L.setTransform(sc, 0, 0, sc, 0, 0);
+    L.translate(view.w / 2, view.h / 2);
+    L.rotate(camera.rotation);
+    L.scale(camera.zoom, camera.zoom);
+    L.translate(shakeX - view.w / 2, shakeY - view.h / 2);
+    L.globalCompositeOperation = 'destination-out';
+
+    const hp = worldToScreen(game.heroDying ? game.heroDeathPos.x : hero.x, game.heroDying ? game.heroDeathPos.y : hero.y);
+    punchLight(L, hp.x, hp.y, 150, 0.95);
+    if (!game.heroDying || !game.active) drawFlashlight(L, hp);
+
+    for (const l of world.streetLights) {
+      if (l.broken) continue;
+      const p = worldToScreen(l.x, l.y);
+      const rad = l.radius * 2.3;
+      if (p.x < -rad || p.x > view.w + rad || p.y < -rad || p.y > view.h + rad) continue;
+      const flicker = 0.75 + Math.sin(game.elapsed * l.flickerSpeed * 0.05 + l.flicker) * 0.15;
+      punchLight(L, p.x, p.y, rad, 0.85 * flicker);
+    }
+    for (const b of world.buildings) {
+      const sign = neonSignOf(b);
+      if (!sign || !sign.on) continue;
+      const p = worldToScreen(b.x + sign.cx, b.y + sign.cy);
+      if (p.x < -120 || p.x > view.w + 120 || p.y < -120 || p.y > view.h + 120) continue;
+      punchLight(L, p.x, p.y, 95, 0.6);
+    }
+    if (game.muzzle > 0) {
+      const m = muzzlePoint();
+      punchLight(L, m.x, m.y, 110 + (game.currentWeapon === 3 ? 60 : 0), game.muzzle / 0.06);
+    }
+    for (const e of world.explosions) {
+      const p = worldToScreen(e.x, e.y);
+      punchLight(L, p.x, p.y, e.maxRadius * 2.2, e.life / e.maxLife + 0.2);
+    }
+    for (const s of world.shots) {
+      if (!s.explosive) continue;
+      const p = worldToScreen(s.x, s.y);
+      punchLight(L, p.x, p.y, 60, 0.7);
+    }
+    for (const s of world.enemyShots) {
+      const p = worldToScreen(s.x, s.y);
+      punchLight(L, p.x, p.y, 36, 0.6);
+    }
+    for (const pk of world.pickups) {
+      const p = worldToScreen(pk.x, pk.y);
+      punchLight(L, p.x, p.y, 46, 0.55);
+    }
+
+    L.globalCompositeOperation = 'source-over';
+    L.globalAlpha = 1;
+    ctx.save();
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    ctx.drawImage(light.canvas, 0, 0, view.w, view.h);
+    ctx.restore();
+  }
+  // Cone de lampe-torche dans la direction du regard du heros.
+  function drawFlashlight(L, hp) {
+    const len = 380, half = 0.44;
+    L.save();
+    L.translate(hp.x, hp.y);
+    L.rotate(hero.visualAngle);
+    const g = L.createRadialGradient(0, 0, 10, 0, 0, len);
+    g.addColorStop(0, 'rgba(0,0,0,0.95)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.6)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    L.fillStyle = g;
+    L.globalAlpha = 1;
+    L.beginPath(); L.moveTo(0, 0); L.arc(0, 0, len, -half, half); L.closePath(); L.fill();
+    L.restore();
+  }
+  // Teinte chaude du cone, posee par-dessus le calque d'obscurite.
+  function drawFlashlightTint() {
+    if (game.heroDying) return;
+    const hp = worldToScreen(hero.x, hero.y);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(hp.x, hp.y);
+    ctx.rotate(hero.visualAngle);
+    const g = ctx.createRadialGradient(0, 0, 20, 0, 0, 360);
+    g.addColorStop(0, 'rgba(255,236,190,0.10)');
+    g.addColorStop(1, 'rgba(255,236,190,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 360, -0.44, 0.44); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ===== ENSEIGNES NEON SUR LES TOITS =====
+  // Environ un batiment sur trois porte une enseigne le long d'un de ses bords.
+  // Tiree d'un hachage de sa position : stable quand le quartier est recharge.
+  const NEON_COLORS = ['#ff3b4e', '#3df0ff', '#ff4fd8', '#ffb02e', '#a3ff3b'];
+  function hash2(x, y) { const v = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return v - Math.floor(v); }
+  function neonSignOf(b) {
+    if (b.neonSign === undefined) {
+      const h = hash2(b.x, b.y);
+      if (h > 0.34) { b.neonSign = null; return null; }
+      const side = Math.floor(hash2(b.y, b.x) * 4);
+      const frac = 0.35 + hash2(b.x + 7, b.y) * 0.35;
+      const horiz = side < 2;
+      const len = (horiz ? b.w : b.h) * frac;
+      const inset = 6;
+      const cx = horiz ? 0 : (side === 2 ? -b.w / 2 + inset : b.w / 2 - inset);
+      const cy = horiz ? (side === 0 ? -b.h / 2 + inset : b.h / 2 - inset) : 0;
+      b.neonSign = {
+        cx, cy, horiz, len, on: true,
+        color: NEON_COLORS[Math.floor(hash2(b.x + 3, b.y + 5) * NEON_COLORS.length)],
+        flickery: hash2(b.x + 11, b.y + 2) < 0.3, seed: h * 100
+      };
+    }
+    return b.neonSign;
+  }
+  function drawNeonSigns() {
+    ctx.lineCap = 'round';
+    for (const b of world.buildings) {
+      const sign = neonSignOf(b);
+      if (!sign) continue;
+      const p = worldToScreen(b.x + sign.cx, b.y + sign.cy);
+      if (p.x < -200 || p.x > view.w + 200 || p.y < -200 || p.y > view.h + 200) continue;
+      // Certaines enseignes gresillent (coupures breves et irregulieres).
+      sign.on = !sign.flickery || Math.sin(game.elapsed * 0.09 + sign.seed) > -0.85 || Math.random() < 0.5;
+      if (!sign.on) continue;
+      const hl = sign.len / 2;
+      ctx.beginPath();
+      if (sign.horiz) { ctx.moveTo(p.x - hl, p.y); ctx.lineTo(p.x + hl, p.y); }
+      else { ctx.moveTo(p.x, p.y - hl); ctx.lineTo(p.x, p.y + hl); }
+      neonStroke(sign.color, 2.4);
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 0.8; ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+
+  // ===== BRUME ET PLUIE =====
+  // Quelques nappes de brume tres legeres qui derivent lentement (coupees en
+  // qualite minimale).
+  const mist = Array.from({ length: 6 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 0.35 + Math.random() * 0.3, v: 0.00012 + i * 0.00004 }));
+  function drawMist() {
+    if (quality.level === 0) return;
+    ctx.save();
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    const span = Math.max(view.w, view.h);
+    for (const m of mist) {
+      const x = (((m.x + game.elapsed * m.v - camera.x / 4000) % 1) + 1) % 1 * (view.w + span) - span / 2;
+      const y = (((m.y - camera.y / 4000) % 1) + 1) % 1 * (view.h + span) - span / 2;
+      ctx.globalAlpha = 0.06;
+      ctx.drawImage(mistSprite, x - span * m.r, y - span * m.r, span * m.r * 2, span * m.r * 2);
+    }
+    ctx.restore();
+  }
+  const mistSprite = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(150,170,210,1)');
+    grad.addColorStop(1, 'rgba(150,170,210,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+    return c;
+  })();
+
+  // ===== FLASH DE TIR ET ONDES DE CHOC (DZ-5) =====
+  // Bout du canon de l'arme equipee, en coordonnees ecran.
+  function muzzlePoint() {
+    const reach = [44, 50, 54, 58][game.currentWeapon] || 44;
+    return worldToScreen(hero.x + Math.cos(hero.visualAngle) * reach, hero.y + Math.sin(hero.visualAngle) * reach);
+  }
+  function drawMuzzleFlash() {
+    if (game.muzzle <= 0 || game.heroDying) return;
+    const m = muzzlePoint();
+    const k = game.muzzle / 0.06;
+    const size = (game.currentWeapon === 3 ? 26 : (game.currentWeapon === 1 ? 20 : 14)) * (0.7 + k * 0.5);
+    const color = WEAPONS[game.currentWeapon].bulletColor;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(m.x, m.y);
+    ctx.rotate(hero.visualAngle);
+    ctx.globalAlpha = k;
+    ctx.drawImage(glowSprite(color), -size, -size, size * 2, size * 2);
+    ctx.fillStyle = '#fff6d0';
+    ctx.beginPath();
+    ctx.moveTo(size * 1.3, 0); ctx.lineTo(size * 0.2, size * 0.28); ctx.lineTo(-size * 0.1, 0); ctx.lineTo(size * 0.2, -size * 0.28);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // Sprites de halo colores, mis en cache par couleur.
+  const glowCache = new Map();
+  function glowSprite(color) {
+    let c = glowCache.get(color);
+    if (c) return c;
+    c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.25, color);
+    grad.addColorStop(1, hexToRgba(color, 0));
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    glowCache.set(color, c);
+    return c;
+  }
+  function updateShockwaves(dt) {
+    for (let i = world.shockwaves.length - 1; i >= 0; i--) {
+      const w = world.shockwaves[i];
+      w.life -= dt;
+      if (w.life <= 0) world.shockwaves.splice(i, 1);
+    }
+  }
+  function drawShockwaves() {
+    for (const w of world.shockwaves) {
+      const p = worldToScreen(w.x, w.y);
+      const t = 1 - w.life / w.maxLife;
+      ctx.beginPath(); ctx.arc(p.x, p.y, w.maxRadius * (0.2 + t * 0.8), 0, Math.PI * 2);
+      neonStroke(hexToRgba(w.color, (1 - t) * 0.9), 3 * (1 - t) + 1);
+    }
+  }
 
   function render() {
     ctx.save();
     const theme = getCurrentTheme();
     ctx.fillStyle = theme.bg; ctx.fillRect(0,0,view.w,view.h);
 
+    // Tremblement proportionne au trauma, attenue si l'OS demande moins de mouvement.
+    let shakeX = 0, shakeY = 0;
+    if (game.trauma > 2) {
+      const amp = game.trauma / 3 * FX;
+      shakeX = rand(-amp, amp); shakeY = rand(-amp, amp);
+    }
     ctx.translate(view.w/2, view.h/2);
     ctx.rotate(camera.rotation);
     ctx.scale(camera.zoom, camera.zoom);
-    if(game.trauma>2) ctx.translate(rand(-game.trauma/3,game.trauma/3),rand(-game.trauma/3,game.trauma/3));
-    ctx.translate(-view.w/2, -view.h/2);
+    ctx.translate(shakeX - view.w/2, shakeY - view.h/2);
 
+    // Decor (assombri ensuite par le calque d'eclairage)
     drawGround(theme);
     drawGroundCracks();
-    // drawRoadMarkings/drawCrosswalks/drawTrafficLights retires a la demande
-    // (marquage au sol et feux juges "degueulasses" visuellement) : les
-    // donnees restent generees par chunk (au cas ou on veuille les
-    // reactiver plus tard) mais ne sont plus dessinees du tout.
     drawPuddles();
-    drawStreetLightGlow(); // NEW: Light pools on ground
+    drawStreetLightGlow();
     drawBloodSplats(false); drawBloodTrails();
     drawGibs();
-    drawBenches(); // parc : au sol, sous les arbres/batiments
+    drawBenches();
     drawBuildingRubble();
     drawBuildings();
-    drawBuildingImpacts(); // par-dessus les batiments : marques de balles persistantes
-    drawTrees(); // dessines apres les batiments : peuvent depasser devant si un peu plus bas a l'ecran
-    drawVehicles(); // NEW
-    drawDestructibles(); // NEW
-    // Flaques de sang proches d'un vehicule/destructible : dessinees
-    // par-dessus ces obstacles, pour que le sang reste visible meme quand un
-    // kill s'est produit contre une voiture ou un element de decor plutot
-    // que d'etre cache dessous.
+    drawBuildingImpacts();
+    drawTrees();
+    drawVehicles();
+    drawDestructibles();
     drawBloodSplats(true);
-    drawShellCasings(); drawExplosions(); drawMoveTrails(); drawShots(); drawEnemyShots();
+    drawShellCasings();
+
+    drawLighting(shakeX, shakeY);
+    drawFlashlightTint();
+
+    // Elements lumineux et personnages, toujours lisibles
+    drawNeonSigns();
+    drawExplosions(); drawShockwaves(); drawMoveTrails(); drawShots(); drawEnemyShots();
     drawPickups();
     drawEnemies(); drawDashTrails();
     drawHero();
+    drawMuzzleFlash();
     drawOrbitParticles();
     drawParticles(); drawFloatingTexts(); drawChargeIndicator();
     drawDirectionIndicators();
-    drawRain(); // NEW
-    drawLightningStrike(); // NEW
-    drawFog(); // NEW
+    drawRain();
+    drawLightningStrike();
+    drawFog();
     drawScreenEffects(); drawComboBorderGlow();
 
     ctx.restore();
+    drawMist();
     drawVignette(); // en coordonnees ecran fixes (apres restore), pour ne pas tourner/zoomer avec la camera
   }
 
@@ -4317,178 +4719,285 @@ const hero = {
   function drawShots(){for(const s of world.shots){if(s.trail.length>1){ctx.strokeStyle=s.color+'99';ctx.lineWidth=s.size*0.8;ctx.beginPath();const f=worldToScreen(s.trail[0].x,s.trail[0].y);ctx.moveTo(f.x,f.y);for(let i=1;i<s.trail.length;i++){const t=worldToScreen(s.trail[i].x,s.trail[i].y);ctx.lineTo(t.x,t.y);}ctx.stroke();}const p=worldToScreen(s.x,s.y);ctx.shadowBlur=14;ctx.shadowColor=s.color;ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(p.x,p.y,s.size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}}
   function drawDashTrails(){for(const t of world.dashTrails){const p=worldToScreen(t.x,t.y),a=t.life/t.maxLife;ctx.fillStyle=`rgba(255,255,255,${a*0.5})`;ctx.beginPath();ctx.arc(p.x,p.y,hero.radius*a,0,Math.PI*2);ctx.fill();}}
 
-  // UPDATED: Hero with smooth rotation, recoil, damage flash, death animation
-  // Hero : avant, un simple cercle uni + un rectangle noir pour l'arme. On
-  // ajoute une ombre au sol, une silhouette a deux tons (corps + tete
-  // distincts) et une arme avec crosse/canon/poignee pour lire une vraie
-  // forme de personnage plutot qu'un pion abstrait.
+  // ===== PERSONNAGES DESSINES EN CODE (DZ-2) =====
+  // Heros et ennemis vus de dessus, sans aucune image : corps sombre, contour
+  // neon propre a chaque type (lisible sur l'asphalte), jambes et bras animes
+  // par une marche procedurale, flash blanc a l'impact. Convention locale :
+  // l'avant du personnage pointe vers +x (le repere est tourne vers sa cible).
+  const ENEMY_LOOK = {
+    normal:     { neon:'#ff3b4e', body:'#2a1218', head:'#6f8a58', rx:0.66, ry:0.9 },
+    runner:     { neon:'#ffb02e', body:'#2b1c0a', head:'#8a8f4e', rx:0.5,  ry:0.78 },
+    brute:      { neon:'#ff6a2e', body:'#2c120b', head:'#5e7a48', rx:0.82, ry:1.02 },
+    titan:      { neon:'#c25bff', body:'#1e0f2c', head:'#4f3f6a', rx:0.86, ry:1.04 },
+    exploder:   { neon:'#ffe14d', body:'#3a2c07', head:'#8c8a3a', rx:0.86, ry:0.86 },
+    splitter:   { neon:'#ff4fd8', body:'#2a0c27', head:'#7a4f74', rx:0.74, ry:0.92 },
+    teleporter: { neon:'#3df0ff', body:'#071f27', head:'#3f7f8a', rx:0.6,  ry:0.86 },
+    spitter:    { neon:'#58ff7a', body:'#0e2614', head:'#4f9a5a', rx:0.66, ry:0.9 },
+    boss:       { neon:'#ff1f3d', body:'#24070c', head:'#6a1622', rx:0.8,  ry:1.0 }
+  };
+  const HERO_RING = '#3df0ff';
+
+  // Contour neon en deux passes (halo large et transparent, puis trait net) :
+  // donne l'effet lumineux sans shadowBlur, trop couteux sur mobile avec des
+  // dizaines de personnages a l'ecran.
+  function neonStroke(color, width) {
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.28; ctx.lineWidth = width * 3.2; ctx.stroke();
+    ctx.globalAlpha = 1;    ctx.lineWidth = width;       ctx.stroke();
+  }
+  function limb(x0, y0, x1, y1, width, color) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  }
+
   function drawHero() {
     const skin = getCurrentSkin();
+    const neon = skin.id === 'default' ? HERO_RING : skin.color;
 
-    // Death animation
     if (game.heroDying) {
       const t = 1 - (game.heroDeathTimer / 1.5);
       const p = worldToScreen(game.heroDeathPos.x, game.heroDeathPos.y);
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(game.heroDeathAngle + t * Math.PI);
-      ctx.scale(1 - t * 0.5, 1 - t * 0.5);
+      ctx.scale(1 - t * 0.4, 1 - t * 0.4);
       ctx.globalAlpha = 1 - t;
-      ctx.fillStyle = '#ff0000';
-      ctx.beginPath(); ctx.arc(0, 0, hero.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#000';
-      ctx.fillRect(5, -5, 30, 10);
+      drawHeroFigure(hero.radius, neon, 0, 1);
       ctx.restore();
+      ctx.globalAlpha = 1;
       return;
     }
 
-    if(hero.iframes>0&&Math.floor(hero.iframes*15)%2===0) return;
-
-    const p=worldToScreen(hero.x, hero.y + hero.bobOffset);
-
-    // Ombre au sol, fixe (ne tourne pas avec le personnage) : donne un point
-    // d'ancrage au sol au lieu d'un pion qui semble flotter.
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath();
-    ctx.ellipse(2, hero.radius*0.55, hero.radius*0.95, hero.radius*0.45, 0, 0, Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.save();
-    ctx.translate(p.x,p.y);
-    // Use visualAngle for smooth rotation
-    ctx.rotate(hero.visualAngle);
-
-    // Sprite image si disponible pour l'arme actuelle (voir SPRITE_PATHS en
-    // tete de fichier) : dessine et on sort avant le rendu vectoriel de
-    // repli. Le multiplicateur d'affichage (3.6) est volontairement plus
-    // grand que le rayon de collision reel (hero.radius, utilise partout
-    // ailleurs pour les tests de collision/hitbox) : le personnage parait
-    // plus grand/lisible a l'ecran sans que la zone de collision ne change.
-    const heroSpriteKey = currentPlayerSpriteKey();
-    if (sprites[heroSpriteKey]) {
-      const sd = hero.radius * 3.6;
-      // Rotation de 180 degres appliquee UNIQUEMENT sur le sprite, dans un
-      // sous-repere (save/restore) : ne touche ni hero.visualAngle, ni l'arme
-      // vectorielle, ni l'orientation des tirs (hero.aim).
-      ctx.save();
-      ctx.rotate(0);
-      ctx.drawImage(sprites[heroSpriteKey], -sd/2, -sd/2, sd, sd);
-      ctx.restore();
-      ctx.restore();
-      return;
-    }
-
-    // Damage flash: tint red
-    let bodyColor = skin.color;
-    if (hero.damageFlash > 0) {
-      const f = hero.damageFlash;
-      bodyColor = blendColors(skin.color, '#ff0000', f);
-    }
-    const lightBase = lightenHex(skin.color, 25);
-    let highlight = lightBase, shadow = bodyColor;
-    if (hero.damageFlash > 0) {
-      highlight = blendColors(skin.color, '#ff0000', hero.damageFlash * 0.6 + 0.2);
-      shadow = bodyColor;
-    }
-    // Teintes derivees toujours a partir de skin.color (hex garanti), jamais
-    // de bodyColor/shadow qui peuvent etre du rgb(...) issu de blendColors -
-    // darkenHex/lightenHex ne savent parser que de l'hex.
-
-    // Silhouette vue du dessus : jambes (derriere, cote oppose a la marche),
-    // torse/epaules (ovale plus large que long, "0" = direction de face),
-    // bras tendus vers l'avant, tete (cercle plus petit, decale en avant).
-    // Pas de jambes (vue du dessus stricte, comme pour les zombies) : le
-    // detail supplementaire du heros vient de l'arme animee (recul, flash)
-    // plutot que d'un membre de plus.
+    const p = worldToScreen(hero.x, hero.y);
     const r = hero.radius;
 
-    // Bras : tendus vers l'avant, tenant l'arme entre eux (la ligne
-    // superieure/inferieure du bras encadre le corps de l'arme dessine plus bas).
-    ctx.strokeStyle = shadow;
-    ctx.lineWidth = r*0.34;
-    ctx.beginPath(); ctx.moveTo(-r*0.1, -r*0.5); ctx.lineTo(r*0.75, -r*0.22); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-r*0.1, r*0.5); ctx.lineTo(r*0.75, r*0.22); ctx.stroke();
-
-    // Corps : un seul ovale simple (les deux masses d'epaules distinctes
-    // essayees precedemment se fondaient en un blob a 16-40px de rayon,
-    // meme constat que pour les zombies) ; la lisibilite humanoide vient des
-    // bras/jambes et de la tete nettement detachee ci-dessous.
-    ctx.shadowBlur=18;
-    ctx.shadowColor=bodyColor;
-    const bodyGrad = ctx.createRadialGradient(-r*0.25,-r*0.15,r*0.1, 0,0,r*0.85);
-    bodyGrad.addColorStop(0, highlight);
-    bodyGrad.addColorStop(1, shadow);
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.88, 0, 0, Math.PI*2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.88, 0, 0, Math.PI*2); ctx.stroke();
-
-    // Tete : nettement plus foncee et detachee du corps (meme logique que
-    // pour les zombies : contraste net plutot que subtilite anatomique qui
-    // se perd a cette echelle), avec la visiere sombre gardee par-dessus.
-    const headX = r*0.58;
-    ctx.fillStyle = darkenHex(skin.color, 30);
-    ctx.beginPath(); ctx.arc(headX, 0, r*0.44, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth=1.3;
-    ctx.beginPath(); ctx.arc(headX, 0, r*0.44, 0, Math.PI*2); ctx.stroke();
-    ctx.fillStyle = 'rgba(0,0,0,0.4)';
-    ctx.beginPath();
-    ctx.arc(headX, 0, r*0.42, -Math.PI*0.7, -Math.PI*0.05);
-    ctx.arc(headX, 0, r*0.24, -Math.PI*0.05, -Math.PI*0.7, true);
-    ctx.closePath(); ctx.fill();
-
-    // Arme : crosse, corps, canon distincts, la silhouette variant selon
-    // l'arme equipee (avant : toujours la meme forme, seule la couleur
-    // d'accent changeait) pour que le changement d'arme se voie vraiment.
-    const wpn = WEAPONS[game.currentWeapon];
-    const recoilOffset = hero.recoil * 6;
-    ctx.fillStyle = '#1a1a1a';
-    ctx.fillRect(r*0.2 - recoilOffset, -6, 12, 12); // crosse/poignee
-    ctx.fillStyle = '#111';
-    if (game.currentWeapon === 1) {
-      // Shotgun : corps plus court et plus large
-      ctx.fillRect(r*0.2+10 - recoilOffset, -5, 16, 10);
-      ctx.fillStyle = '#050505';
-      ctx.fillRect(r*0.2+24 - recoilOffset, -3.5, 10, 7);
-    } else if (game.currentWeapon === 2) {
-      // Minigun : double canon empile
-      ctx.fillRect(r*0.2+10 - recoilOffset, -5, 20, 10);
-      ctx.fillStyle = '#050505';
-      ctx.fillRect(r*0.2+28 - recoilOffset, -4, 14, 3);
-      ctx.fillRect(r*0.2+28 - recoilOffset, 1, 14, 3);
-    } else if (game.currentWeapon === 3) {
-      // Bazooka : tube large sur l'epaule, visuellement bien plus massif
-      ctx.fillRect(r*0.2+8 - recoilOffset, -8, 34, 16);
-      ctx.fillStyle = '#050505';
-      ctx.fillRect(r*0.2+40 - recoilOffset, -7, 8, 14);
-      ctx.fillStyle = '#333';
-      ctx.fillRect(r*0.2+14 - recoilOffset, -8, 6, 3); // viseur
-    } else {
-      // Pistolet (defaut)
-      ctx.fillRect(r*0.2+10 - recoilOffset, -4, 22, 8);
-      ctx.fillStyle = '#050505';
-      ctx.fillRect(r*0.2+28 - recoilOffset, -2.5, 14, 5);
-    }
-    ctx.fillStyle=wpn.bulletColor;
-    ctx.fillRect(r*0.2+10 - recoilOffset, game.currentWeapon===3?-3:(game.currentWeapon===1||game.currentWeapon===2?-0.5:-1.5), 10, 2); // accent couleur arme active
-
-    // Muzzle flash when recoil is high
-    if (hero.recoil > 0.5) {
-      ctx.fillStyle = '#ffff88';
-      ctx.globalAlpha = hero.recoil;
-      ctx.beginPath();
-      const muzzleX = game.currentWeapon===3 ? r*0.2+48-recoilOffset : r*0.2+44-recoilOffset;
-      ctx.arc(muzzleX, 0, (game.currentWeapon===3?12:8) * hero.recoil, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-
+    // Anneau au sol toujours visible (DZ-3) : on repere le heros d'un coup
+    // d'oeil, meme au milieu de la horde ou dans le noir.
+    const pulse = 0.5 + Math.sin(game.elapsed * 0.12) * 0.5;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(3, 5, r * 1.05, r * 0.95, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.55 + pulse * 2, 0, Math.PI * 2);
+    neonStroke(hexToRgba(HERO_RING, 0.55 + pulse * 0.35), 1.6);
     ctx.restore();
+
+    // Clignotement d'invincibilite : attenue au lieu de faire disparaitre.
+    const blink = hero.iframes > 0 && Math.floor(hero.iframes * 15) % 2 === 0;
+    const walk = hero.currentSpeed > 0.3 ? Math.sin(game.elapsed * 0.32) : 0;
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(hero.visualAngle);
+    if (blink) ctx.globalAlpha = 0.45;
+    drawHeroFigure(r, neon, walk, hero.damageFlash);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // Silhouette du heros dans son repere local (avant = +x) : sac a dos,
+  // epaules, bras tendus vers une arme bien visible, casque a visiere neon.
+  function drawHeroFigure(r, neon, walk, hurt) {
+    const armor = hurt > 0.05 ? blendColors('#232c3d', '#ff2a3a', Math.min(1, hurt)) : '#232c3d';
+    // Jambes (pas alternes), visibles derriere le corps
+    limb(-r * 0.2, -r * 0.3, -r * 0.25 - walk * r * 0.5, -r * 0.32, r * 0.28, '#0d1118');
+    limb(-r * 0.2,  r * 0.3, -r * 0.25 + walk * r * 0.5,  r * 0.32, r * 0.28, '#0d1118');
+    // Sac a dos
+    ctx.fillStyle = '#141a24';
+    ctx.fillRect(-r * 0.95, -r * 0.42, r * 0.5, r * 0.84);
+    ctx.strokeStyle = hexToRgba(neon, 0.6); ctx.lineWidth = 1;
+    ctx.strokeRect(-r * 0.95, -r * 0.42, r * 0.5, r * 0.84);
+    // Arme (forme propre a l'arme equipee, avec recul)
+    const k = hero.recoil * 6, x0 = r * 0.45 - k;
+    const wpn = game.currentWeapon;
+    ctx.fillStyle = '#4a5468';
+    if (wpn === 1)      { ctx.fillRect(x0, -4.5, 34, 9); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 24, -3, 14, 6); }
+    else if (wpn === 2) { ctx.fillRect(x0, -6, 26, 12); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 24, -5, 20, 4); ctx.fillRect(x0 + 24, 1, 20, 4); }
+    else if (wpn === 3) { ctx.fillRect(x0 - 10, -7.5, 56, 15); ctx.fillStyle = '#6b768c'; ctx.fillRect(x0 + 40, -7, 8, 14); }
+    else                { ctx.fillRect(x0 + 4, -3.5, 26, 7); }
+    ctx.fillStyle = WEAPONS[wpn].bulletColor;
+    ctx.fillRect(x0 + 8, -1, 14, 2);
+    // Bras tendus vers l'arme
+    limb(-r * 0.05, -r * 0.6, r * 0.75, -r * 0.14, r * 0.24, '#313b4f');
+    limb(-r * 0.05,  r * 0.6, r * 0.75,  r * 0.14, r * 0.24, '#313b4f');
+    // Epaules / gilet
+    ctx.fillStyle = armor;
+    ctx.beginPath(); ctx.ellipse(-r * 0.1, 0, r * 0.5, r * 0.82, 0, 0, Math.PI * 2); ctx.fill();
+    neonStroke(neon, 1.8);
+    // Casque + visiere lumineuse tournee vers l'avant
+    ctx.fillStyle = '#3a465c';
+    ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(r * 0.08, 0, r * 0.3, -0.7, 0.7);
+    neonStroke(neon, 2.4);
+  }
+
+  function drawEnemies() {
+    for (const e of world.enemies) {
+      if (!e.visible) continue;
+      let juggleOffset = 0, juggleScale = 1;
+      if (e.juggle > 0) {
+        juggleOffset = -Math.sin(e.juggle * Math.PI / 0.6) * 20;
+        juggleScale = 0.8 + Math.sin(e.juggle * Math.PI / 0.6) * 0.2;
+      }
+      const staggerX = e.stagger > 0 ? Math.sin(e.stagger * 30) * e.stagger * 12 : 0;
+      const p = worldToScreen(e.x + staggerX, e.y + juggleOffset);
+      if (p.x < -120 || p.x > view.w + 120 || p.y < -120 || p.y > view.h + 120) continue;
+
+      const look = ENEMY_LOOK[e.kind] || ENEMY_LOOK.normal;
+      const r = e.radius;
+      // Ombre au sol, fixe meme quand l'ennemi est projete en l'air.
+      const g = worldToScreen(e.x + staggerX, e.y);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(g.x + 3, g.y + 4, r * 0.95, r * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      const walkAngle = Math.atan2(hero.y - e.y, hero.x - e.x);
+      const phase = game.elapsed * (0.1 + e.speed * 0.07) + (e.animSeed || 0);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (e.isBoss) drawBossAura(r, look.neon);
+      ctx.scale(juggleScale, juggleScale);
+      ctx.rotate(walkAngle);
+      if (e.kind === 'teleporter') drawTeleporterGhost(e, r, look, walkAngle);
+      drawZombieFigure(e, r, look, phase);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+
+      drawEnemyHealthBar(e, p);
+    }
+  }
+
+  // Zombie generique + details propres a chaque type, repere local avant = +x.
+  function drawZombieFigure(e, r, look, phase) {
+    const hit = e.flash > 0;
+    const body = hit ? '#ffffff' : look.body;
+    const skinCol = hit ? '#ffffff' : look.head;
+    const stride = Math.sin(phase), sway = Math.cos(phase);
+    const limbW = r * (e.kind === 'runner' ? 0.2 : 0.26);
+
+    // Jambes traineuses
+    limb(-r * 0.15, -r * 0.3, -r * 0.2 - stride * r * 0.45, -r * 0.34, limbW, '#120a0c');
+    limb(-r * 0.15,  r * 0.3, -r * 0.2 + stride * r * 0.45,  r * 0.34, limbW, '#120a0c');
+    // Bras tendus vers la cible, qui se balancent en alternance
+    if (e.kind !== 'exploder') {
+      const reach = r * (e.isBoss ? 1.05 : 1.15);
+      limb(0, -r * 0.5, reach + stride * r * 0.18, -r * 0.6 + sway * r * 0.1, limbW, skinCol);
+      limb(0,  r * 0.5, reach - stride * r * 0.18,  r * 0.6 - sway * r * 0.1, limbW, skinCol);
+    }
+
+    // Corps
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(-r * 0.05, 0, r * look.rx, r * look.ry, 0, 0, Math.PI * 2); ctx.fill();
+    neonStroke(look.neon, e.isBoss ? 3 : 1.7);
+
+    switch (e.kind) {
+      case 'brute':
+      case 'titan': {
+        // Pics d'epaules (titan : plus nombreux + plaques d'armure)
+        const n = e.kind === 'titan' ? 6 : 4;
+        ctx.fillStyle = hit ? '#fff' : look.neon;
+        for (let i = 0; i < n; i++) {
+          const a = Math.PI * 0.55 + (i / (n - 1)) * Math.PI * 0.9;
+          const bx = Math.cos(a) * r * look.rx * 0.95, by = Math.sin(a) * r * look.ry * 0.95;
+          ctx.beginPath();
+          ctx.moveTo(bx - Math.sin(a) * 3, by + Math.cos(a) * 3);
+          ctx.lineTo(Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3);
+          ctx.lineTo(bx + Math.sin(a) * 3, by - Math.cos(a) * 3);
+          ctx.closePath(); ctx.fill();
+        }
+        if (e.kind === 'titan') {
+          ctx.strokeStyle = hexToRgba(look.neon, 0.6); ctx.lineWidth = 1.5;
+          for (let i = -1; i <= 1; i++) {
+            ctx.beginPath(); ctx.moveTo(-r * 0.5, i * r * 0.32); ctx.lineTo(r * 0.3, i * r * 0.32); ctx.stroke();
+          }
+        }
+        break;
+      }
+      case 'exploder': {
+        // Noyau instable qui pulse de plus en plus vite
+        const pulse = 0.5 + Math.sin(game.elapsed * 0.5) * 0.5;
+        ctx.fillStyle = hexToRgba('#ffe14d', 0.35 + pulse * 0.5);
+        ctx.beginPath(); ctx.arc(-r * 0.05, 0, r * (0.35 + pulse * 0.15), 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-r * 0.05, 0, r + 4 + pulse * 3, 0, Math.PI * 2);
+        neonStroke(hexToRgba('#ffe14d', 0.4 + pulse * 0.4), 1.4);
+        break;
+      }
+      case 'splitter': {
+        // Coutures : annonce qu'il va se diviser en deux
+        ctx.strokeStyle = hit ? '#fff' : look.neon; ctx.lineWidth = 1.4;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(-r * 0.7, 0); ctx.lineTo(r * 0.5, 0); ctx.stroke();
+        ctx.setLineDash([]);
+        break;
+      }
+      case 'spitter': {
+        // Sacs de venin sur le dos, qui gonflent avant le tir
+        const swell = 0.85 + Math.sin(game.elapsed * 0.25) * 0.15;
+        ctx.fillStyle = hexToRgba(look.neon, 0.75);
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath(); ctx.arc(-r * 0.55, i * r * 0.38, r * 0.2 * swell, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+      case 'runner': {
+        ctx.strokeStyle = hexToRgba(look.neon, 0.5); ctx.lineWidth = 1.5;
+        for (const oy of [-0.3, 0.25]) {
+          ctx.beginPath(); ctx.moveTo(-r * 1.6, r * oy); ctx.lineTo(-r * 0.9, r * oy); ctx.stroke();
+        }
+        break;
+      }
+    }
+
+    // Tete
+    const headR = r * (e.isBoss ? 0.36 : 0.38);
+    const hx = r * (e.kind === 'runner' ? 0.32 : 0.22);
+    ctx.fillStyle = skinCol;
+    ctx.beginPath(); ctx.arc(hx, 0, headR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+    if (e.isBoss) {
+      // Cornes et yeux rouges
+      ctx.fillStyle = hit ? '#fff' : '#ffb3bd';
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(hx - headR * 0.1, s * headR * 0.75);
+        ctx.quadraticCurveTo(hx - headR * 0.5, s * headR * 1.5, hx - headR * 1.1, s * headR * 1.35);
+        ctx.lineTo(hx + headR * 0.25, s * headR * 0.92);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(hx, 0, headR, 0, Math.PI * 2);
+      neonStroke(look.neon, 1.6);
+      ctx.fillStyle = '#ff2a3a';
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + headR * 0.45, s * headR * 0.38, headR * 0.18, 0, Math.PI * 2); ctx.fill(); }
+    } else {
+      // Yeux luisants (deux points de la couleur du type)
+      ctx.fillStyle = look.neon;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + headR * 0.5, s * headR * 0.36, Math.max(1.2, headR * 0.16), 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+
+  // Aura tournante du boss (dans le repere ecran, avant la rotation de marche).
+  function drawBossAura(r, neon) {
+    const a = game.elapsed * 0.02;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+    neonStroke(hexToRgba(neon, 0.7), 2);
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Le teleporteur laisse une image fantome decalee et un anneau en pointilles.
+  function drawTeleporterGhost(e, r, look) {
+    ctx.save();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = look.neon;
+    ctx.beginPath(); ctx.ellipse(-r * 0.9, 0, r * look.rx, r * look.ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, Math.PI * 2);
+    neonStroke(hexToRgba(look.neon, 0.7), 1.2);
+    ctx.setLineDash([]);
   }
 
   // NEW: Color blending helper
@@ -4499,197 +5008,6 @@ const hero = {
     const g = Math.round(g1 + (g2 - g1) * t);
     const b = Math.round(b1 + (b2 - b1) * t);
     return `rgb(${r},${g},${b})`;
-  }
-
-  // Ennemis : avant, un cercle uni + 2 points noirs pour tous les types.
-  // On ajoute une ombre au sol, un corps en degrade (volume), un bord sombre
-  // qui detache la silhouette du fond, et des traits distinctifs plus marques
-  // par variante (crete/pics pour brute-titan, plaques pour splitter, etc.)
-  // pour que chaque type se reconnaisse d'un coup d'oeil, pas juste par sa couleur.
-  // Ennemis vus du dessus : tete, torse/epaules, bras tendus vers la cible
-  // (posture "zombie qui charge"), jambes suggerees derriere, ombre au sol,
-  // et desormais une barre de vie au-dessus de chaque ennemi (sauf a pleine
-  // vie, pour ne pas surcharger l'ecran en debut de combat). Avant : un
-  // cercle uni + 2 points noirs pour tous les types, sans indicateur de vie.
-  function drawEnemies() {
-    for(const e of world.enemies) {
-      if(!e.visible) continue;
-      let juggleOffset = 0, juggleScale = 1;
-      if(e.juggle > 0) {
-        juggleOffset = -Math.sin(e.juggle * Math.PI / 0.6) * 20;
-        juggleScale = 0.8 + Math.sin(e.juggle * Math.PI / 0.6) * 0.2;
-      }
-      let staggerOffsetX = 0;
-      if(e.stagger > 0) staggerOffsetX = Math.sin(e.stagger * 30) * e.stagger * 12;
-
-      const p = worldToScreen(e.x + staggerOffsetX, e.y + juggleOffset);
-      if(p.x<-100||p.x>view.w+100||p.y<-100||p.y>view.h+100) continue;
-
-      // Ombre au sol (position fixe, independante du juggle) : ancre
-      // l'ennemi au sol meme quand il est projete en l'air.
-      const groundP = worldToScreen(e.x + staggerOffsetX, e.y);
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.beginPath();
-      ctx.ellipse(groundP.x, groundP.y + e.radius*0.5, e.radius*0.85, e.radius*0.35, 0, 0, Math.PI*2);
-      ctx.fill();
-
-      // Direction de marche : les ennemis foncent toujours droit vers le
-      // heros (voir updateEnemies), donc l'angle se recalcule ici sans etat
-      // supplementaire a stocker sur l'objet.
-      const walkAngle = Math.atan2(hero.y-e.y, hero.x-e.x);
-
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.scale(juggleScale, juggleScale);
-      ctx.rotate(walkAngle);
-
-      if(e.juggle > 0) {
-        ctx.fillStyle = 'rgba(0,0,0,0.3)';
-        ctx.beginPath();
-        ctx.ellipse(0, -juggleOffset + 5, e.radius*0.8, e.radius*0.3, 0, 0, Math.PI*2);
-        ctx.fill();
-      }
-
-      // Sprite image si disponible pour ce type d'ennemi (voir SPRITE_PATHS
-      // en tete de fichier, cle "enemy_<kind>") : dessine et on sort avant
-      // le rendu vectoriel de repli plus bas. La barre de vie (dessinee
-      // apres ctx.restore(), plus bas dans la fonction) reste affichee
-      // normalement au-dessus, sprite ou pas.
-      const enemySpriteKey = 'enemy_' + e.kind;
-      if (sprites[enemySpriteKey]) {
-        // Multiplicateur d'affichage (3.6) plus grand que e.radius (le rayon
-        // de collision reel, inchange) : l'ennemi parait plus grand/lisible
-        // a l'ecran sans agrandir sa zone de collision.
-        const ed = e.radius * 3.6;
-        // Convention des sprites zombies (voir prompt de generation) : les
-        // bras tendus pointent vers le BAS de l'image source, alors que
-        // ctx.rotate(walkAngle) suppose une convention "avant = vers la
-        // droite" (angle 0). Rotation supplementaire de -90 degres (et non
-        // +90 comme precedemment - l'ecart entre les deux vaut exactement
-        // 180 degres, ce qui donnait des zombies tournant le dos au joueur)
-        // afin que l'avant reel du sprite (le bas de l'image) s'aligne avec
-        // walkAngle. Le rendu vectoriel de repli plus bas n'a pas besoin de
-        // cet ajustement, il est deja dessine "avant = droite" nativement.
-        ctx.rotate(-Math.PI/2);
-ctx.drawImage(sprites[enemySpriteKey], -ed/2, -ed/2, ed, ed);
-        ctx.restore();
-        drawEnemyHealthBar(e, p);
-        continue;
-      }
-
-      const bc=ENEMY[e.kind].color;
-      const r = e.radius;
-      const darkBc = darkenHex(bc, 25);
-
-      // Bras tendus vers l'avant, plus longs/epais qu'avant pour rester
-      // lisibles a petite echelle : c'est le trait le plus important pour
-      // lire "silhouette humanoide qui charge" au premier coup d'oeil.
-      if (!e.isBoss) {
-        ctx.strokeStyle = darkBc;
-        ctx.lineWidth = r*0.24;
-        ctx.beginPath(); ctx.moveTo(0,-r*0.5); ctx.lineTo(r*1.1,-r*0.62); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, r*0.5); ctx.lineTo(r*1.1, r*0.62); ctx.stroke();
-      }
-
-	ctx.shadowBlur = e.isBoss ? 30 : 10;
-	ctx.shadowColor = bc;
-
-      // Corps : un seul ovale simple (contrairement a la version precedente
-      // avec deux masses d'epaules distinctes, qui ne se distinguaient plus
-      // a 18-40px de rayon et se lisaient comme un simple blob). La
-      // silhouette humanoide vient desormais des bras/jambes tres visibles
-      // + de la tete nettement detachee ci-dessous, pas de la forme du corps.
-const grad = ctx.createRadialGradient(-r*0.25,-r*0.15,r*0.1, 0,0,r*0.9);
-grad.addColorStop(0, lightenHex(bc, 30));
-grad.addColorStop(1, bc);
-ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.9, 0, 0, Math.PI*2); ctx.fill();
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-      ctx.lineWidth = e.isBoss?3:1.5;
-      ctx.beginPath(); ctx.ellipse(0, 0, r*0.72, r*0.9, 0, 0, Math.PI*2); ctx.stroke();
-
-      // Tete : nettement plus foncee et bien detachee du corps (contour net,
-      // decalage franc vers l'avant), sans yeux ni visage. C'est l'element
-      // qui doit le plus se voir pour lire "tete + corps" au lieu d'un blob :
-      // avant, le contraste tete/corps etait trop faible pour se distinguer
-      // a l'echelle reelle de rendu.
-      const headX = r*0.62;
-ctx.fillStyle = darkenHex(bc, 35);
-      ctx.beginPath(); ctx.arc(headX, 0, r*0.4, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth=1.5;
-      ctx.beginPath(); ctx.arc(headX, 0, r*0.4, 0, Math.PI*2); ctx.stroke();
-      // Reflet doux (lumiere nord-ouest, coherente avec le reste du decor),
-      // jamais un oeil : une seule tache asymetrique et discrete.
-      ctx.fillStyle = 'rgba(255,255,255,0.15)';
-      ctx.beginPath(); ctx.ellipse(headX-r*0.1, -r*0.12, r*0.16, r*0.1, -0.4, 0, Math.PI*2); ctx.fill();
-
-      // Traits distinctifs par variante (silhouette, pas seulement couleur)
-      if (e.kind === 'brute' || e.kind === 'titan') {
-        // Crete de pics sur le dessus : lecture immediate "gros costaud"
-        const spikes = e.kind==='titan' ? 6 : 4;
-        ctx.fillStyle = darkenHex(bc, 20);
-        for (let i=0;i<spikes;i++) {
-          const a = -Math.PI*0.8 + (i/(spikes-1))*Math.PI*0.6;
-          const bx = Math.cos(a)*e.radius*0.9, by = Math.sin(a)*e.radius*0.9;
-          const tx = Math.cos(a)*e.radius*1.25, ty = Math.sin(a)*e.radius*1.25;
-          ctx.beginPath();
-          ctx.moveTo(bx-3, by); ctx.lineTo(tx, ty); ctx.lineTo(bx+3, by);
-          ctx.closePath(); ctx.fill();
-        }
-      } else if (e.kind === 'runner') {
-        // Trainee de vitesse : deux traits derriere, lecture "rapide/agile"
-        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-e.radius*1.3,-e.radius*0.3); ctx.lineTo(-e.radius*0.9,-e.radius*0.3); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-e.radius*1.5,e.radius*0.2); ctx.lineTo(-e.radius*1.0,e.radius*0.2); ctx.stroke();
-      } else if (e.kind === 'spitter') {
-        // Pustules/sacs de venin sur le dos (cote oppose a la cible) :
-        // lecture immediate "cracheur a distance", distinct des corps a
-        // corps. Pulsent legerement pour suggerer une pression qui monte
-        // avant le prochain tir.
-        const pulse = 0.85 + Math.sin(game.elapsed*4)*0.15;
-        ctx.fillStyle = 'rgba(100,255,140,0.55)';
-        for (let i=0;i<3;i++) {
-          const a = Math.PI + (i-1)*0.5;
-          ctx.beginPath();
-          ctx.arc(Math.cos(a)*e.radius*0.6, Math.sin(a)*e.radius*0.6, e.radius*0.22*pulse, 0, Math.PI*2);
-          ctx.fill();
-        }
-      }
-
-      if(e.explosive){
-        // Halo pulsant + point d'exclamation, plus lisible que le texte seul.
-        // Le texte est contre-tourne (-walkAngle) pour rester toujours droit
-        // a l'ecran malgre la rotation de la silhouette vers sa cible.
-        const pulse = 0.5+Math.sin(game.elapsed*8)*0.5;
-        ctx.strokeStyle = `rgba(255,255,0,${0.3+pulse*0.4})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();ctx.arc(0,0,e.radius+3+pulse*2,0,Math.PI*2);ctx.stroke();
-        ctx.save();
-        ctx.rotate(-walkAngle);
-        ctx.fillStyle="#ffff00";ctx.font=`900 ${e.radius}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",0,2);
-        ctx.restore();
-      }
-      else if(e.splitter){
-        // Plaques segmentees (suggere "va se diviser") au lieu d'un simple anneau
-        ctx.strokeStyle="#ff00ff";ctx.lineWidth=2;
-        for (let i=0;i<3;i++) {
-          const a0 = (i/3)*Math.PI*2, a1 = a0 + Math.PI*2/3 - 0.3;
-          ctx.beginPath(); ctx.arc(0,0,e.radius*0.62,a0,a1); ctx.stroke();
-        }
-      }
-      else if(e.teleporter){ctx.strokeStyle="#00ffff";ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,e.radius+4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
-      else if(e.isBoss){
-        ctx.fillStyle="#ffff00";
-        ctx.beginPath();ctx.moveTo(-e.radius*0.6,-e.radius-5);ctx.lineTo(-e.radius*0.3,-e.radius-15);ctx.lineTo(0,-e.radius-5);ctx.lineTo(e.radius*0.3,-e.radius-15);ctx.lineTo(e.radius*0.6,-e.radius-5);ctx.closePath();ctx.fill();
-        ctx.strokeStyle="rgba(0,0,0,0.5)";ctx.lineWidth=1;ctx.stroke();
-      }
-
-      ctx.restore();
-
-      drawEnemyHealthBar(e, p);
-    }
   }
 
   // Barre de vie au-dessus de l'ennemi : seulement s'il a deja encaisse des
@@ -4714,17 +5032,56 @@ ctx.fillStyle = darkenHex(bc, 35);
   }
 
   function drawOrbitParticles(){if(!world.orbitParticles.length)return;const h=worldToScreen(hero.x,hero.y);for(const p of world.orbitParticles){const x=h.x+Math.cos(p.angle)*p.distance,y=h.y+Math.sin(p.angle)*p.distance;ctx.fillStyle="#ffff00";ctx.shadowBlur=10;ctx.shadowColor="#ffff00";ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;}
-  function drawParticles(){for(const p of world.particles){const s=worldToScreen(p.x,p.y);ctx.globalAlpha=Math.max(0,p.life/50);ctx.shadowBlur=14;ctx.shadowColor=p.color;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(s.x,s.y,p.size,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;}
-  function drawFloatingTexts(){for(const t of world.floatingTexts){const p=worldToScreen(t.x,t.y),a=t.life/t.maxLife,bs=1+t.bounce*0.5;ctx.save();ctx.translate(p.x,p.y);ctx.scale(bs,bs);ctx.globalAlpha=a;ctx.fillStyle=t.color;ctx.font=`900 ${t.size}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowBlur=10;ctx.shadowColor=t.color;ctx.fillText(t.text,0,0);ctx.restore();}ctx.globalAlpha=1;ctx.shadowBlur=0;}
+  function drawParticles() {
+    // Sang et gravats d'abord (opaques), puis eclats et etincelles en composition additive.
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.globalCompositeOperation = pass === 0 ? 'source-over' : 'lighter';
+      for (const p of particlePool) {
+        if (p.life <= 0 || (pass === 0) !== (p.kind === PFX_SOLID)) continue;
+        const s = worldToScreen(p.x, p.y);
+        if (s.x < -20 || s.x > view.w + 20 || s.y < -20 || s.y > view.h + 20) continue;
+        const a = Math.min(1, p.life / p.maxLife * 1.4);
+        ctx.globalAlpha = a;
+        if (p.kind === PFX_SPARK) {
+          ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
+          ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - p.vx * 2.2, s.y - p.vy * 2.2); ctx.stroke();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(s.x, s.y, p.size * (p.kind === PFX_SOLID ? 1 : 0.6 + a * 0.4), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+  // Textes flottants (score, degats) : contour sombre plutot qu'un shadowBlur,
+  // plus lisible et bien moins couteux quand ils s'accumulent.
+  function drawFloatingTexts() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    for (const t of world.floatingTexts) {
+      const p = worldToScreen(t.x, t.y), bs = 1 + t.bounce * 0.5;
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.scale(bs, bs);
+      ctx.globalAlpha = Math.max(0, Math.min(1, t.life / t.maxLife * 1.6));
+      ctx.font = `900 ${t.size}px system-ui, -apple-system, sans-serif`;
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.strokeText(t.text, 0, 0);
+      ctx.fillStyle = t.color; ctx.fillText(t.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawChargeIndicator(){if(game.chargeLevel<=0)return;const p=worldToScreen(hero.x,hero.y);ctx.strokeStyle=`rgba(255,255,0,${0.5+game.chargeLevel*0.5})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,hero.radius+15,-Math.PI/2,-Math.PI/2+game.chargeLevel*Math.PI*2);ctx.stroke();if(game.chargeLevel>=1){ctx.strokeStyle="#ff0000";ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,hero.radius+20,0,Math.PI*2);ctx.stroke();}}
 
-  // NEW: Rain rendering
+  // Pluie : legere des la premiere vague, plus dense au fil des vagues
+  // (une goutte sur deux en qualite minimale).
   function drawRain() {
-    if (game.wave < 4) return;
-    const intensity = Math.min(1, (game.wave - 3) / 10);
+    const intensity = Math.min(1, 0.3 + (game.wave - 1) / 12);
     ctx.strokeStyle = `rgba(150, 180, 220, ${0.3 * intensity})`;
     ctx.lineWidth = 1;
-    for (const drop of world.rain) {
+    const step = quality.level === 0 ? 2 : 1;
+    for (let i = 0; i < world.rain.length; i += step) {
+      const drop = world.rain[i];
       const p = worldToScreen(drop.x, drop.y);
       if (p.x < -50 || p.x > view.w + 50 || p.y < -50 || p.y > view.h + 50) continue;
       ctx.beginPath();
@@ -4788,31 +5145,46 @@ ctx.fillStyle = darkenHex(bc, 35);
   }
 
   function drawScreenEffects(){
-    if(game.flashRed>0){ctx.fillStyle=`rgba(255,0,0,${game.flashRed*0.5})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
-    if(game.flashWhite>0){ctx.fillStyle=`rgba(255,255,255,${game.flashWhite*2})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
+    if(game.flashRed>0){ctx.fillStyle=`rgba(255,0,0,${game.flashRed*0.5*FX})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
+    if(game.flashWhite>0){ctx.fillStyle=`rgba(255,255,255,${Math.min(0.6,game.flashWhite*2)*FX})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
     // NEW: Lightning flash overlay
     if(game.lightningFlash>0){ctx.fillStyle=`rgba(255,255,255,${game.lightningFlash*0.3})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
     if(game.saturation>1){ctx.globalCompositeOperation='overlay';ctx.fillStyle=`rgba(255,100,0,${(game.saturation-1)*0.3})`;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);ctx.globalCompositeOperation='source-over';}
   }
   function drawComboBorderGlow(){if(game.combo<3)return;const i=Math.min(1,(game.combo-3)/7);const g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*0.3,view.w/2,view.h/2,Math.max(view.w,view.h)*0.7);g.addColorStop(0,'rgba(255,0,0,0)');g.addColorStop(1,`rgba(255,0,0,${i*0.4})`);ctx.fillStyle=g;ctx.fillRect(-view.w,-view.h,view.w*3,view.h*3);}
 
+  // HUD : appele a chaque frame. Le score affiche defile vers le score reel
+  // (au lieu de sauter), et ne touche le DOM que si une valeur a change.
+  const hudCache = {};
+  function setHudText(el, key, value) {
+    if (hudCache[key] === value) return false;
+    hudCache[key] = value; el.textContent = value; return true;
+  }
   function syncHud() {
-    ui.score.textContent=Math.floor(game.score); ui.points.textContent=game.points;
-    ui.wave.textContent=game.wave;
+    const target = Math.floor(game.score);
+    const gap = target - game.displayScore;
+    game.displayScore = gap > 0 ? Math.min(target, game.displayScore + Math.max(1, Math.ceil(gap * 0.18))) : target;
+    setHudText(ui.score, 'score', game.displayScore.toLocaleString('en-US'));
+    if (setHudText(ui.wave, 'wave', String(game.wave))) bumpScore();
     ui.waveProgressFill.style.width = `${Math.min(100,(game.waveKills/game.waveKillTarget)*100)}%`;
-    ui.waveProgressText.textContent = `${game.waveKills}/${game.waveKillTarget}`;
-    ui.health.textContent=`${Math.max(0,Math.floor(hero.health))}/${hero.maxHealth}`;
+    setHudText(ui.waveProgressText, 'waveTxt', `${game.waveKills}/${game.waveKillTarget}`);
+    setHudText(ui.health, 'hp', String(Math.max(0, Math.ceil(hero.health))));
     ui.healthBarFill.style.width=`${Math.max(0,(hero.health/hero.maxHealth)*100)}%`;
     ui.healthBar.classList.toggle('low', hero.health<hero.maxHealth*0.3);
-    ui.combo.textContent=game.combo;
+    setHudText(ui.combo, 'combo', String(game.combo));
     ui.hudComboRow.classList.toggle('active', game.combo>1);
-
-    const xpNeeded = xpForLevel(progression.level);
-    const xpPercent = (progression.xp / xpNeeded) * 100;
-    ui.xpBarFill.style.width = `${xpPercent}%`;
-    ui.xpText.textContent = `LVL ${progression.level}`;
+    ui.xpBarFill.style.width = `${(progression.xp / xpForLevel(progression.level)) * 100}%`;
+    setHudText(ui.xpText, 'lvl', `LVL ${progression.level}`);
+  }
+  // Petit rebond du score (vague franchie, gros kill).
+  function bumpScore() {
+    ui.score.classList.remove('bump'); void ui.score.offsetWidth; ui.score.classList.add('bump');
   }
 
+  // ===== FIN DE PARTIE, PUBS RECOMPENSEES ET SCORE (DZ-4, DZ-6) =====
+  // Le score part au classement au game over definitif seulement : apres le
+  // refus (ou l'epuisement) de la pub revive. Une partie relancee par la pub
+  // continue avec son score et l'envoie a la mort suivante.
   function endGame() {
     game.active=false; cancelAnimationFrame(game.raf);
     stopAmbience();
@@ -4825,67 +5197,139 @@ ctx.fillStyle = darkenHex(bc, 35);
     if (saveProgressionTimer) { clearTimeout(saveProgressionTimer); saveProgressionTimer = null; }
     saveProgressionNow(); // flush immediat en fin de partie, pas de debounce ici
 
-    // envoi du score au leaderboard du site
-    try { window.parent && window.parent.postMessage({
-      type: 'DEAD_ZONE_SCORE', game: 'dead-zone', mode: 'classic',
-      score: fs, scoreLabel: fs.toLocaleString('en-US') + ' pts · wave ' + game.wave
-    }, '*'); } catch(e) {}
-
+    if (game.reviveUsed) finalizeRun();
     showGameOverScreen(fs, st, isNew);
   }
-  
+
+  // Envoi unique du score de la partie au classement du site.
+  function finalizeRun() {
+    if (game.runFinalized) return;
+    game.runFinalized = true;
+    const fs = Math.floor(game.score);
+    post({
+      type: 'DEAD_ZONE_SCORE', game: GAME_ID, mode: 'classic',
+      score: fs, scoreLabel: fs.toLocaleString('en-US') + ' pts · wave ' + game.wave
+    });
+  }
+  // Si le joueur quitte la page sur l'ecran de game over, le score n'est pas perdu.
+  addEventListener('pagehide', () => { if (!game.active && game.startTime && !game.runFinalized) finalizeRun(); });
+
   function showGameOverScreen(fs, st, isNew) {
-    ui.overlay.classList.add('active');
-    const m=Math.floor(st/60), s=st%60;
-    let h=`<div class="panel"><h1>YOU'RE DEAD</h1>`;
-    h+=isNew?`<div class="highScore new">${icon('crown')} NEW HIGH SCORE! ${icon('crown')}</div>`:`<div class="highScore">High Score: ${getHighScore()}</div>`;
-    h+=`<div class="statsGrid">`;
-    h+=`<div class="statCard"><div class="label">Final Score</div><div class="value">${fs}</div></div>`;
-    h+=`<div class="statCard"><div class="label">Survival Time</div><div class="value">${m}:${s.toString().padStart(2,'0')}</div></div>`;
-    h+=`<div class="statCard"><div class="label">Total Kills</div><div class="value">${game.totalKills}</div></div>`;
-    h+=`<div class="statCard"><div class="label">Max Combo</div><div class="value">${game.maxCombo}x</div></div>`;
-    h+=`<div class="statCard"><div class="label">Wave Reached</div><div class="value">${game.wave}</div></div>`;
-    h+=`<div class="statCard"><div class="label">Objects Destroyed</div><div class="value">${game.objectsDestroyedThisRun}</div></div>`;
-    // bouton pub revive : proposé une seule fois par partie
-    const reviveBtn = (!game.reviveUsed) ? `<button id="reviveBtn" style="background:linear-gradient(90deg,#a3e635,#65a30d);color:#14210a">▶ WATCH AD · REVIVE</button>` : '';
-    h+=`</div>${reviveBtn}<button id="restartBtn">PLAY AGAIN</button></div>`;
-    ui.overlay.innerHTML=h;
-    document.querySelector('#restartBtn').addEventListener('click',()=>{resetUpgrades();start();});
+    document.body.classList.remove('in-menu');
+    ui.overlay.className = 'active';
+    const m = Math.floor(st/60), s = st%60;
+    const stats = [
+      [game.wave, 'WAVE'], [game.totalKills, 'KILLS'], [game.maxCombo + 'x', 'BEST COMBO'],
+      [`${m}:${String(s).padStart(2,'0')}`, 'TIME'], [game.points.toLocaleString('en-US'), 'POINTS'], [game.objectsDestroyedThisRun, 'WRECKED']
+    ];
+    const canRevive = !game.reviveUsed;
+    const xpGain = game.xpThisRun;
+    let h = `<div class="panel goPanel">
+      <div class="goTitle">YOU'RE DEAD</div>
+      <div class="goScore" id="goScore">0</div>
+      <div class="goBest ${isNew ? 'new' : ''}">${isNew ? `${icon('crown')} NEW BEST ${icon('crown')}` : `BEST ${getHighScore().toLocaleString('en-US')}`}</div>
+      <div class="goStats">${stats.map((x, i) => `<div class="goStat" style="animation-delay:${0.25 + i * 0.06}s"><div class="v">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('')}</div>
+      <div class="goActions">
+        ${canRevive ? `<button id="reviveBtn" class="adBtn"><span class="adTag">AD</span>REVIVE · KEEP YOUR SCORE</button>` : ''}
+        <button id="restartBtn">PLAY AGAIN</button>
+        ${!game.xpDoubled && xpGain > 0 ? `<button id="xpBtn" class="xpBtn"><span class="adTag">AD</span>DOUBLE XP · +${xpGain}</button>` : ''}
+        <button id="goMenuBtn" class="secondary">MENU</button>
+      </div>
+      ${cloudBarHtml()}
+    </div>`;
+    ui.overlay.innerHTML = h;
+    countUp(document.querySelector('#goScore'), fs, 900);
+    document.querySelector('#restartBtn').addEventListener('click', () => { finalizeRun(); resetUpgrades(); start(); });
+    document.querySelector('#goMenuBtn').addEventListener('click', () => { finalizeRun(); showMainMenu(); });
     const rb = document.querySelector('#reviveBtn');
-    if(rb) rb.addEventListener('click', startReviveAd);
+    if (rb) rb.addEventListener('click', () => watchAd('revive', reviveHero, () => showGameOverScreen(fs, st, isNew)));
+    const xb = document.querySelector('#xpBtn');
+    if (xb) xb.addEventListener('click', () => watchAd('xp_double', () => {
+      addXP(xpGain); game.xpDoubled = true; saveProgressionNow();
+      showNotification(`${icon('star')} +${xpGain} XP`, 'levelup', 3);
+      showGameOverScreen(fs, st, isNew);
+    }, () => showGameOverScreen(fs, st, isNew)));
+    bindCloudBar();
   }
 
-  // Pub simulée de 5s, puis reprise là où le joueur est mort.
-  function startReviveAd(){
-    const ov = ui.overlay;
+  // Compteur qui defile de 0 a la valeur finale (ease-out).
+  function countUp(el, target, ms) {
+    if (!el) return;
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e).toLocaleString('en-US');
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // Pubs recompensees : le site affiche la vraie pub (RH_AD_REQUEST /
+  // RH_AD_RESULT). Sans reponse du site sous 1,5 s (jeu ouvert seul), le jeu
+  // joue lui-meme une pub simulee de 5 s. Toujours au choix du joueur.
+  const AD = { pending: null, seq: 0 };
+  addEventListener('message', (e) => {
+    if (!cloud.inFrame || e.source !== window.parent) return;
+    const d = e.data, p = AD.pending;
+    if (!d || !p || d.game !== GAME_ID || d.id !== p.id) return;
+    if (d.type === 'RH_AD_STATUS') { clearTimeout(p.timer); p.timer = setTimeout(() => endAd(p, 'unavailable'), 120000); }
+    else if (d.type === 'RH_AD_RESULT') endAd(p, d.status);
+  });
+  function endAd(p, status) { if (AD.pending !== p) return; AD.pending = null; clearTimeout(p.timer); p.done(status); }
+  function requestAd(context, done) {
+    if (!cloud.inFrame) { done('simulate'); return; }
+    const p = { id: 'dz' + Date.now().toString(36) + (++AD.seq), done, timer: 0 };
+    p.timer = setTimeout(() => endAd(p, 'simulate'), 1500);
+    AD.pending = p;
+    post({ type: 'RH_AD_REQUEST', game: GAME_ID, context, id: p.id });
+  }
+  function watchAd(context, onReward, onSkip) {
+    ui.overlay.innerHTML = `<div class="panel goPanel"><div class="adLabel">ADVERTISEMENT</div><div class="adCountdown" id="adCount">...</div><div class="adLabel">PLEASE WAIT</div></div>`;
+    const reward = () => {
+      post({ type: 'RH_TRACK', event: 'ad_rewarded_complete', game_id: GAME_ID, props: { context } });
+      onReward();
+    };
+    requestAd(context, (status) => {
+      if (status === 'simulate') simulateAd(reward);
+      else if (status === 'completed' || status === 'unavailable') reward();
+      else onSkip();
+    });
+  }
+  function simulateAd(cb) {
     let n = 5;
-    ov.innerHTML = `<div class="panel"><h1>AD</h1><p>Reward in <span id="adCount">${n}</span>s…</p></div>`;
-    const iv = setInterval(()=>{
+    const el = () => document.querySelector('#adCount');
+    if (el()) el().textContent = n;
+    const iv = setInterval(() => {
       n--;
-      const c = document.querySelector('#adCount'); if(c) c.textContent = n;
-      if(n<=0){
-        clearInterval(iv);
-        // suivi analytics : pub récompensée vue en entier
-        try { window.parent && window.parent.postMessage({ type:'RH_TRACK', event:'ad_rewarded_complete', game_id:'dead-zone', props:{context:'revive'} }, '*'); } catch(e){}
-        reviveHero();
-      }
+      if (el()) el().textContent = Math.max(0, n);
+      if (n <= 0) { clearInterval(iv); cb(); }
     }, 1000);
   }
 
-  // Reprend la partie : ressuscite le héros sur place, nettoie l'écran.
-  function reviveHero(){
+  // Revive (une fois par partie) : le heros repart a pleine vie, la horde
+  // proche est repoussee et il garde quelques secondes d'invincibilite.
+  function reviveHero() {
     game.reviveUsed = true;
     game.active = true;
-	game.reviveUsed = false;
     game.paused = false;
-    ui.overlay.classList.remove('active');
+    ui.overlay.className = '';
     ui.overlay.innerHTML = '';
-    // ressuscite le héros à pleine vie, là où il est mort
     hero.health = hero.maxHealth;
+    hero.iframes = 2.5;
     game.heroDying = false;
     game.heroDeathTimer = 0;
-    // vide les ennemis pour donner un répit
-    game.enemies = [];
+    for (let i = world.enemies.length - 1; i >= 0; i--) {
+      const e = world.enemies[i];
+      if (e.isBoss || Math.hypot(e.x - hero.x, e.y - hero.y) > 480) continue;
+      burst(e.x, e.y, ENEMY[e.kind].bloodColor || '#8b0000', 10, PFX_SOLID);
+      world.enemies.splice(i, 1);
+      // L'ennemi repousse sera remplace par le spawn de la vague.
+      if (game.waveSpawned > 0) game.waveSpawned--;
+    }
+    world.enemyShots.length = 0;
+    world.shockwaves.push({ x: hero.x, y: hero.y, maxRadius: 480, life: 0.6, maxLife: 0.6, color: '#a3ff3b' });
+    game.flashWhite = 0.3;
+    startAmbience();
     game.lastTime = performance.now();
     cancelAnimationFrame(game.raf);
     game.raf = requestAnimationFrame(frame);
@@ -4896,7 +5340,7 @@ ctx.fillStyle = darkenHex(bc, 35);
 
   // ========== PROGRESSION MENU ==========
   function showProgressionMenu() {
-    ui.overlay.classList.add('active');
+    ui.overlay.className = 'active';
     renderProgressionTab('skills');
   }
 
@@ -5098,7 +5542,7 @@ ctx.fillStyle = darkenHex(bc, 35);
     </div>`;
     document.querySelector('#resumeBtn').addEventListener('click', resumeGame);
     document.querySelector('#pauseRestartBtn').addEventListener('click', () => { resetUpgrades(); start(); });
-    document.querySelector('#pauseMenuBtn').addEventListener('click', () => { game.active=false; game.paused=false; cancelAnimationFrame(game.raf); stopAmbience(); showMainMenu(); });
+    document.querySelector('#pauseMenuBtn').addEventListener('click', () => { stopAmbience(); showMainMenu(); });
   }
 
   function resumeGame() {
@@ -5110,26 +5554,113 @@ ctx.fillStyle = darkenHex(bc, 35);
     // simulate() tant que game.paused est vrai), donc retirer le flag suffit.
   }
 
+  // ===== ECRAN TITRE VIVANT (DZ-4) =====
+  // Derriere le menu, la vraie ville tourne : une horde avance vers le heros
+  // qui balaie la rue de sa lampe et abat les zombies les plus proches. Pure
+  // mise en scene : aucun score, aucune XP, aucune progression touchee.
+  const attract = { raf: 0, running: false, last: 0, fireClock: 0 };
+  const ATTRACT_KINDS = ['normal', 'normal', 'normal', 'runner', 'runner', 'brute', 'spitter', 'exploder', 'teleporter', 'titan'];
+  function spawnAttractZombie(near) {
+    const kind = ATTRACT_KINDS[Math.floor(Math.random() * ATTRACT_KINDS.length)];
+    const t = ENEMY[kind];
+    const a = Math.random() * Math.PI * 2, d = near ? rand(170, 420) : rand(420, 560);
+    world.enemies.push({
+      x: hero.x + Math.cos(a) * d, y: hero.y + Math.sin(a) * d, radius: t.radius, speed: t.speed * 0.55,
+      hp: 1, maxHp: 1, kind, flash: 0, visible: true, isBoss: false, explosive: !!t.explosive,
+      juggle: 0, juggleVy: 0, stagger: 0, staggerDir: 0, animSeed: Math.random() * 100
+    });
+  }
+  function startAttract() {
+    if (attract.running) return;
+    for (const k of ['enemies', 'shots', 'enemyShots', 'pickups', 'floatingTexts', 'explosions', 'shockwaves', 'moveTrails']) world[k].length = 0;
+    clearParticles();
+    Object.assign(game, { wave: 1, trauma: 0, combo: 0, muzzle: 0, heroDying: false, flashRed: 0, flashWhite: 0, lightningFlash: 0, boss: null });
+    hero.iframes = 0; hero.damageFlash = 0; hero.currentSpeed = 0; hero.recoil = 0;
+    for (let i = 0; i < 14; i++) spawnAttractZombie(true);
+    attract.running = true;
+    attract.last = performance.now();
+    attract.raf = requestAnimationFrame(attractFrame);
+  }
+  function stopAttract() {
+    attract.running = false;
+    cancelAnimationFrame(attract.raf);
+  }
+  function attractFrame(now) {
+    if (!attract.running) return;
+    const dt = Math.min((now - attract.last) / 16.6667, 2.2), sec = dt / 60;
+    attract.last = now;
+    game.elapsed += dt; game.elapsedSec += sec;
+    let nearest = null, nd = Infinity;
+    for (let i = world.enemies.length - 1; i >= 0; i--) {
+      const e = world.enemies[i];
+      const a = Math.atan2(hero.y - e.y, hero.x - e.x), d = Math.hypot(hero.x - e.x, hero.y - e.y);
+      if (d > 150) { e.x += Math.cos(a) * e.speed * dt; e.y += Math.sin(a) * e.speed * dt; }
+      if (e.flash > 0) e.flash -= dt;
+      if (d < nd) { nd = d; nearest = e; }
+    }
+    // Le heros pivote vers la menace la plus proche et tire par rafales.
+    if (nearest) {
+      const target = Math.atan2(nearest.y - hero.y, nearest.x - hero.x);
+      let diff = target - hero.visualAngle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      hero.visualAngle += diff * Math.min(1, dt * 0.08);
+      hero.aim = hero.visualAngle;
+      attract.fireClock -= sec;
+      if (attract.fireClock <= 0 && nd < 330 && Math.abs(diff) < 0.25) {
+        attract.fireClock = rand(0.45, 0.9);
+        game.muzzle = 0.06; hero.recoil = 1;
+        sparks(hero.x + Math.cos(hero.aim) * 30, hero.y + Math.sin(hero.aim) * 30, hero.aim, 5, '#ffff00', 0.3, 9);
+        const blood = ENEMY[nearest.kind].bloodColor || '#8b0000';
+        spurtBlood(nearest.x, nearest.y, hero.aim, 1.2, blood);
+        burst(nearest.x, nearest.y, blood, 14, PFX_SOLID);
+        world.enemies.splice(world.enemies.indexOf(nearest), 1);
+        spawnAttractZombie(false);
+        if (!reduceMotion) game.trauma = Math.max(game.trauma, 3);
+      }
+    }
+    if (game.muzzle > 0) game.muzzle -= sec;
+    if (hero.recoil > 0) hero.recoil = Math.max(0, hero.recoil - dt * 0.2);
+    game.trauma *= Math.pow(0.8, dt);
+    // Lente derive de camera autour du heros.
+    camera.x = hero.x + Math.sin(game.elapsedSec * 0.25) * 40;
+    camera.y = hero.y + 60 + Math.cos(game.elapsedSec * 0.2) * 30;
+    camera.zoom += (0.92 - camera.zoom) * 0.05;
+    camera.rotation *= 0.95;
+    updateParticles(dt); updateRain(dt); updateShockwaves(sec);
+    render();
+    attract.raf = requestAnimationFrame(attractFrame);
+  }
+
   function showMainMenu() {
-    ui.overlay.classList.add('active');
-    ui.overlay.innerHTML = `<div class="panel">
-      <h1>DEAD ZONE</h1>
-      <p>Survive endless hordes in a dead city.<br>Pick up weapons from fallen enemies and dominate!</p>
-      <div class="levelInfo" style="margin: 16px 0;">
-        <div style="font-size: 20px; color: #00ffff;">Level ${progression.level}</div>
-        <div style="font-size: 12px; opacity: 0.8; margin-top: 4px;">${progression.xp}/${xpForLevel(progression.level)} XP • ${progression.skillPoints} skill points</div>
-      </div>
-      <div>
-        <button id="startBtn">START</button>
+    game.active = false; game.paused = false;
+    cancelAnimationFrame(game.raf);
+    document.body.classList.add('in-menu');
+    ui.bossBar.classList.remove('active');
+    renderTitle();
+    startAttract();
+  }
+  function renderTitle() {
+    const need = xpForLevel(progression.level);
+    ui.overlay.className = 'active titleMode';
+    ui.overlay.innerHTML = `<div class="titleScreen">
+      <div class="logo" aria-label="Dead Zone"><span class="w1">DEAD</span><span class="w2">ZONE</span></div>
+      <div class="tagline">SURVIVE THE NIGHT</div>
+      <div class="titleMenu">
+        <div class="levelChip"><b>LVL ${progression.level}</b><div class="chipBar"><i style="width:${Math.min(100, progression.xp / need * 100)}%"></i></div><span>${progression.skillPoints} skill pt${progression.skillPoints === 1 ? '' : 's'}</span></div>
+        <button id="startBtn">PLAY</button>
         <button id="progressionBtn" class="secondary">PROGRESSION</button>
+        ${cloudBarHtml()}
       </div>
     </div>`;
     document.querySelector('#startBtn').addEventListener('click', start);
     document.querySelector('#progressionBtn').addEventListener('click', showProgressionMenu);
+    bindCloudBar();
   }
 
   // ========== INPUTS ==========
   addEventListener("resize",resize);
+  addEventListener("contextmenu", e => e.preventDefault());
   // Flush immediat de la progression si le joueur quitte/rafraichit pendant
   // la fenetre de debounce de saveProgression (evite de perdre jusqu'a 2s de progres).
   addEventListener("beforeunload", () => {
@@ -5196,7 +5727,8 @@ ctx.fillStyle = darkenHex(bc, 35);
   loadProgression();
   resize(); makeCity(); generateEnvironment();
   showMainMenu();
-  render();
+  post({ type: 'RH_AUTH_REQUEST', game: GAME_ID });
+  post({ type: 'RH_SAVE_LOAD', game: GAME_ID });
 })();
   </script>
   </div>   <!-- <-- fermeture de #game-root, juste avant </body> -->
