@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useId, useRef } from 'react'
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar,
-  XAxis, YAxis, CartesianGrid, Tooltip, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Cell, Legend,
 } from 'recharts'
 import * as XLSX from 'xlsx'
 import { useAuth } from '../../context/AuthContext'
@@ -12,14 +12,16 @@ import { testGames } from '../../data/testGames'
 import backlogMd from '../../../backlog.md?raw'
 import './AdminPage.css'
 import { watchVisibleViewport } from '../../lib/visibleViewport'
+import { ADMIN_ID } from '../../config/admin'
+import { PERIODS, periodRange, periodLabel, computeStats, delta, fmtDur, rate, sortDesc } from './stats'
+import { monthOptions, buildMonthlyWorkbook } from './monthlyReport'
 
-const ADMIN_ID = '4340752c-bfae-492c-a61b-a9552ac8c908'
-
-const C = { cyan: '#00D9FF', violet: '#8B5CF6', magenta: '#FF2D78',
-            green: '#00C781', yellow: '#FFB02E', red: '#FF4466' }
+/* A-046 : couleurs Vice City du site (src/styles/season.css). */
+const C = { turquoise: '#12D6D0', violet: '#7A5BE0', pink: '#FF3FA4', sunset: '#FF8A3D',
+            yellow: '#FFD23F', night: '#2B1A4F', green: '#13B07A', red: '#E5384F', grey: '#B9B3CC' }
 
 // ── Helpers ────────────────────────────────────────────────────────────
-const fmt = n => (n ?? 0).toLocaleString('fr-FR')
+const fmt = n => typeof n === 'number' ? n.toLocaleString('fr-FR') : (n ?? '0')
 // Convertit un code pays (FR, US...) en nom lisible + drapeau emoji.
 const _countryNames = (() => {
   try { return new Intl.DisplayNames(['fr'], { type: 'region' }) } catch(e) { return null }
@@ -30,86 +32,12 @@ function countryFlag(code){
 }
 function countryName(code){
   if(!code) return '—'
+  if(code.length !== 2) return code
   const name = _countryNames ? _countryNames.of(code.toUpperCase()) : null
   return name || code
 }
-// Clé de jour en heure LOCALE (pas UTC), pour éviter le décalage de fuseau
-// qui faisait tomber les visites du soir sur le mauvais jour.
-function localDayKey(dateLike){
-  const d = new Date(dateLike)
-  if(isNaN(d)) return ''
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-// Début de journée locale il y a `daysAgo` jours (minuit local).
-function localDayStart(daysAgo){
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  d.setDate(d.getDate() - daysAgo)
-  return d
-}
-
-function groupCount(arr, keyFn){
-  const m = {}
-  arr.forEach(item => { const k = keyFn(item) ?? '—'; m[k] = (m[k] || 0) + 1 })
-  return m
-}
-const sortDesc = obj => Object.entries(obj).sort((a,b) => b[1]-a[1])
-const pct = (n, total) => total ? Math.round(n/total*100) + '%' : '0%'
-
-// Série quotidienne (nombre d'événements par jour), en heure locale.
-function dailySeries(events, period){
-  const byDay = {}
-  for(let i = period - 1; i >= 0; i--){
-    byDay[localDayKey(localDayStart(i))] = 0
-  }
-  events.forEach(e => {
-    const k = localDayKey(e.created_at)
-    if(k in byDay) byDay[k] += 1
-  })
-  return Object.entries(byDay).map(([date, value]) => ({ date: date.slice(5), value }))
-}
-// Série quotidienne de visiteurs UNIQUES par jour, en heure locale.
-function dailyUnique(events, period, idFn){
-  const byDay = {}
-  for(let i = period - 1; i >= 0; i--){
-    byDay[localDayKey(localDayStart(i))] = new Set()
-  }
-  events.forEach(e => {
-    const k = localDayKey(e.created_at)
-    const id = idFn(e)
-    if(k in byDay && id) byDay[k].add(id)
-  })
-  return Object.entries(byDay).map(([date, set]) => ({ date: date.slice(5), value: set.size }))
-}
-
-// Série HORAIRE (événements par heure) pour la journée en cours, heure locale.
-function hourlySeries(events){
-  const byHour = {}
-  for(let h = 0; h < 24; h++) byHour[h] = 0
-  const todayKey = localDayKey(new Date())
-  events.forEach(e => {
-    if(localDayKey(e.created_at) !== todayKey) return
-    const h = new Date(e.created_at).getHours()
-    byHour[h] += 1
-  })
-  return Object.entries(byHour).map(([h, value]) => ({ date: String(h).padStart(2,'0') + 'h', value }))
-}
-// Série HORAIRE de visiteurs uniques par heure, journée en cours.
-function hourlyUnique(events, idFn){
-  const byHour = {}
-  for(let h = 0; h < 24; h++) byHour[h] = new Set()
-  const todayKey = localDayKey(new Date())
-  events.forEach(e => {
-    if(localDayKey(e.created_at) !== todayKey) return
-    const h = new Date(e.created_at).getHours()
-    const id = idFn(e)
-    if(id) byHour[h].add(id)
-  })
-  return Object.entries(byHour).map(([h, set]) => ({ date: String(h).padStart(2,'0') + 'h', value: set.size }))
-}
+const LANG_NAMES = { en: 'Anglais', fr: 'Français', es: 'Espagnol', pt: 'Portugais', de: 'Allemand', it: 'Italien', nl: 'Néerlandais',
+  pl: 'Polonais', tr: 'Turc', ru: 'Russe', ja: 'Japonais', ko: 'Coréen', id: 'Indonésien', ar: 'Arabe' }
 
 function exportXlsx(filename, cols, rows){
   const ws = XLSX.utils.aoa_to_sheet([cols, ...rows])
@@ -118,20 +46,52 @@ function exportXlsx(filename, cols, rows){
   XLSX.writeFile(wb, `${filename}.xlsx`)
 }
 
+/* Lit toutes les lignes d'une requête : on compte d'abord, puis on lit par
+   paquets de 1000 (plafond Supabase), 6 paquets à la fois. */
+async function fetchAll(build, countBuild){
+  const PAGE = 1000
+  const { count } = await countBuild()
+  const total = count || 0
+  const pages = Math.ceil(total / PAGE)
+  const out = []
+  for(let i = 0; i < pages; i += 6){
+    const batch = await Promise.all(Array.from({ length: Math.min(6, pages - i) }, (_, k) =>
+      build().range((i + k) * PAGE, (i + k + 1) * PAGE - 1)))
+    batch.forEach(r => { if(r.data) out.push(...r.data) })
+  }
+  return out
+}
+const EV_COLS = 'event, game_id, category, user_id, session_id, device, country, referrer, url, props, created_at'
+function fetchEvents(from, to){
+  const q = () => supabase.from('analytics_events').select(EV_COLS).gte('created_at', from.toISOString()).lt('created_at', to.toISOString()).order('created_at', { ascending: true })
+  const c = () => supabase.from('analytics_events').select('id', { count: 'exact', head: true }).gte('created_at', from.toISOString()).lt('created_at', to.toISOString())
+  return fetchAll(q, c)
+}
+function fetchScores(from, to){
+  const q = () => supabase.from('scores').select('id, game_id, mode, score, score_label, user_id, created_at').gte('created_at', from.toISOString()).lt('created_at', to.toISOString()).order('created_at', { ascending: false })
+  const c = () => supabase.from('scores').select('id', { count: 'exact', head: true }).gte('created_at', from.toISOString()).lt('created_at', to.toISOString())
+  return fetchAll(q, c)
+}
+
 // ── UI ───────────────────────────────────────────────────────────────────
-function Kpi({ label, value, color, sub }){
+function Delta({ value }){
+  if(value == null) return null
+  const cls = value > 0 ? 'is-up' : value < 0 ? 'is-down' : ''
+  return <span className={`adm-delta ${cls}`}>{value > 0 ? '+' : ''}{value} %</span>
+}
+function Kpi({ label, value, color, sub, d }){
   return (
     <div className="adm-kpi">
       <span className="adm-kpi__val" style={{ color }}>{fmt(value)}</span>
       <span className="adm-kpi__label">{label}</span>
-      {sub && <span className="adm-kpi__sub">{sub}</span>}
+      {(sub || d != null) && <span className="adm-kpi__sub">{sub}{d != null && <Delta value={d} />}</span>}
     </div>
   )
 }
 
-function Panel({ title, subtitle, children, onExport }){
+function Panel({ title, subtitle, children, onExport, wide }){
   return (
-    <div className="adm-panel">
+    <div className={`adm-panel ${wide ? 'adm-panel--wide' : ''}`}>
       <div className="adm-panel__head">
         <div>
           <h3 className="adm-panel__title">{title}</h3>
@@ -149,21 +109,19 @@ function Panel({ title, subtitle, children, onExport }){
   )
 }
 
-function MiniChart({ data, color, type = 'area' }){
-  // id de gradient STABLE (useId) au lieu de Math.random() : plus de clignotement
-  // ni de gradient cassé au changement de période.
+function MiniChart({ data, dataKey, color, type = 'area' }){
   const gid = 'grad' + useId().replace(/[:]/g, '')
-  if(!data || data.every(d => d.value === 0))
+  if(!data || data.every(d => !d[dataKey]))
     return <div className="adm-chart adm-chart--empty">Aucune donnée sur la période</div>
   return (
     <div className="adm-chart">
       <ResponsiveContainer width="100%" height={90}>
         {type === 'bar' ? (
           <BarChart data={data} margin={{ top: 6, right: 4, left: -22, bottom: 0 }}>
-            <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#aaa' }} interval="preserveStartEnd" />
-            <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: '#aaa' }} width={28} />
+            <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#8a83a3' }} interval="preserveStartEnd" />
+            <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: '#8a83a3' }} width={28} />
             <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #eee' }} />
-            <Bar dataKey="value" radius={[3,3,0,0]}>{data.map((_, i) => <Cell key={i} fill={color} />)}</Bar>
+            <Bar dataKey={dataKey} radius={[3,3,0,0]}>{data.map((_, i) => <Cell key={i} fill={color} />)}</Bar>
           </BarChart>
         ) : (
           <AreaChart data={data} margin={{ top: 6, right: 4, left: -22, bottom: 0 }}>
@@ -171,10 +129,10 @@ function MiniChart({ data, color, type = 'area' }){
               <stop offset="0%" stopColor={color} stopOpacity={0.4}/>
               <stop offset="100%" stopColor={color} stopOpacity={0}/>
             </linearGradient></defs>
-            <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#aaa' }} interval="preserveStartEnd" />
-            <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: '#aaa' }} width={28} />
+            <XAxis dataKey="date" tick={{ fontSize: 9, fill: '#8a83a3' }} interval="preserveStartEnd" />
+            <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: '#8a83a3' }} width={28} />
             <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #eee' }} />
-            <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={`url(#${gid})`} />
+            <Area type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} fill={`url(#${gid})`} />
           </AreaChart>
         )}
       </ResponsiveContainer>
@@ -182,13 +140,35 @@ function MiniChart({ data, color, type = 'area' }){
   )
 }
 
-function Table({ cols, rows, empty = 'Aucune donnée' }){
+function Table({ cols, rows, empty = 'Aucune donnée', num = [] }){
   if(rows.length === 0) return <p className="adm-empty">{empty}</p>
   return (
-    <table className="adm-table">
-      <thead><tr>{cols.map(c => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
-    </table>
+    <div className="adm-table-wrap">
+      <table className="adm-table">
+        <thead><tr>{cols.map((c, j) => <th key={c} className={num.includes(j) ? 'is-num' : ''}>{c}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={num.includes(j) ? 'is-num' : ''}>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  )
+}
+
+/* Parcours visiteur -> fiche -> partie -> partie terminée (A-041). */
+function Funnel({ steps }){
+  const top = steps[0]?.n || 0
+  return (
+    <div className="adm-funnel">
+      {steps.map((s, i) => {
+        const p = top ? s.n / top * 100 : 0
+        const prev = i ? steps[i - 1].n : null
+        return (
+          <div key={s.step} className="adm-funnel__row">
+            <div className="adm-funnel__label"><span>{s.step}</span><b>{fmt(s.n)}</b></div>
+            <div className="adm-funnel__bar"><i style={{ width: Math.max(p, s.n ? 2 : 0) + '%' }} /></div>
+            <div className="adm-funnel__pct">{top ? Math.round(p) + ' %' : '—'}{prev != null && prev > 0 && <small> ({Math.round(s.n / prev * 100)} % de l'étape d'avant)</small>}</div>
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -201,7 +181,7 @@ function AdminLogin(){
   return (
     <div className="adm-login"><div className="adm-login__card">
       <img src="/ragequit-logo-white.png" alt="Ragequit" className="adm-login__logo" />
-      <h1 className="adm-login__title">Admin Dashboard</h1>
+      <h1 className="adm-login__title">Admin RageQuit</h1>
       <p className="adm-login__sub">Connecte-toi avec ton compte Google admin</p>
       <button className="adm-login__btn" onClick={go} disabled={busy}>
         <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
@@ -342,227 +322,237 @@ function GameTester(){
   )
 }
 
-// ── DASHBOARD ────────────────────────────────────────────────────────────
+// ── STATISTIQUES ─────────────────────────────────────────────────────────
+/* A-044 : rapport Excel complet d'un mois. Le mois précédent est proposé
+   automatiquement (mis en avant les 7 premiers jours du mois). */
+function MonthlyReport({ users, reports, messages }){
+  const options = useMemo(() => monthOptions(), [])
+  const [i, setI] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  if(!options.length) return null
+  const fresh = new Date().getDate() <= 7
+  async function go(){
+    setBusy(true); setErr('')
+    try {
+      const month = options[i], prevMonth = options[i + 1] || null
+      const from = prevMonth ? prevMonth.start : month.start
+      const [ev, scores] = await Promise.all([fetchEvents(from, month.end), fetchScores(month.start, month.end)])
+      const inMonth = x => { const t = new Date(x.created_at); return t >= month.start && t < month.end }
+      buildMonthlyWorkbook({ month, prevMonth, ev, users, scores, reports: reports.filter(inMonth), messages: messages.filter(inMonth) })
+    } catch(e) { setErr('Rapport impossible : ' + (e?.message || 'erreur')) }
+    setBusy(false)
+  }
+  return (
+    <div className={`adm-report ${fresh && i === 0 ? 'is-fresh' : ''}`}>
+      <div className="adm-report__txt">
+        <b>Rapport mensuel Excel</b>
+        <span>{fresh && i === 0 ? 'Nouveau : le mois dernier est complet.' : 'Synthèse, jours, jeux, arrivées, sources, pays, scores...'}</span>
+      </div>
+      <select className="adm-report__sel" value={i} onChange={e => setI(Number(e.target.value))} aria-label="Mois du rapport">
+        {options.map((o, k) => <option key={o.label} value={k}>{o.label}</option>)}
+      </select>
+      <button className="adm-report__btn" onClick={go} disabled={busy}>{busy ? 'Préparation…' : `Télécharger ${options[i].label}`}</button>
+      {err && <span className="adm-report__err">{err}</span>}
+    </div>
+  )
+}
+
 function Dashboard(){
-  const [period, setPeriod] = useState(1)
+  const [period, setPeriod] = useState('today')
+  const [custom, setCustom] = useState(() => { const t = new Date(); const f = new Date(); f.setDate(f.getDate() - 13); const k = d => d.toISOString().slice(0, 10); return { from: k(f), to: k(t) } })
+  const [hideBursts, setHideBursts] = useState(true)
   const [d, setD] = useState(null)
   const [loading, setLoading] = useState(true)
+  const range = useMemo(() => periodRange(period, custom), [period, custom])
 
-// Récupère TOUTES les lignes d'une requête, en paginant par blocs de 1000
-  // (Supabase plafonne chaque requête à 1000 lignes). Sans ça, sur 30 jours on
-  // perdait les événements récents une fois les 1000 premiers atteints.
-  const fetchAll = useCallback(async (build) => {
-    const PAGE = 1000
-    let from = 0
-    let all = []
-    while(true){
-      const { data, error } = await build().range(from, from + PAGE - 1)
-      if(error || !data || data.length === 0) break
-      all = all.concat(data)
-      if(data.length < PAGE) break
-      from += PAGE
-    }
-    return all
-  }, [])
-
-   const load = useCallback(async () => {
+  const load = useCallback(async () => {
     setLoading(true)
-    const since = localDayStart(period - 1).toISOString()
+    const from = range.prevStart || range.start
     const [ev, sc, us, ms, vt, rp] = await Promise.all([
-      // Événements : on pagine pour tout récupérer (peut dépasser 1000 lignes).
-      fetchAll(() => supabase.from('analytics_events').select('*').gte('created_at', since).order('created_at', { ascending: true })),
-      fetchAll(() => supabase.from('scores').select('*').gte('created_at', since).order('created_at', { ascending: false })),
+      fetchEvents(from, range.end),
+      fetchScores(range.start, range.end),
       supabase.from('profiles').select('id, username, country, created_at'),
       supabase.from('contact_messages').select('*').order('created_at', { ascending: false }),
-      // Votes : tous (totaux cumulés par jeu).
-      fetchAll(() => supabase.from('game_votes').select('game_id, vote')),
-      // Signalements : les plus récents d'abord.
+      supabase.from('game_votes').select('game_id, vote').range(0, 9999),
       supabase.from('game_reports').select('*').order('created_at', { ascending: false }),
     ])
-    setD({
-      ev: ev || [],
-      scores: sc || [],
-      users: us.data || [],
-      messages: ms.data || [],
-      votes: vt || [],
-      reports: rp.data || [],
-    })
+    setD({ ev: ev || [], scores: sc || [], users: us.data || [], messages: ms.data || [], votes: vt.data || [], reports: rp.data || [] })
     setLoading(false)
-  }, [period, fetchAll])
+  }, [range])
 
   useEffect(() => { load() }, [load])
 
   async function markRead(id){ await supabase.from('contact_messages').update({ read: true }).eq('id', id); load() }
   async function markReportRead(id){ await supabase.from('game_reports').update({ read: true }).eq('id', id); load() }
-  async function deleteScore(id){ if(!window.confirm('Supprimer ce score ?')) return; await supabase.from('scores').delete().eq('id', id); load() }
+  const [confirmDel, setConfirmDel] = useState(null)
+  async function deleteScore(id){ await supabase.from('scores').delete().eq('id', id); setConfirmDel(null); load() }
 
   const m = useMemo(() => {
     if(!d) return null
-    const { ev, users } = d
-    const vid = e => e.session_id || e.user_id || null
-    const isLogged = e => !!e.user_id
-    const sinceDate = localDayStart(period - 1)
+    const cur = computeStats(d.ev, range, d.users)
+    const prev = range.prevStart ? computeStats(d.ev, { start: range.prevStart, end: range.prevEnd }, d.users) : null
+    return { cur, prev }
+  }, [d, range])
 
-    const visits      = ev.filter(e => e.event === 'page_view')
-    const homeVisits  = visits.filter(e => e.url === '/')
-    const gameStarts  = ev.filter(e => e.event === 'game_start')
-    const adsWatched  = ev.filter(e => e.event === 'ad_rewarded_complete')
-    const allVisitors    = new Set(ev.map(vid).filter(Boolean))
-    const loggedVisitors = new Set(ev.filter(isLogged).map(vid).filter(Boolean))
-    const anonVisitors   = new Set(ev.filter(e => !isLogged(e)).map(vid).filter(Boolean))
-    const playsByGame = groupCount(gameStarts, e => e.game_id)
-    const byCategory  = groupCount(ev.filter(e => e.category), e => e.category)
-    const byDevice    = groupCount(ev, e => e.device)
-    const byCountry   = groupCount(ev.filter(e => e.country), e => e.country)
-const adsPerPlay = gameStarts.length ? (adsWatched.length / gameStarts.length).toFixed(2) : '0'
-    // Engagement : parties lancées par visiteur unique (indicateur fiable).
-    const playsPerVisitor = allVisitors.size ? (gameStarts.length / allVisitors.size).toFixed(1) : '0'
-    const loggedRate = allVisitors.size ? Math.round(loggedVisitors.size / allVisitors.size * 100) : 0
+  const periodBar = (
+    <div className="adm-period">
+      {PERIODS.map(p => (
+        <button key={p.id} className={`adm-period__btn ${period === p.id ? 'is-active' : ''}`} onClick={() => setPeriod(p.id)}>{p.label}</button>
+      ))}
+      {period === 'custom' && (
+        <span className="adm-period__dates">
+          <input id="adm-from" type="date" value={custom.from} max={custom.to} onChange={e => setCustom(c => ({ ...c, from: e.target.value }))} aria-label="Du" />
+          <span>au</span>
+          <input id="adm-to" type="date" value={custom.to} min={custom.from} onChange={e => setCustom(c => ({ ...c, to: e.target.value }))} aria-label="Au" />
+        </span>
+      )}
+      <button className="adm-refresh" onClick={load} title="Rafraîchir" aria-label="Rafraîchir">↺</button>
+    </div>
+  )
 
-    // Inscrits SUR LA PÉRIODE (nouveaux comptes créés dans la fenêtre), en plus
-    // du total, pour rester cohérent avec les autres KPIs filtrés.
-const newUsersList = users.filter(u => u.created_at && new Date(u.created_at) >= sinceDate)
-    const newUsers = newUsersList.length
-// Vue "Jour" (period === 1) : on affiche heure par heure. Sinon, jour par jour.
-    const hourly = period === 1
-    const sVisitors  = hourly ? hourlyUnique(ev, vid)         : dailyUnique(ev, period, vid)
-    const sPlays     = hourly ? hourlySeries(gameStarts)      : dailySeries(gameStarts, period)
-    const sAds       = hourly ? hourlySeries(adsWatched)      : dailySeries(adsWatched, period)
-    const sHome      = hourly ? hourlySeries(homeVisits)      : dailySeries(homeVisits, period)
-    const sSignups   = hourly ? hourlySeries(newUsersList)    : dailySeries(newUsersList, period)
-
-    // Votes par jeu : compte les pouces haut et bas pour chaque jeu.
-    const votes = d.votes || []
-    const votesByGame = {}
-    votes.forEach(v => {
-      if(!votesByGame[v.game_id]) votesByGame[v.game_id] = { up: 0, down: 0 }
-      if(v.vote === 'up') votesByGame[v.game_id].up++
-      else if(v.vote === 'down') votesByGame[v.game_id].down++
-    })
-
-    return {
-visits, homeVisits, gameStarts, adsWatched,
-      allVisitors: allVisitors.size, loggedVisitors: loggedVisitors.size, anonVisitors: anonVisitors.size,
-      playsByGame, byCategory, byDevice, byCountry, adsPerPlay, loggedRate, playsPerVisitor,
-newUsers, sVisitors, sPlays, sAds, sHome, sSignups, votesByGame,
-    }
-  }, [d, period])
-
-  if(loading) return <div className="adm-loading">Chargement…</div>
-  if(!d || !m) return <div className="adm-loading">Aucune donnée.</div>
-  const { ev, scores, users, messages, reports } = d
+  if(loading) return <div className="adm-body">{periodBar}<div className="adm-loading adm-loading--inline">Chargement…</div></div>
+  if(!d || !m) return <div className="adm-body">{periodBar}<p className="adm-empty">Aucune donnée.</p></div>
+  const { cur, prev } = m
+  const { scores, users, messages, reports } = d
+  const pd = k => prev ? delta(cur[k], prev[k]) : null
+  const label = periodLabel(period, range)
   const unread = messages.filter(x => !x.read).length
-  const gameRows = sortDesc(m.playsByGame).map(([g,n]) => [g, fmt(n)])
-  const catRows  = sortDesc(m.byCategory).map(([c,n]) => [c, fmt(n)])
-  const devRows  = sortDesc(m.byDevice).map(([dv,n]) => [dv || '—', fmt(n), pct(n, ev.length)])
-  const ctyRows  = sortDesc(m.byCountry).slice(0,8).map(([c,n]) => [`${countryFlag(c)} ${countryName(c)}`, fmt(n)])
-    // Lignes votes par jeu, triées par total de votes décroissant.
-  const voteRows = Object.entries(m.votesByGame)
-    .sort((a,b) => (b[1].up + b[1].down) - (a[1].up + a[1].down))
-    .map(([g, v]) => [g, `👍 ${fmt(v.up)}`, `👎 ${fmt(v.down)}`])
   const unreadReports = reports.filter(r => !r.read).length
+  const robotsShown = hideBursts ? cur.robots : 0
+  const convRate = cur.humans ? Math.round(cur.players / cur.humans * 100) : 0
+  const convPrev = prev && prev.humans ? Math.round(prev.players / prev.humans * 100) : null
+
+  const perRows = (list, nameFn = x => x) => list.map(r => [nameFn(r.key), fmt(r.visitors), fmt(r.players), rate(r.players, r.visitors)])
+  const perExport = (file, title, list, nameFn = x => x) => () => exportXlsx(file, [title, 'Visiteurs', 'Ont joué', 'Taux'], list.map(r => [nameFn(r.key), r.visitors, r.players, r.visitors ? Math.round(r.players / r.visitors * 100) : 0]))
+  const countryLabel = k => k.length === 2 ? `${countryFlag(k)} ${countryName(k)}` : k
+  const langLabel = k => LANG_NAMES[k] || k
+  const gameRows = cur.gameRows.map(g => [g.id, fmt(g.viewers), fmt(g.plays), g.playRate == null ? '—' : g.playRate + ' %', fmt(g.ends), fmtDur(g.avgDur), fmt(g.ads)])
+  const voteMap = {}
+  d.votes.forEach(v => { const x = (voteMap[v.game_id] ||= { up: 0, down: 0 }); if(v.vote === 'up') x.up++; else if(v.vote === 'down') x.down++ })
+  const voteRows = Object.entries(voteMap).sort((a, b) => (b[1].up + b[1].down) - (a[1].up + a[1].down)).map(([g, v]) => [g, fmt(v.up), fmt(v.down)])
+  const chartKey = cur.granularity === 'hour' ? 'Visiteurs par heure (aujourd\'hui)' : cur.granularity === 'day' ? 'Visiteurs par jour' : cur.granularity === 'week' ? 'Visiteurs par semaine' : 'Visiteurs par mois'
 
   return (
     <div className="adm-body">
-<div className="adm-period adm-period--inline">
-        {[1,7,14,30].map(p => (
-          <button key={p} className={`adm-period__btn ${period===p?'is-active':''}`} onClick={() => setPeriod(p)}>{p===1?'Jour':p+'j'}</button>
-        ))}
-        <button className="adm-refresh" onClick={load} title="Rafraîchir">↺</button>
-      </div>
+      {periodBar}
+      <MonthlyReport users={users} reports={reports} messages={messages} />
       <section className="adm-kpis">
-        <Kpi label="Visiteurs uniques" value={m.allVisitors} color={C.cyan} sub={`${period} derniers jours`} />
-        <Kpi label="dont connectés" value={m.loggedVisitors} color={C.violet} sub={`${m.loggedRate}% des visiteurs`} />
-        <Kpi label="dont anonymes" value={m.anonVisitors} color={C.magenta} sub="sans compte" />
-<Kpi label="Parties lancées" value={m.gameStarts.length} color={C.green} />
-        <Kpi label="Parties / visiteur" value={m.playsPerVisitor} color={C.yellow} sub="engagement moyen" />
-        <Kpi label="Pubs récompensées vues" value={m.adsWatched.length} color="#FF8C42" sub={`${m.adsPerPlay} / partie`} />
-        <Kpi label="Nouveaux inscrits" value={m.newUsers} color={C.violet} sub={`${fmt(users.length)} au total`} />
-        <Kpi label="Messages non lus" value={unread} color={C.red} />
+        <Kpi label="Visiteurs humains" value={cur.humans} color={C.turquoise} sub={label} d={pd('humans')} />
+        <Kpi label="Robots filtrés" value={robotsShown} color={C.grey} sub="robots et tests automatiques" />
+        <Kpi label="Parties lancées" value={cur.plays} color={C.green} d={pd('plays')} />
+        <Kpi label="Visiteurs qui jouent" value={convRate + ' %'} color={C.violet} sub={`${fmt(cur.players)} joueurs`} d={convPrev != null ? convRate - convPrev : null} />
+        <Kpi label="Connectés" value={cur.logged} color={C.violet} sub={`${rate(cur.logged, cur.humans)} des visiteurs`} />
+        <Kpi label="Pubs récompensées" value={cur.ads} color={C.sunset} sub={cur.plays ? (cur.ads / cur.plays).toFixed(2) + ' / partie' : ''} d={pd('ads')} />
+        <Kpi label="Nouveaux inscrits" value={cur.signups} color={C.pink} sub={`${fmt(users.length)} au total`} d={pd('signups')} />
+        <Kpi label="Messages non lus" value={unread + unreadReports} color={C.red} sub={`${unread} contact · ${unreadReports} signalements`} />
       </section>
+      <p className="adm-note">
+        Votre compte admin n'est jamais compté. Depuis le 2 décembre 2026, les robots (Google, Bing, aperçus de liens) et nos tests automatiques ne sont plus enregistrés.
+        Pour les données plus anciennes, les rafales de robots (au moins 15 nouveaux visiteurs dans la même heure qui n'ont vu qu'une page, sans pays ni provenance) sont mises à part.
+        <label className="adm-note__toggle"><input id="adm-bursts" type="checkbox" checked={hideBursts} onChange={e => setHideBursts(e.target.checked)} /> Mettre à part les rafales</label>
+        {prev && <> Les écarts comparent avec la période précédente de même durée.</>}
+      </p>
       <section className="adm-hero-chart">
         <div className="adm-panel__head">
           <div>
-<h3 className="adm-panel__title">{period === 1 ? 'Visiteurs uniques par heure (aujourd\'hui)' : 'Visiteurs uniques par jour'}</h3>
-            <p className="adm-panel__sub">{period === 1 ? 'Visiteurs uniques pour chaque heure de la journée en cours (heure locale). Sans adresse IP (RGPD).' : 'Une personne = un visiteur, qu\'elle soit connectée ou non. Un même visiteur peut apparaître sur plusieurs jours, donc la somme des barres dépasse le total unique de la période (c\'est normal). Sans adresse IP (RGPD).'}</p>
+            <h3 className="adm-panel__title">{chartKey}</h3>
+            <p className="adm-panel__sub">Visiteurs humains uniques et robots mis à part, sans adresse IP (RGPD).</p>
           </div>
+          <button className="adm-xls" onClick={() => exportXlsx('visiteurs', ['Période', 'Visiteurs humains', 'Robots', 'Parties'], cur.chart.map(c => [c.date, c.humains, c.robots, c.parties]))}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Excel
+          </button>
         </div>
         <ResponsiveContainer width="100%" height={240}>
-          <AreaChart data={m.sVisitors} margin={{ top: 10, right: 16, left: -8, bottom: 0 }}>
+          <AreaChart data={cur.chart.map(c => ({ ...c, robots: hideBursts ? c.robots : 0 }))} margin={{ top: 10, right: 16, left: -8, bottom: 0 }}>
             <defs>
               <linearGradient id="heroFill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor={C.cyan} stopOpacity={0.5}/>
-                <stop offset="50%" stopColor={C.violet} stopOpacity={0.3}/>
-                <stop offset="100%" stopColor={C.magenta} stopOpacity={0.05}/>
+                <stop offset="0%" stopColor={C.turquoise} stopOpacity={0.55}/>
+                <stop offset="55%" stopColor={C.pink} stopOpacity={0.3}/>
+                <stop offset="100%" stopColor={C.sunset} stopOpacity={0.08}/>
               </linearGradient>
               <linearGradient id="heroLine" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor={C.cyan}/><stop offset="50%" stopColor={C.violet}/><stop offset="100%" stopColor={C.magenta}/>
+                <stop offset="0%" stopColor={C.turquoise}/><stop offset="55%" stopColor={C.pink}/><stop offset="100%" stopColor={C.sunset}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eef" />
-            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#999' }} />
-            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#999' }} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#efeaf7" />
+            <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#8a83a3' }} interval="preserveStartEnd" />
+            <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#8a83a3' }} />
             <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #eee' }} />
-            <Area type="monotone" dataKey="value" stroke="url(#heroLine)" strokeWidth={3} fill="url(#heroFill)" />
+            <Legend wrapperStyle={{ fontSize: 12 }} />
+            <Area type="monotone" name="Visiteurs humains" dataKey="humains" stroke="url(#heroLine)" strokeWidth={3} fill="url(#heroFill)" />
+            {hideBursts && <Area type="monotone" name="Robots mis à part" dataKey="robots" stroke={C.grey} strokeDasharray="4 3" strokeWidth={1.5} fill="transparent" />}
+            <Area type="monotone" name="Parties" dataKey="parties" stroke={C.green} strokeWidth={2} fill="transparent" />
           </AreaChart>
         </ResponsiveContainer>
       </section>
+
       <section className="adm-grid">
-<Panel title="Nouveaux inscrits par jour" subtitle="Comptes créés sur la période"
-          onExport={() => exportXlsx('nouveaux_inscrits', ['Jour','Inscrits'], m.sSignups.map(x => [x.date, x.value]))}>
-          <MiniChart data={m.sSignups} color={C.violet} type="bar" />
-          <Table cols={['Indicateur','Valeur']} rows={[
-            ['Nouveaux sur la période', fmt(m.newUsers)],
-            ['Total inscrits', fmt(users.length)],
-          ]} />
+        <Panel title="Parcours des visiteurs" subtitle="Combien passent de la visite à la fiche, puis à la partie" wide
+          onExport={() => exportXlsx('parcours', ['Étape', 'Visiteurs', '% des visiteurs'], cur.funnel.map(f => [f.step, f.n, cur.humans ? Math.round(f.n / cur.humans * 100) : 0]))}>
+          <Funnel steps={cur.funnel} />
         </Panel>
-        <Panel title="Pubs récompensées" subtitle="Vidéos vues en entier (revive / double)"
-          onExport={() => exportXlsx('pubs', ['Jour','Pubs'], m.sAds.map(x => [x.date, x.value]))}>
-          <MiniChart data={m.sAds} color="#FF8C42" />
-<Table cols={['Indicateur','Valeur']} rows={[
-            ['Total pubs vues', fmt(m.adsWatched.length)],
-            ['Pubs par partie', m.adsPerPlay],
-            ['Parties / visiteur', m.playsPerVisitor],
-          ]} />
+        <Panel title="Jeux" subtitle="Visiteurs de la fiche, parties, taux PLAY, durée moyenne d'une partie terminée" wide
+          onExport={() => exportXlsx('jeux', ['Jeu', 'Visiteurs de la fiche', 'Parties', 'Taux PLAY %', 'Parties terminées', 'Durée moyenne', 'Pubs'], cur.gameRows.map(g => [g.id, g.viewers, g.plays, g.playRate ?? '', g.ends, fmtDur(g.avgDur), g.ads]))}>
+          <MiniChart data={cur.chart} dataKey="parties" color={C.green} type="bar" />
+          <Table cols={['Jeu', 'Visiteurs fiche', 'Parties', 'Taux PLAY', 'Terminées', 'Durée moy.', 'Pubs']} rows={gameRows} num={[1,2,3,4,5,6]} empty="Aucune partie sur la période" />
         </Panel>
-        <Panel title="Pages d'accueil vues" subtitle="Visites de la page d'accueil"
-          onExport={() => exportXlsx('home', ['Jour','Vues'], m.sHome.map(x => [x.date, x.value]))}>
-          <MiniChart data={m.sHome} color={C.violet} />
-          <Table cols={['Indicateur','Valeur']} rows={[
-            ['Vues accueil', fmt(m.homeVisits.length)],
-            ['Vues toutes pages', fmt(m.visits.length)],
-          ]} empty="Active le tracking page_view" />
+        <Panel title="Pages d'arrivée" subtitle="Première page vue par chaque visiteur, et combien ont joué ensuite"
+          onExport={perExport('pages_arrivee', "Page d'arrivée", cur.landing)}>
+          <Table cols={['Page', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.landing.slice(0, 12))} num={[1,2,3]} />
         </Panel>
-        <Panel title="Catégories jouées" subtitle="Répartition par catégorie"
-          onExport={() => exportXlsx('categories', ['Catégorie','Events'], catRows)}>
-          <Table cols={['Catégorie','Events']} rows={catRows} />
+        <Panel title="Sources" subtitle="D'où arrivent les visiteurs (site précédent)"
+          onExport={perExport('sources', 'Source', cur.sources)}>
+          <Table cols={['Source', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.sources.slice(0, 12))} num={[1,2,3]} />
         </Panel>
-        <Panel title="Parties par jeu" subtitle="Nombre de parties lancées"
-          onExport={() => exportXlsx('parties_par_jeu', ['Jeu','Parties'], gameRows)}>
-          <MiniChart data={m.sPlays} color={C.green} type="bar" />
-          <Table cols={['Jeu','Parties']} rows={gameRows} empty="Aucune partie sur la période" />
+        <Panel title="Langues" subtitle="Langue de la première page vue"
+          onExport={perExport('langues', 'Langue', cur.langs, langLabel)}>
+          <Table cols={['Langue', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.langs, langLabel)} num={[1,2,3]} />
         </Panel>
-        <Panel title="Appareils" subtitle="D'où viennent les visites"
-          onExport={() => exportXlsx('appareils', ['Appareil','Events','%'], devRows)}>
-          <Table cols={['Appareil','Events','%']} rows={devRows} />
+        <Panel title="Pays" subtitle="Connu seulement si le visiteur a accepté les cookies"
+          onExport={perExport('pays', 'Pays', cur.countries, countryLabel)}>
+          <Table cols={['Pays', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.countries.slice(0, 10), countryLabel)} num={[1,2,3]} />
         </Panel>
-        <Panel title="Pays" subtitle="Provenance géographique (sans IP)"
-          onExport={() => exportXlsx('pays', ['Pays','Events'], ctyRows)}>
-          <Table cols={['Pays','Events']} rows={ctyRows} empty="Aucune donnée pays (ip-api parfois bloqué)" />
+        <Panel title="Appareils" subtitle="Visiteurs par type d'écran"
+          onExport={perExport('appareils', 'Appareil', cur.devices)}>
+          <Table cols={['Appareil', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.devices)} num={[1,2,3]} />
+        </Panel>
+        <Panel title="Navigateurs" subtitle="Système et navigateur (enregistré depuis le 2 décembre)"
+          onExport={perExport('navigateurs', 'Navigateur', cur.browsers)}>
+          <Table cols={['Navigateur', 'Visiteurs', 'Ont joué', 'Taux']} rows={perRows(cur.browsers.slice(0, 10))} num={[1,2,3]} />
+        </Panel>
+        <Panel title="Nouveaux inscrits" subtitle="Comptes créés sur la période"
+          onExport={() => exportXlsx('nouveaux_inscrits', ['Période', 'Inscrits'], cur.chart.map(x => [x.date, x.inscrits]))}>
+          <MiniChart data={cur.chart} dataKey="inscrits" color={C.pink} type="bar" />
+          <Table cols={['Indicateur', 'Valeur']} rows={[['Nouveaux sur la période', fmt(cur.signups)], ['Total inscrits', fmt(users.length)]]} num={[1]} />
+        </Panel>
+        <Panel title="Pubs récompensées" subtitle="Vidéos vues en entier (revive, accélération...)"
+          onExport={() => exportXlsx('pubs', ['Période', 'Pubs'], cur.chart.map(x => [x.date, x.pubs]))}>
+          <MiniChart data={cur.chart} dataKey="pubs" color={C.sunset} />
+          <Table cols={['Indicateur', 'Valeur']} rows={[['Total pubs vues', fmt(cur.ads)], ['Pubs par partie', cur.plays ? (cur.ads / cur.plays).toFixed(2) : '0']]} num={[1]} />
+        </Panel>
+        <Panel title="Accueil" subtitle="Vues de l'accueil, toutes langues"
+          onExport={() => exportXlsx('accueil', ['Période', 'Vues'], cur.chart.map(x => [x.date, x.accueil]))}>
+          <MiniChart data={cur.chart} dataKey="accueil" color={C.violet} />
+          <Table cols={['Indicateur', 'Valeur']} rows={[['Vues de l\'accueil', fmt(cur.homeViews)]]} num={[1]} />
+        </Panel>
+        <Panel title="Catégories jouées" subtitle="Parties lancées par catégorie"
+          onExport={() => exportXlsx('categories', ['Catégorie', 'Parties'], sortDesc(cur.categories))}>
+          <Table cols={['Catégorie', 'Parties']} rows={sortDesc(cur.categories).map(([c, n]) => [c, fmt(n)])} num={[1]} />
         </Panel>
         <Panel title="Votes par jeu" subtitle="Pouces haut / bas (cumul, 1 par visiteur)"
-          onExport={() => exportXlsx('votes', ['Jeu','Pouces haut','Pouces bas'], voteRows)}>
-          <Table cols={['Jeu','👍','👎']} rows={voteRows} empty="Aucun vote pour l'instant" />
+          onExport={() => exportXlsx('votes', ['Jeu', 'Pouces haut', 'Pouces bas'], voteRows)}>
+          <Table cols={['Jeu', 'Haut', 'Bas']} rows={voteRows} num={[1,2]} empty="Aucun vote pour l'instant" />
         </Panel>
       </section>
       <section className="adm-wide">
         <div className="adm-panel__head">
-          <div><h3 className="adm-panel__title">Scores récents — modération</h3>
+          <div><h3 className="adm-panel__title">Scores récents, modération</h3>
             <p className="adm-panel__sub">Supprime un score suspect ou triché</p></div>
           {scores.length > 0 && (
             <button className="adm-xls" onClick={() => exportXlsx('scores',
               ['Date','Jeu','Mode','Score','Joueur'],
-              scores.slice(0,50).map(s => {
+              scores.map(s => {
                 const u = users.find(u => u.id === s.user_id)
                 return [new Date(s.created_at).toLocaleDateString('fr-FR'), s.game_id, s.mode, s.score_label || s.score, u?.username || (s.user_id?'Joueur':'Anon')]
               }))}>
@@ -571,7 +561,7 @@ newUsers, sVisitors, sPlays, sAds, sHome, sSignups, votesByGame,
           )}
         </div>
         {scores.length === 0 ? <p className="adm-empty">Aucun score sur la période</p> : (
-          <table className="adm-table">
+          <div className="adm-table-wrap"><table className="adm-table">
             <thead><tr><th>Date</th><th>Jeu</th><th>Mode</th><th>Score</th><th>Joueur</th><th></th></tr></thead>
             <tbody>
               {scores.slice(0,30).map(s => {
@@ -581,14 +571,21 @@ newUsers, sVisitors, sPlays, sAds, sHome, sSignups, votesByGame,
                     <td>{new Date(s.created_at).toLocaleDateString('fr-FR')}</td>
                     <td>{s.game_id}</td><td>{s.mode}</td><td>{s.score_label || s.score}</td>
                     <td>{u?.username || (s.user_id ? 'Joueur' : 'Anon')}</td>
-                    <td><button className="adm-del" onClick={() => deleteScore(s.id)} title="Supprimer">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
-                    </button></td>
+                    <td>{confirmDel === s.id ? (
+                      <span className="adm-confirm">
+                        <button className="adm-confirm__yes" onClick={() => deleteScore(s.id)}>Supprimer</button>
+                        <button className="adm-confirm__no" onClick={() => setConfirmDel(null)}>Annuler</button>
+                      </span>
+                    ) : (
+                      <button className="adm-del" onClick={() => setConfirmDel(s.id)} title="Supprimer" aria-label="Supprimer ce score">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                      </button>
+                    )}</td>
                   </tr>
                 )
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
       <section className="adm-wide">
@@ -757,23 +754,33 @@ function Extras(){
   )
 }
 
-// ── PAGE (onglets Dashboard / Test des jeux / À côté / Réserve) ────────────
-const TAB_TITLES = { dashboard: 'Dashboard', games: 'Test des jeux', extras: 'À côté', reserve: 'Réserve' }
+// ── PAGE (onglets) ─────────────────────────────────────────────────────────
+/* A-045 : noms d'onglets explicites (anciens noms : Dashboard, Test des jeux,
+   À côté, Réserve). */
+const TESTING_COUNT = testGames.length
+const TABS = [
+  { id: 'stats',   label: 'Statistiques' },
+  { id: 'games',   label: 'Jeux à tester', count: TESTING_COUNT },
+  { id: 'extras',  label: 'Prompts et PR' },
+  { id: 'reserve', label: 'Prochains jeux' },
+]
 function AdminShell(){
-  const [tab, setTab] = useState('dashboard')
+  const [tab, setTab] = useState('stats')
+  const current = TABS.find(t => t.id === tab)
   return (
     <div className="adm">
       <header className="adm-header">
         <img src="/ragequit-logo-white.png" alt="Ragequit" className="adm-header__logo" />
-        <h1 className="adm-header__title">{TAB_TITLES[tab]}</h1>
-        <nav className="adm-tabs">
-          <button className={`adm-tab ${tab==='dashboard'?'is-active':''}`} onClick={() => setTab('dashboard')}>Dashboard</button>
-          <button className={`adm-tab ${tab==='games'?'is-active':''}`} onClick={() => setTab('games')}>Test des jeux</button>
-          <button className={`adm-tab ${tab==='extras'?'is-active':''}`} onClick={() => setTab('extras')}>À côté</button>
-          <button className={`adm-tab ${tab==='reserve'?'is-active':''}`} onClick={() => setTab('reserve')}>Réserve</button>
+        <h1 className="adm-header__title">{current.label}</h1>
+        <nav className="adm-tabs" aria-label="Sections de l'admin">
+          {TABS.map(t => (
+            <button key={t.id} className={`adm-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined}>
+              {t.label}{t.count != null && <span className="adm-tab__count">{t.count}</span>}
+            </button>
+          ))}
         </nav>
       </header>
-      {tab === 'dashboard' ? <Dashboard /> : <div className="adm-body">{tab === 'games' ? <GameTester /> : tab === 'extras' ? <Extras /> : <Reserve />}</div>}
+      {tab === 'stats' ? <Dashboard /> : <div className="adm-body">{tab === 'games' ? <GameTester /> : tab === 'extras' ? <Extras /> : <Reserve />}</div>}
     </div>
   )
 }
