@@ -1962,7 +1962,7 @@ const hero = {
   // Rue entre le bloc (bx,by) et son voisin de droite.
   function streetOpenV(bx, by) {
     const a = blockKind(bx, by), b = blockKind(bx + 1, by), h = cellHash(bx * 3.7 + 1.3, by * 1.9 + 5.1);
-    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return h > 0.75;
+    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return false; // parcs d'un seul tenant
     if (a === 'houses' && b === 'houses') return h > 0.45;
     if (a === 'buildings' && b === 'buildings') return h > 0.25; // rue pietonne
     return true;
@@ -1971,7 +1971,7 @@ const hero = {
   // toujours leurs rues haute et basse, sur lesquelles elles donnent).
   function streetOpenH(bx, by) {
     const a = blockKind(bx, by), b = blockKind(bx, by + 1), h = cellHash(bx * 2.3 + 9.7, by * 4.1 + 0.3);
-    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return h > 0.75;
+    if (GREEN_KINDS.has(a) && GREEN_KINDS.has(b)) return false; // parcs d'un seul tenant
     if (a === 'buildings' && b === 'buildings') return h > 0.25; // esplanade
     return true;
   }
@@ -2252,19 +2252,18 @@ const hero = {
       if (rng() < 0.8) chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 5, seed: rng() });
     }
   }
-  // Pelouse de parc ou square de quartier : allees, arbres en bosquets, bancs.
+  // Pelouse de parc ou square de quartier : arbres en bosquets, massifs de
+  // fleurs et bancs, sans allees tracees (parc homogene).
   function placeLawn(chunk, bx, by, rng, small) {
     const cx = bx + BLOCK_INNER / 2, cy = by + BLOCK_INNER / 2;
-    chunk.decor.push({ kind: 'parkPaths', x: bx, y: by, w: BLOCK_INNER, h: BLOCK_INNER, cross: rng() < 0.5 });
+    if (rng() < 0.55) chunk.decor.push({ kind: 'flowerbed', x: bx + 40 + rng() * (BLOCK_INNER - 80), y: by + 40 + rng() * (BLOCK_INNER - 80), r: 12 + rng() * 8, seed: rng() });
     // Arbres regroupes en 2 ou 3 bosquets plutot qu'eparpilles
     const groves = small ? 2 : 2 + Math.floor(rng() * 2);
     for (let g = 0; g < groves; g++) {
       const gx = bx + 30 + rng() * (BLOCK_INNER - 60), gy = by + 30 + rng() * (BLOCK_INNER - 60);
       const n = 2 + Math.floor(rng() * 3);
       for (let i = 0; i < n; i++) {
-        let tx = gx + (rng() - 0.5) * 50, ty = gy + (rng() - 0.5) * 50;
-        if (Math.abs(tx - cx) < 16) tx += tx < cx ? -20 : 20;
-        if (Math.abs(ty - cy) < 16) ty += ty < cy ? -20 : 20;
+        const tx = gx + (rng() - 0.5) * 50, ty = gy + (rng() - 0.5) * 50;
         chunk.trees.push({ x: tx, y: ty, r: 12 + rng() * 8, seed: rng() });
       }
     }
@@ -4207,7 +4206,8 @@ const hero = {
         }
         ctx.stroke();
         // Sol du bloc, etendu jusqu'au bord la ou la rue est fondue
-        const l = openL ? SIDEWALK : 0, t2 = openT ? SIDEWALK : 0, r = openR ? SIDEWALK : 0, b = openB ? SIDEWALK : 0;
+        // (deborde d'1 px cote raccord : pas de jointure visible due a l'anticrenelage)
+        const l = openL ? SIDEWALK : -1, t2 = openT ? SIDEWALK : -1, r = openR ? SIDEWALK : -1, b = openB ? SIDEWALK : -1;
         ctx.fillStyle = inner;
         ctx.fillRect(x + l, y + t2, BLOCK_INNER - l - r, BLOCK_INNER - t2 - b);
         // Bordures de trottoir cote rue
@@ -4221,15 +4221,16 @@ const hero = {
         // Bandes de rue : chaussee avec ligne discontinue, ou sol du bloc
         ctx.fillStyle = openR ? GROUND.lane : inner;
         if (openR) { for (let k = 14; k < BLOCK_INNER - 14; k += 34) ctx.fillRect(x + BLOCK_INNER + STREET / 2 - 1.5, y + k, 3, 18); }
-        else ctx.fillRect(x + BLOCK_INNER, y, STREET, BLOCK_INNER);
+        else ctx.fillRect(x + BLOCK_INNER - 1, y - 1, STREET + 2, BLOCK_INNER + 2);
         ctx.fillStyle = openB ? GROUND.lane : inner;
         if (openB) { for (let k = 14; k < BLOCK_INNER - 14; k += 34) ctx.fillRect(x + k, y + BLOCK_INNER + STREET / 2 - 1.5, 18, 3); }
-        else ctx.fillRect(x, y + BLOCK_INNER, BLOCK_INNER, STREET);
+        else ctx.fillRect(x - 1, y + BLOCK_INNER - 1, BLOCK_INNER + 2, STREET + 2);
       }
     }
-    // Carrefours (y compris ceux des voisins qui debordent sur ce chunk) :
-    // pelouse si aucune rue n'y arrive, passages pietons s'il s'agit d'un
-    // vrai carrefour (au moins 3 rues).
+    // Carrefours (y compris ceux des voisins qui debordent sur ce chunk).
+    // Raccords soignes : du cote d'une rue fondue, le carrefour recoit un
+    // trottoir et une bordure ; une rue qui n'arrive que d'un cote finit en
+    // impasse arrondie ; plus aucune rue, le carrefour prend le sol voisin.
     for (let gx = -1; gx < n; gx++) {
       for (let gy = -1; gy < n; gy++) {
         const bxg = bx0 + gx, byg = by0 + gy;
@@ -4237,11 +4238,23 @@ const hero = {
         const up = streetOpenV(bxg, byg), down = streetOpenV(bxg, byg + 1);
         const left = streetOpenH(bxg, byg), right = streetOpenH(bxg + 1, byg);
         const count = up + down + left + right;
-        if (count === 0) {
-          ctx.fillStyle = blockGroundColor(blockKind(bxg, byg));
-          ctx.fillRect(ix, iy, STREET, STREET);
-          continue;
-        }
+        const ground = blockGroundColor(blockKind(bxg, byg));
+        if (count === 0) { ctx.fillStyle = ground; ctx.fillRect(ix - 1, iy - 1, STREET + 2, STREET + 2); continue; }
+        if (count === 1) { paintCulDeSac(ix, iy, up ? 'up' : down ? 'down' : left ? 'left' : 'right', ground); continue; }
+        // Trottoir + bordure sur chaque cote ferme du carrefour
+        const S = SIDEWALK;
+        ctx.fillStyle = GROUND.sidewalk;
+        if (!up) ctx.fillRect(ix, iy, STREET, S);
+        if (!down) ctx.fillRect(ix, iy + STREET - S, STREET, S);
+        if (!left) ctx.fillRect(ix, iy, S, STREET);
+        if (!right) ctx.fillRect(ix + STREET - S, iy, S, STREET);
+        ctx.strokeStyle = GROUND.curb; ctx.lineWidth = 2;
+        ctx.beginPath();
+        if (!up) { ctx.moveTo(ix, iy + S - 1); ctx.lineTo(ix + STREET, iy + S - 1); }
+        if (!down) { ctx.moveTo(ix, iy + STREET - S + 1); ctx.lineTo(ix + STREET, iy + STREET - S + 1); }
+        if (!left) { ctx.moveTo(ix + S - 1, iy); ctx.lineTo(ix + S - 1, iy + STREET); }
+        if (!right) { ctx.moveTo(ix + STREET - S + 1, iy); ctx.lineTo(ix + STREET - S + 1, iy + STREET); }
+        ctx.stroke();
         if (count < 3) continue;
         ctx.fillStyle = 'rgba(255,255,255,0.82)';
         for (let s = 6; s < STREET - 4; s += 9) {
@@ -4249,6 +4262,22 @@ const hero = {
           if (down) ctx.fillRect(ix + s, iy + STREET + 3, 5, 13);
           if (left) ctx.fillRect(ix - 16, iy + s, 13, 5);
           if (right) ctx.fillRect(ix + STREET + 3, iy + s, 13, 5);
+        }
+      }
+    }
+    // Textures de sol : touffes d'herbe et fleurs sauvages sur les pelouses,
+    // dallage sur les esplanades (rues fondues entre immeubles).
+    for (let gx = 0; gx < n; gx++) {
+      for (let gy = 0; gy < n; gy++) {
+        const bxg = bx0 + gx, byg = by0 + gy, kind = blockKind(bxg, byg);
+        const x = gx * BLOCK, y = gy * BLOCK;
+        const w = BLOCK_INNER + (streetOpenV(bxg, byg) ? 0 : STREET);
+        const h = BLOCK_INNER + (streetOpenH(bxg, byg) ? 0 : STREET);
+        if (kind === 'buildings') {
+          if (!streetOpenV(bxg, byg)) paintPaving(x + BLOCK_INNER, y, STREET, BLOCK_INNER);
+          if (!streetOpenH(bxg, byg)) paintPaving(x, y + BLOCK_INNER, BLOCK_INNER, STREET);
+        } else if (kind !== 'parking') {
+          paintGrassDetail(x + 4, y + 4, w - 8, h - 8, rng, kind === 'houses' ? 18 : 46);
         }
       }
     }
@@ -4270,16 +4299,14 @@ const hero = {
           ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + d.w - 8, y + 5); ctx.stroke();
           break;
-        case 'parkPaths': paintParkPaths(x, y, d.w, d.h, d.cross); break;
         case 'playground': paintPlayground(x, y, d.w, d.h, d.seed); break;
         case 'lakePath':
           ctx.strokeStyle = GROUND.path; ctx.lineWidth = 12;
           ctx.beginPath(); ctx.ellipse(x, y, d.rx, d.ry, 0, 0, Math.PI * 2); ctx.stroke();
-          // Allees du chemin vers les trottoirs haut et bas
-          ctx.fillStyle = GROUND.path;
-          ctx.fillRect(x - 6, y - BLOCK_INNER / 2 + SIDEWALK, 12, BLOCK_INNER / 2 - d.ry - SIDEWALK + 6);
-          ctx.fillRect(x - 6, y + d.ry - 6, 12, BLOCK_INNER / 2 - d.ry - SIDEWALK + 6);
+          ctx.strokeStyle = 'rgba(120,100,60,0.35)'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.ellipse(x, y, d.rx + 6, d.ry + 6, 0, 0, Math.PI * 2); ctx.stroke();
           break;
+        case 'flowerbed': paintFlowerbed(x, y, d.r, d.seed); break;
       }
     }
   }
@@ -4298,14 +4325,61 @@ const hero = {
       }
     }
   }
-  function paintParkPaths(x, y, w, h, cross) {
-    ctx.strokeStyle = GROUND.path; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  // Fin de rue en impasse arrondie : sol voisin, chaussee en demi-cercle,
+  // trottoir et bordure qui en font le tour.
+  function paintCulDeSac(ix, iy, from, ground) {
+    const c = STREET / 2, R = STREET / 2 - 2;
+    ctx.fillStyle = ground; ctx.fillRect(ix, iy, STREET, STREET);
+    ctx.save();
+    ctx.translate(ix + c, iy + c);
+    ctx.rotate({ up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 }[from]);
+    // repere : la rue arrive par le haut (y negatif), pleine largeur en -c
+    ctx.fillStyle = GROUND.sidewalk;
+    ctx.beginPath(); ctx.moveTo(-c, -c); ctx.lineTo(c, -c); ctx.lineTo(c, -4); ctx.arc(0, -4, c, 0, Math.PI); ctx.closePath(); ctx.fill();
+    const asphaltPath = () => {
+      ctx.beginPath(); ctx.moveTo(c, -c + 10);
+      ctx.quadraticCurveTo(R - 6, -c + 14, R - 6, -4);
+      ctx.arc(0, -4, R - 6, 0, Math.PI);
+      ctx.quadraticCurveTo(-(R - 6), -c + 14, -c, -c + 10);
+    };
+    ctx.fillStyle = GROUND.asphalt;
+    asphaltPath(); ctx.lineTo(-c, -c); ctx.lineTo(c, -c); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = GROUND.curb; ctx.lineWidth = 2;
+    asphaltPath(); ctx.stroke();
+    ctx.restore();
+  }
+  // Dallage d'esplanade : joints clairs et quelques dalles plus sombres.
+  function paintPaving(x, y, w, h) {
+    ctx.fillStyle = '#b3b1aa'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.1)'; ctx.lineWidth = 1;
     ctx.beginPath();
-    if (cross) { ctx.moveTo(x + SIDEWALK, y + SIDEWALK); ctx.lineTo(x + w - SIDEWALK, y + h - SIDEWALK); ctx.moveTo(x + w - SIDEWALK, y + SIDEWALK); ctx.lineTo(x + SIDEWALK, y + h - SIDEWALK); }
-    else { ctx.moveTo(x + w / 2, y + SIDEWALK); ctx.lineTo(x + w / 2, y + h - SIDEWALK); ctx.moveTo(x + SIDEWALK, y + h / 2); ctx.lineTo(x + w - SIDEWALK, y + h / 2); }
-    ctx.stroke(); ctx.lineCap = 'butt';
-    ctx.fillStyle = GROUND.path;
-    ctx.beginPath(); ctx.arc(x + w / 2, y + h / 2, 16, 0, Math.PI * 2); ctx.fill();
+    for (let t = 16; t < w; t += 16) { ctx.moveTo(x + t, y); ctx.lineTo(x + t, y + h); }
+    for (let t = 16; t < h; t += 16) { ctx.moveTo(x, y + t); ctx.lineTo(x + w, y + t); }
+    ctx.stroke();
+  }
+  // Herbe detaillee : touffes plus claires ou plus sombres, quelques fleurs.
+  function paintGrassDetail(x, y, w, h, rng, count) {
+    for (let i = 0; i < count; i++) {
+      const px = x + rng() * w, py = y + rng() * h, r = 3 + rng() * 7;
+      ctx.fillStyle = rng() < 0.5 ? 'rgba(40,80,30,0.13)' : 'rgba(210,235,160,0.14)';
+      ctx.beginPath(); ctx.ellipse(px, py, r * 1.4, r, rng() * Math.PI, 0, Math.PI * 2); ctx.fill();
+      if (rng() < 0.18) {
+        ctx.fillStyle = rng() < 0.5 ? '#f2e27a' : '#f4f1ea';
+        ctx.beginPath(); ctx.arc(px + 3, py - 2, 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  // Massif de fleurs : bordure de terre, feuillage et touches de couleur.
+  function paintFlowerbed(x, y, r, seed) {
+    ctx.fillStyle = '#7a5b3e'; ctx.beginPath(); ctx.arc(x, y, r + 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5c8a45'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    const colors = ['#f2d14b', '#e8607a', '#f3f0ea', '#b77be0'];
+    const rng = mulberry32(Math.floor(seed * 1e9));
+    for (let i = 0; i < 16; i++) {
+      const a = rng() * Math.PI * 2, d = rng() * (r - 3);
+      ctx.fillStyle = colors[Math.floor(rng() * colors.length)];
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
   }
   // Aire de jeux vue de dessus : bac a sable, toboggan, balancoires, tourniquet.
   function paintPlayground(x, y, w, h, seed) {
