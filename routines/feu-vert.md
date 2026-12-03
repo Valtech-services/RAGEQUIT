@@ -11,3 +11,4 @@ Règle complète : `CLAUDE.md`, paragraphe « Feu vert de Laurent ». Une ligne 
 |---|---|---|---|---|
 | 2026-11-23 | code | Tu peux coder le jeu aujourd'hui (source : mémoire, non lue par la routine de 8h50) | 2026-11-23 07:54 | utilisée (jeu QUADSHOCK lancé à la main en conversation, PR #93) |
 | 2026-11-24 | code | Tu peux coder le prochain jeu (source : mémoire) | 2026-11-24 (mémoire Claude) | utilisée (jeu HIVEBREAK, PR #101) |
+| 2026-12-03 | code | fais le prochain jeu même si j'en ai plus que 5 (source : mémoire) | 2026-12-03 vers 2h (mémoire Claude) | utilisée (jeu HEXCHROMA, PR #166) |
