@@ -100,7 +100,22 @@ async function main() {
       .replace(/\n\s*<link rel="canonical"[^>]*>/, '')
       .replace(/\n\s*<meta property="og:url"[^>]*>/, '')
       .replace('<div id="root"></div>', `<div id="root">${nfHtml}</div>`)
-    fs.writeFileSync(path.join(dist, '404.html'), nfPage)
+    // A-055 : Vercel sert ce même fichier pour toutes les langues. Un petit
+    // script en tête pose tout de suite la langue, le sens d'écriture et le
+    // titre traduit d'après le préfixe de l'URL (/fr/..., /ar/...), avant
+    // même le chargement de React qui traduit ensuite le reste de la page.
+    const nfTitles = {}
+    for (const l of ['en', ...CONTENT_LANGS]) {
+      try {
+        const ui = JSON.parse(fs.readFileSync(path.join(root, 'src/i18n/locales', l + '.json'), 'utf8'))
+        const tt = ui.common && ui.common.pageNotFoundTitle
+        if (tt) nfTitles[l] = tt + ' | Ragequit Arcade'
+      } catch (e) { /* langue sans fichier d'interface : titre anglais */ }
+    }
+    const nfScript = `<script>(function(){try{var T=${JSON.stringify(nfTitles).replace(/</g, '\\u003c')};var l=(location.pathname.split('/')[1]||'').toLowerCase();if(!T[l]||l==='en')return;var h=document.documentElement;h.lang=l;if(l==='ar')h.dir='rtl';document.title=T[l]}catch(e){}})()</script>`
+    const nfFinal = nfPage.replace('</title>', '</title>\n    ' + nfScript)
+    if (nfFinal === nfPage) throw new Error('balise </title> introuvable dans la page 404')
+    fs.writeFileSync(path.join(dist, '404.html'), nfFinal)
     console.log('[prerender] page 404 écrite')
   } catch (e) {
     failed.push('404 : ' + (e && e.message))

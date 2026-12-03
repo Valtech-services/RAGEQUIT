@@ -445,6 +445,20 @@ export const posts = [
       metaDescription: "A tips guide for SLALOM CUP, the free 3D ski racing game: racing line, when to tuck, Classic and Hard rules, the five pistes, skis and the workshop.",
     },
   },
+  {
+    slug: 'how-a-ragequit-arcade-game-is-made',
+    category: 'about',
+    games: ['rage-tap', 'slalom-cup', 'dead-zone', 'quadshock', 'staq', 'voidfall'],
+    title: 'From Idea to Leaderboard: How a Ragequit Arcade Game Is Made',
+    date: '2026-12-03',
+    author: 'Ragequit Arcade',
+    excerpt: 'Where our game ideas come from, why every game is rebuilt from scratch for your phone, how long a game stays in testing before you can play it, and why some games change after launch.',
+    image: '/blog/how-a-ragequit-arcade-game-is-made.jpg',
+    seo: {
+      title: 'How a Ragequit Arcade Game Is Made | Ragequit Arcade',
+      metaDescription: 'Behind the scenes of Ragequit Arcade: where game ideas come from, mobile-first design, private testing, launch with a guide in 14 languages, and updates after launch.',
+    },
+  },
 ]
 
 // Trouve un article par son slug.

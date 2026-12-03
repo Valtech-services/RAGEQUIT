@@ -191,6 +191,7 @@ const legalByLang = {
           ],
           "list": [
             "Usage statistics (our own, not Google Analytics): pages viewed, games started and finished, scores, the type of device, the website you came from, and a random identifier stored in your browser that lets us count unique visits. It contains no name, no email and no IP address.",
+            "Audience measurement by our host Vercel (Vercel Web Analytics): anonymous page-view counts, without cookies. Vercel does not store your IP address and cannot recognise you from one day to the next.",
             "Country: only if you accept non-essential cookies, your browser asks the service ipwho.is for your country, based on your IP address. We store the country code only, never the IP address.",
             "Account data: if you sign in with Google, we receive your email address and create a username. We store your scores, your likes and dislikes on games and, for progression games, your saved game.",
             "Messages: what you send us through the contact form or the \"report a problem\" button.",
@@ -565,6 +566,7 @@ const legalByLang = {
           ],
           "list": [
             "Statistiques d'utilisation (les nôtres, pas Google Analytics) : pages consultées, parties lancées et terminées, scores, type d'appareil, site d'où vous venez, et un identifiant aléatoire stocké dans votre navigateur qui nous permet de compter les visites uniques. Il ne contient ni nom, ni e-mail, ni adresse IP.",
+            "Mesure d'audience par notre hébergeur Vercel (Vercel Web Analytics) : comptage anonyme des pages vues, sans cookie. Vercel ne conserve pas votre adresse IP et ne peut pas vous reconnaître d'un jour à l'autre.",
             "Pays : uniquement si vous acceptez les cookies non essentiels, votre navigateur demande votre pays au service ipwho.is, à partir de votre adresse IP. Nous ne conservons que le code du pays, jamais l'adresse IP.",
             "Données de compte : si vous vous connectez avec Google, nous recevons votre adresse e-mail et créons un nom d'utilisateur. Nous conservons vos scores, vos « j'aime » et « je n'aime pas » sur les jeux et, pour les jeux à progression, votre sauvegarde.",
             "Messages : ce que vous nous envoyez via le formulaire de contact ou le bouton « Signaler un problème ».",
@@ -939,6 +941,7 @@ const legalByLang = {
           ],
           "list": [
             "Estadísticas de uso (propias, no Google Analytics): páginas vistas, partidas iniciadas y terminadas, puntuaciones, tipo de dispositivo, el sitio web del que vienes y un identificador aleatorio guardado en tu navegador que nos permite contar las visitas únicas. No contiene nombre, ni correo electrónico, ni dirección IP.",
+            "Medición de audiencia de nuestro proveedor de alojamiento Vercel (Vercel Web Analytics): recuento anónimo de páginas vistas, sin cookies. Vercel no guarda tu dirección IP y no puede reconocerte de un día para otro.",
             "País: solo si aceptas las cookies no esenciales, tu navegador consulta tu país al servicio ipwho.is, a partir de tu dirección IP. Solo guardamos el código del país, nunca la dirección IP.",
             "Datos de la cuenta: si inicias sesión con Google, recibimos tu dirección de correo electrónico y creamos un nombre de usuario. Guardamos tus puntuaciones, tus «me gusta» y «no me gusta» en los juegos y, en los juegos con progresión, tu partida guardada.",
             "Mensajes: lo que nos envías a través del formulario de contacto o del botón «Reportar un problema».",
@@ -1313,6 +1316,7 @@ const legalByLang = {
           ],
           "list": [
             "Estatísticas de utilização (próprias, não o Google Analytics): páginas visitadas, partidas iniciadas e terminadas, pontuações, tipo de dispositivo, o site de onde vieste e um identificador aleatório guardado no teu navegador que nos permite contar visitas únicas. Não contém nome, e-mail nem endereço IP.",
+            "Medição de audiência pelo nosso alojamento Vercel (Vercel Web Analytics): contagem anónima de páginas vistas, sem cookies. A Vercel não guarda o teu endereço IP e não te consegue reconhecer de um dia para o outro.",
             "País: apenas se aceitares os cookies não essenciais, o teu navegador pede o teu país ao serviço ipwho.is, com base no teu endereço IP. Guardamos apenas o código do país, nunca o endereço IP.",
             "Dados da conta: se iniciares sessão com o Google, recebemos o teu endereço de e-mail e criamos um nome de utilizador. Guardamos as tuas pontuações, os teus «gosto» e «não gosto» nos jogos e, nos jogos com progressão, o teu progresso guardado.",
             "Mensagens: o que nos envias através do formulário de contacto ou do botão «Reportar um problema».",
@@ -1687,6 +1691,7 @@ const legalByLang = {
           ],
           "list": [
             "Nutzungsstatistiken (unsere eigenen, nicht Google Analytics): aufgerufene Seiten, gestartete und beendete Spiele, Punkte, Gerätetyp, die Website, von der du kommst, und eine zufällige Kennung in deinem Browser, mit der wir eindeutige Besuche zählen können. Sie enthält weder Namen noch E-Mail-Adresse noch IP-Adresse.",
+            "Reichweitenmessung durch unseren Hoster Vercel (Vercel Web Analytics): anonyme Zählung der Seitenaufrufe, ohne Cookies. Vercel speichert deine IP-Adresse nicht und kann dich nicht von einem Tag zum nächsten wiedererkennen.",
             "Land: Nur wenn du nicht notwendige Cookies akzeptierst, fragt dein Browser beim Dienst ipwho.is anhand deiner IP-Adresse dein Land ab. Wir speichern nur den Ländercode, niemals die IP-Adresse.",
             "Kontodaten: Wenn du dich mit Google anmeldest, erhalten wir deine E-Mail-Adresse und erstellen einen Benutzernamen. Wir speichern deine Punkte, deine Likes und Dislikes zu Spielen und bei Spielen mit Fortschritt deinen Spielstand.",
             "Nachrichten: was du uns über das Kontaktformular oder die Schaltfläche „Problem melden“ schickst.",
@@ -2061,6 +2066,7 @@ const legalByLang = {
           ],
           "list": [
             "Statistiche di utilizzo (nostre, non Google Analytics): pagine visitate, partite iniziate e concluse, punteggi, tipo di dispositivo, sito di provenienza e un identificativo casuale memorizzato nel tuo browser che ci permette di contare le visite uniche. Non contiene nome, email né indirizzo IP.",
+            "Misurazione dell'audience da parte del nostro hosting Vercel (Vercel Web Analytics): conteggio anonimo delle pagine visitate, senza cookie. Vercel non conserva il tuo indirizzo IP e non può riconoscerti da un giorno all'altro.",
             "Paese: solo se accetti i cookie non essenziali, il tuo browser chiede al servizio ipwho.is il tuo Paese, in base al tuo indirizzo IP. Conserviamo solo il codice del Paese, mai l'indirizzo IP.",
             "Dati dell'account: se accedi con Google, riceviamo il tuo indirizzo email e creiamo un nome utente. Conserviamo i tuoi punteggi, i tuoi \"mi piace\" e \"non mi piace\" sui giochi e, per i giochi con progressione, il tuo salvataggio.",
             "Messaggi: ciò che ci invii tramite il modulo di contatto o il pulsante \"segnala un problema\".",
@@ -2435,6 +2441,7 @@ const legalByLang = {
           ],
           "list": [
             "Gebruiksstatistieken (van onszelf, niet van Google Analytics): bekeken pagina's, gestarte en voltooide games, scores, het type apparaat, de website waar je vandaan kwam en een willekeurige identificatiecode in je browser waarmee we unieke bezoeken kunnen tellen. Deze bevat geen naam, geen e-mailadres en geen IP-adres.",
+            "Bezoekersmeting door onze hostingprovider Vercel (Vercel Web Analytics): anonieme telling van bekeken pagina's, zonder cookies. Vercel bewaart je IP-adres niet en kan je niet van de ene dag op de andere herkennen.",
             "Land: alleen als je niet-essentiële cookies accepteert, vraagt je browser de dienst ipwho.is om je land, op basis van je IP-adres. We slaan alleen de landcode op, nooit het IP-adres.",
             "Accountgegevens: als je inlogt met Google, ontvangen we je e-mailadres en maken we een gebruikersnaam aan. We bewaren je scores, je likes en dislikes op games en, bij games met voortgang, je opgeslagen spel.",
             "Berichten: wat je ons stuurt via het contactformulier of de knop \"een probleem melden\".",
@@ -2809,6 +2816,7 @@ const legalByLang = {
           ],
           "list": [
             "Statystyki użytkowania (własne, nie Google Analytics): odwiedzone strony, rozpoczęte i ukończone gry, wyniki, rodzaj urządzenia, strona, z której do nas trafiłeś, oraz losowy identyfikator zapisany w Twojej przeglądarce, który pozwala nam liczyć unikalne wizyty. Nie zawiera on imienia, adresu e-mail ani adresu IP.",
+            "Pomiar oglądalności przez naszego dostawcę hostingu Vercel (Vercel Web Analytics): anonimowe liczenie odsłon, bez plików cookie. Vercel nie przechowuje Twojego adresu IP i nie może rozpoznać Cię następnego dnia.",
             "Kraj: wyłącznie jeśli zaakceptujesz nieniezbędne pliki cookie, Twoja przeglądarka pyta usługę ipwho.is o Twój kraj na podstawie adresu IP. Przechowujemy tylko kod kraju, nigdy adres IP.",
             "Dane konta: jeśli zalogujesz się przez Google, otrzymujemy Twój adres e-mail i tworzymy nazwę użytkownika. Przechowujemy Twoje wyniki, Twoje polubienia i niepolubienia gier oraz, w przypadku gier z progresją, Twój zapis gry.",
             "Wiadomości: to, co wysyłasz nam przez formularz kontaktowy lub przycisk \"zgłoś problem\".",
@@ -3183,6 +3191,7 @@ const legalByLang = {
           ],
           "list": [
             "Kullanım istatistikleri (kendi istatistiklerimiz, Google Analytics değil): görüntülenen sayfalar, başlatılan ve bitirilen oyunlar, skorlar, cihaz türü, geldiğin web sitesi ve tekil ziyaretleri saymamızı sağlayan, tarayıcında saklanan rastgele bir tanımlayıcı. Bu tanımlayıcı ad, e-posta veya IP adresi içermez.",
+            "Barındırma sağlayıcımız Vercel tarafından kitle ölçümü (Vercel Web Analytics): çerez kullanmadan, görüntülenen sayfaların anonim sayımı. Vercel IP adresini saklamaz ve seni bir günden diğerine tanıyamaz.",
             "Ülke: yalnızca zorunlu olmayan çerezleri kabul edersen, tarayıcın IP adresine göre ülkeni ipwho.is hizmetine sorar. Yalnızca ülke kodunu saklarız, IP adresini asla.",
             "Hesap verileri: Google ile giriş yaparsan e-posta adresini alır ve bir kullanıcı adı oluştururuz. Skorlarını, oyunlara verdiğin beğenileri ve beğenmemeleri ve ilerlemeli oyunlarda kayıtlı oyununu saklarız.",
             "Mesajlar: iletişim formu veya \"sorun bildir\" düğmesi aracılığıyla bize gönderdiklerin.",
@@ -3557,6 +3566,7 @@ const legalByLang = {
           ],
           "list": [
             "Статистика использования (собственная, не Google Analytics): просмотренные страницы, начатые и завершённые игры, результаты, тип устройства, сайт, с которого вы пришли, и случайный идентификатор, хранящийся в вашем браузере, который позволяет считать уникальные посещения. Он не содержит ни имени, ни адреса электронной почты, ни IP-адреса.",
+            "Измерение аудитории нашим хостинг-провайдером Vercel (Vercel Web Analytics): анонимный подсчёт просмотров страниц без файлов cookie. Vercel не хранит ваш IP-адрес и не может узнать вас на следующий день.",
             "Страна: только если вы приняли необязательные cookie, ваш браузер запрашивает у сервиса ipwho.is вашу страну на основе IP-адреса. Мы храним только код страны и никогда — IP-адрес.",
             "Данные аккаунта: если вы входите через Google, мы получаем ваш адрес электронной почты и создаём имя пользователя. Мы храним ваши результаты, ваши отметки «нравится» и «не нравится» к играм, а для игр с прогрессом — ваше сохранение.",
             "Сообщения: то, что вы отправляете нам через форму обратной связи или кнопку «сообщить о проблеме».",
@@ -3931,6 +3941,7 @@ const legalByLang = {
           ],
           "list": [
             "إحصاءات الاستخدام (إحصاءاتنا الخاصة، وليس Google Analytics): الصفحات التي تمت مشاهدتها، والألعاب التي بدأت وانتهت، والنتائج، ونوع الجهاز، والموقع الذي أتيت منه، ومعرّف عشوائي مخزّن في متصفحك يتيح لنا إحصاء الزيارات الفريدة. لا يتضمن هذا المعرّف أي اسم أو بريد إلكتروني أو عنوان IP.",
+            "قياس عدد الزوار من قِبل مزوّد الاستضافة Vercel (Vercel Web Analytics): عدّ مجهول الهوية لمشاهدات الصفحات، من دون ملفات تعريف الارتباط. لا تحتفظ Vercel بعنوان IP الخاص بك ولا يمكنها التعرّف عليك من يوم إلى آخر.",
             "البلد: فقط إذا قبلت ملفات تعريف الارتباط غير الأساسية، يطلب متصفحك من خدمة ipwho.is تحديد بلدك استنادًا إلى عنوان IP الخاص بك. نخزّن رمز البلد فقط، ولا نخزّن عنوان IP أبدًا.",
             "بيانات الحساب: إذا سجّلت الدخول باستخدام Google، نتلقى عنوان بريدك الإلكتروني وننشئ اسم مستخدم. نخزّن نتائجك، وإعجاباتك وعدم إعجاباتك بالألعاب، وبالنسبة لألعاب التقدم، حفظ لعبتك.",
             "الرسائل: ما ترسله إلينا عبر نموذج الاتصال أو زر \"الإبلاغ عن مشكلة\".",
@@ -4305,6 +4316,7 @@ const legalByLang = {
           ],
           "list": [
             "利用統計（Google Analyticsではなく当方独自のもの）: 閲覧したページ、開始・終了したゲーム、スコア、端末の種類、アクセス元のウェブサイト、およびユニーク訪問数を数えるためにブラウザに保存されるランダムな識別子。この識別子には氏名、メールアドレス、IPアドレスは含まれません。",
+            "ホスティング事業者 Vercel によるアクセス計測（Vercel Web Analytics）: Cookie を使わない匿名のページビュー集計です。Vercel は IP アドレスを保存せず、日をまたいであなたを識別することはできません。",
             "国: 必須でないCookieを許可された場合に限り、お使いのブラウザがIPアドレスをもとにipwho.isサービスへ国を照会します。当方が保存するのは国コードのみで、IPアドレスを保存することはありません。",
             "アカウントデータ: Googleでログインされた場合、当方はお客様のメールアドレスを受け取り、ユーザー名を作成します。スコア、ゲームへの「いいね」「よくないね」、成長要素のあるゲームではセーブデータを保存します。",
             "メッセージ: お問い合わせフォームまたは「問題を報告」ボタンから送信された内容。",
@@ -4679,6 +4691,7 @@ const legalByLang = {
           ],
           "list": [
             "이용 통계(Google Analytics가 아닌 자체 통계): 조회한 페이지, 시작하고 끝낸 게임, 점수, 기기 유형, 유입 웹사이트, 그리고 순 방문자 수를 세기 위해 브라우저에 저장되는 무작위 식별자. 이름, 이메일, IP 주소는 포함되지 않아요.",
+            "호스팅 업체 Vercel의 방문자 측정(Vercel Web Analytics): 쿠키 없이 페이지 조회 수를 익명으로 집계합니다. Vercel은 IP 주소를 저장하지 않으며 날짜가 바뀌면 같은 방문자인지 알 수 없습니다.",
             "국가: 필수가 아닌 쿠키를 허용한 경우에만, 브라우저가 IP 주소를 바탕으로 ipwho.is 서비스에 국가를 조회해요. 국가 코드만 저장하고, IP 주소는 절대 저장하지 않아요.",
             "계정 데이터: Google로 로그인하면 이메일 주소를 받고 사용자 이름을 만들어요. 점수, 게임에 대한 좋아요와 싫어요, 그리고 성장형 게임의 경우 저장 데이터를 보관해요.",
             "메시지: 문의 양식이나 \"문제 신고\" 버튼으로 보내 주신 내용.",
@@ -5053,6 +5066,7 @@ const legalByLang = {
           ],
           "list": [
             "Statistik penggunaan (milik kami sendiri, bukan Google Analytics): halaman yang dilihat, game yang dimulai dan diselesaikan, skor, jenis perangkat, situs web asal kunjunganmu, dan pengenal acak yang disimpan di browser-mu untuk menghitung kunjungan unik. Pengenal ini tidak berisi nama, email, maupun alamat IP.",
+            "Pengukuran pengunjung oleh penyedia hosting kami, Vercel (Vercel Web Analytics): penghitungan tampilan halaman secara anonim, tanpa cookie. Vercel tidak menyimpan alamat IP kamu dan tidak bisa mengenalimu dari satu hari ke hari berikutnya.",
             "Negara: hanya jika kamu menerima cookie non-esensial, browser-mu menanyakan negaramu kepada layanan ipwho.is berdasarkan alamat IP-mu. Kami hanya menyimpan kode negara, tidak pernah alamat IP.",
             "Data akun: jika kamu masuk dengan Google, kami menerima alamat email-mu dan membuat nama pengguna. Kami menyimpan skormu, suka dan tidak suka-mu pada game, dan, untuk game dengan progres, data permainanmu yang tersimpan.",
             "Pesan: apa yang kamu kirim kepada kami melalui formulir kontak atau tombol \"laporkan masalah\".",

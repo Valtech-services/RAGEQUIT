@@ -288,7 +288,7 @@ async function saveVirusLabCloud(){
                 <div className="gamepage__cover" style={{ backgroundImage: `url(${game.thumbnail})` }}>
                   <div className="gamepage__cover-overlay" />
                   <button className="gamepage__play-btn" onClick={handlePlay} aria-label="Play">
-                    <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8.33 5v14l11-7z"/></svg>
                   </button>
                   <span className="gamepage__play-label">{t('game.play')}</span>
                 </div>

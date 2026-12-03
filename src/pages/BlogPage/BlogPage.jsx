@@ -30,7 +30,7 @@ export default function BlogPage() {
         </div>
       </div>
 
-      <div className="blog__content">
+      <div className="blog__content blog__content--list">
         <p className="blog__intro">{t('ui.blog.intro')}</p>
 
         {sorted.length === 0 ? (
