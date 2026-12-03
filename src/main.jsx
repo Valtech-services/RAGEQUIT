@@ -11,11 +11,14 @@ import { loadTranslations } from './data/localized'
 import { loadPostContent } from './data/postContentI18n'
 import { AuthProvider } from './context/AuthContext'
 import { initGA } from './lib/analytics-ga'
+import { initVercelAnalytics } from './lib/vercelAnalytics'
 import App from './App.jsx'
 import { preloadPage } from './pages/lazyPages'
 import { SEASON_THEME } from './config/season'
 
 initGA()
+// A-050 : compteur Vercel Web Analytics (production uniquement, sans cookie).
+initVercelAnalytics()
 
 /* Thème saisonnier (A-010) : aussi posé par le prérendu sur <html>. */
 if (SEASON_THEME) document.documentElement.dataset.season = SEASON_THEME

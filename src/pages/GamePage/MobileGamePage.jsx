@@ -380,7 +380,7 @@ if (d.type.endsWith('_SCORE')) {
         <span className="mgp__hero-overlay" />
         <span className="mgp__hero-play">
           <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
+            <path d="M8.33 5v14l11-7z"/>
           </svg>
         </span>
         <span className="mgp__hero-label">{t('game.play')}</span>
