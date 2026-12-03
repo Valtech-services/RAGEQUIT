@@ -177,7 +177,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Privacy Policy",
       "description": "What data Ragequit Arcade collects, why, who processes it and how long it is kept: statistics, Google sign-in, cookies, ads and your GDPR rights.",
-      "updated": "November 2026",
+      "updated": "December 2026",
       "sections": [
         {
           "paragraphs": [
@@ -190,8 +190,9 @@ const legalByLang = {
             "We collect as little as possible:"
           ],
           "list": [
-            "Usage statistics (our own, not Google Analytics): pages viewed, games started and finished, scores, the type of device, the website you came from, and a random identifier stored in your browser that lets us count unique visits. It contains no name, no email and no IP address.",
+            "Usage statistics (our own): pages viewed, games started and finished, scores, the type of device, the website you came from, and a random identifier stored in your browser that lets us count unique visits. It contains no name, no email and no IP address.",
             "Audience measurement by our host Vercel (Vercel Web Analytics): anonymous page-view counts, without cookies. Vercel does not store your IP address and cannot recognise you from one day to the next.",
+            "Google Analytics (only with your consent): if you click \"Accept all\", Google Analytics 4 measures how the Site is used: pages viewed, time spent, type of device and browser, approximate location (city or region) and the website you came from. It uses its own cookies (_ga and _ga_*), and Google Analytics 4 does not log or store IP addresses. If you refuse, Google Analytics is never loaded.",
             "Country: only if you accept non-essential cookies, your browser asks the service ipwho.is for your country, based on your IP address. We store the country code only, never the IP address.",
             "Account data: if you sign in with Google, we receive your email address and create a username. We store your scores, your likes and dislikes on games and, for progression games, your saved game.",
             "Messages: what you send us through the contact form or the \"report a problem\" button.",
@@ -205,7 +206,7 @@ const legalByLang = {
           ],
           "list": [
             "run the Site and its games, and fix bugs (legitimate interest);",
-            "understand which games are played, to improve them and choose the next ones (legitimate interest; country only with your consent);",
+            "understand which games are played and how visitors use the Site, to improve the games and choose the next ones (legitimate interest; country lookup and Google Analytics only with your consent);",
             "keep your account, scores, leaderboard entries and saves (performance of the service you asked for);",
             "answer your messages (legitimate interest);",
             "show advertising that keeps the games free, only after your consent for cookie-based advertising."
@@ -227,13 +228,14 @@ const legalByLang = {
             "Supabase Inc. (database, accounts and statistics, servers in the European Union, Frankfurt);",
             "Google (sign-in with Google, only if you choose to sign in);",
             "Google Ireland Ltd (consent management platform for visitors in the European Economic Area, the United Kingdom and Switzerland: it displays the consent message and stores your choice);",
+            "Google Ireland Ltd (Google Analytics audience measurement, only with your consent; data may be transferred to Google LLC in the United States under the EU-US Data Privacy Framework);",
             "ipwho.is (country lookup, only with your consent)."
           ]
         },
         {
           "heading": "How long we keep it",
           "paragraphs": [
-            "Usage statistics are kept for up to 25 months. Account data, scores and saves are kept as long as your account exists; leaderboard scores stay visible until you ask us to delete your account. Contact messages are kept for up to 3 years after our last exchange."
+            "Usage statistics are kept for up to 25 months. Account data, scores and saves are kept as long as your account exists; leaderboard scores stay visible until you ask us to delete your account. Contact messages are kept for up to 3 years after our last exchange. Google Analytics data is kept by Google for 14 months at most, and its cookies expire after 13 months."
           ]
         },
         {
@@ -331,7 +333,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Cookie Policy",
       "description": "How Ragequit Arcade uses cookies and local storage: essential, measurement and advertising cookies, third parties, and how to change your choice.",
-      "updated": "November 2026",
+      "updated": "December 2026",
       "sections": [
         {
           "paragraphs": [
@@ -351,14 +353,14 @@ const legalByLang = {
           ],
           "list": [
             "Essential (always on): your cookie choice, your language, your sign-in session, the random identifier used for our own anonymous statistics, and your settings and progress in the games. Without them the Site cannot work properly.",
-            "Measurement (only with your consent): looking up your country with the ipwho.is service, so that we know where our players come from.",
+            "Measurement (only with your consent): Google Analytics cookies (_ga and _ga_*, kept 13 months at most) to measure how the Site is used, and looking up your country with the ipwho.is service, so that we know where our players come from.",
             "Advertising (only with your consent): cookies placed by our advertising partner to show ads and measure them. No advertising script is loaded before you accept, and none is ever loaded inside the games."
           ]
         },
         {
           "heading": "Third parties",
           "paragraphs": [
-            "We do not use Google Analytics. Google is involved in two cases only: if you choose to sign in with Google, and, for visitors in the European Economic Area, the United Kingdom and Switzerland, through its consent management platform (certified under the IAB Transparency and Consent Framework), which displays the consent message and records your choice. When an advertising partner is active, it is named in this policy with a link to its own cookie and privacy policies."
+            "With your consent, we use Google Analytics, provided by Google Ireland Ltd, to measure how the Site is used (see the Measurement category above). Its cookies are only placed after you click \"Accept all\", and you can withdraw your consent at any time with the \"Manage cookies\" link at the bottom of every page. Google's privacy policy: https://policies.google.com/privacy. Google is also involved if you choose to sign in with Google and, for visitors in the European Economic Area, the United Kingdom and Switzerland, through its consent management platform (certified under the IAB Transparency and Consent Framework), which displays the consent message and records your choice. When an advertising partner is active, it is named in this policy with a link to its own cookie and privacy policies."
           ]
         },
         {
@@ -552,7 +554,7 @@ const legalByLang = {
       "label": "Légal",
       "title": "Politique de confidentialité",
       "description": "Données collectées par Ragequit Arcade, finalités, destinataires et durée de conservation : statistiques, connexion Google, cookies, publicité, vos droits.",
-      "updated": "Novembre 2026",
+      "updated": "Décembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -565,8 +567,9 @@ const legalByLang = {
             "Nous collectons le moins possible :"
           ],
           "list": [
-            "Statistiques d'utilisation (les nôtres, pas Google Analytics) : pages consultées, parties lancées et terminées, scores, type d'appareil, site d'où vous venez, et un identifiant aléatoire stocké dans votre navigateur qui nous permet de compter les visites uniques. Il ne contient ni nom, ni e-mail, ni adresse IP.",
+            "Statistiques d'utilisation (les nôtres) : pages consultées, parties lancées et terminées, scores, type d'appareil, site d'où vous venez, et un identifiant aléatoire stocké dans votre navigateur qui nous permet de compter les visites uniques. Il ne contient ni nom, ni e-mail, ni adresse IP.",
             "Mesure d'audience par notre hébergeur Vercel (Vercel Web Analytics) : comptage anonyme des pages vues, sans cookie. Vercel ne conserve pas votre adresse IP et ne peut pas vous reconnaître d'un jour à l'autre.",
+            "Google Analytics (uniquement avec votre consentement) : si vous cliquez sur « Tout accepter », Google Analytics 4 mesure l'utilisation du Site : pages consultées, temps passé, type d'appareil et de navigateur, localisation approximative (ville ou région) et site d'où vous venez. Il utilise ses propres cookies (_ga et _ga_*), et Google Analytics 4 n'enregistre ni ne conserve les adresses IP. Si vous refusez, Google Analytics n'est jamais chargé.",
             "Pays : uniquement si vous acceptez les cookies non essentiels, votre navigateur demande votre pays au service ipwho.is, à partir de votre adresse IP. Nous ne conservons que le code du pays, jamais l'adresse IP.",
             "Données de compte : si vous vous connectez avec Google, nous recevons votre adresse e-mail et créons un nom d'utilisateur. Nous conservons vos scores, vos « j'aime » et « je n'aime pas » sur les jeux et, pour les jeux à progression, votre sauvegarde.",
             "Messages : ce que vous nous envoyez via le formulaire de contact ou le bouton « Signaler un problème ».",
@@ -580,7 +583,7 @@ const legalByLang = {
           ],
           "list": [
             "faire fonctionner le Site et ses jeux, et corriger les bugs (intérêt légitime) ;",
-            "comprendre quels jeux sont joués, afin de les améliorer et de choisir les suivants (intérêt légitime ; pays uniquement avec votre consentement) ;",
+            "comprendre quels jeux sont joués et comment les visiteurs utilisent le Site, afin d'améliorer les jeux et de choisir les suivants (intérêt légitime ; pays et Google Analytics uniquement avec votre consentement) ;",
             "conserver votre compte, vos scores, vos entrées dans les classements et vos sauvegardes (exécution du service que vous avez demandé) ;",
             "répondre à vos messages (intérêt légitime) ;",
             "afficher la publicité qui permet de garder les jeux gratuits, uniquement après votre consentement à la publicité fondée sur les cookies."
@@ -602,13 +605,14 @@ const legalByLang = {
             "Supabase Inc. (base de données, comptes et statistiques, serveurs dans l'Union européenne, à Francfort) ;",
             "Google (connexion avec Google, uniquement si vous choisissez de vous connecter) ;",
             "Google Ireland Ltd (plateforme de gestion du consentement pour les visiteurs de l'Espace économique européen, du Royaume-Uni et de la Suisse : elle affiche le message de consentement et conserve votre choix) ;",
+            "Google Ireland Ltd (mesure d'audience Google Analytics, uniquement avec votre consentement ; les données peuvent être transférées à Google LLC aux États-Unis dans le cadre de l'EU-US Data Privacy Framework) ;",
             "ipwho.is (détermination du pays, uniquement avec votre consentement)."
           ]
         },
         {
           "heading": "Durée de conservation",
           "paragraphs": [
-            "Les statistiques d'utilisation sont conservées 25 mois au maximum. Les données de compte, les scores et les sauvegardes sont conservés tant que votre compte existe ; les scores des classements restent visibles jusqu'à ce que vous nous demandiez de supprimer votre compte. Les messages de contact sont conservés 3 ans au maximum après notre dernier échange."
+            "Les statistiques d'utilisation sont conservées 25 mois au maximum. Les données de compte, les scores et les sauvegardes sont conservés tant que votre compte existe ; les scores des classements restent visibles jusqu'à ce que vous nous demandiez de supprimer votre compte. Les messages de contact sont conservés 3 ans au maximum après notre dernier échange. Les données de Google Analytics sont conservées par Google 14 mois au maximum, et ses cookies expirent au bout de 13 mois."
           ]
         },
         {
@@ -706,7 +710,7 @@ const legalByLang = {
       "label": "Légal",
       "title": "Politique de cookies",
       "description": "Comment Ragequit Arcade utilise les cookies et le stockage local : cookies essentiels, de mesure et publicitaires, tiers et modification de votre choix.",
-      "updated": "Novembre 2026",
+      "updated": "Décembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -726,14 +730,14 @@ const legalByLang = {
           ],
           "list": [
             "Essentiels (toujours actifs) : votre choix en matière de cookies, votre langue, votre session de connexion, l'identifiant aléatoire utilisé pour nos propres statistiques anonymes, ainsi que vos réglages et votre progression dans les jeux. Sans eux, le Site ne peut pas fonctionner correctement.",
-            "Mesure (uniquement avec votre consentement) : détermination de votre pays via le service ipwho.is, afin de savoir d'où viennent nos joueurs.",
+            "Mesure (uniquement avec votre consentement) : cookies Google Analytics (_ga et _ga_*, conservés 13 mois au maximum) pour mesurer l'utilisation du Site, et détermination de votre pays via le service ipwho.is, afin de savoir d'où viennent nos joueurs.",
             "Publicité (uniquement avec votre consentement) : cookies déposés par notre partenaire publicitaire pour afficher des publicités et en mesurer l'efficacité. Aucun script publicitaire n'est chargé avant votre acceptation, et aucun n'est jamais chargé à l'intérieur des jeux."
           ]
         },
         {
           "heading": "Tiers",
           "paragraphs": [
-            "Nous n'utilisons pas Google Analytics. Google n'intervient que dans deux cas : si vous choisissez de vous connecter avec Google et, pour les visiteurs de l'Espace économique européen, du Royaume-Uni et de la Suisse, à travers sa plateforme de gestion du consentement (certifiée selon le Transparency and Consent Framework de l'IAB), qui affiche le message de consentement et enregistre votre choix. Lorsqu'un partenaire publicitaire est actif, il est nommé dans cette politique avec un lien vers ses propres politiques de cookies et de confidentialité."
+            "Avec votre consentement, nous utilisons Google Analytics, fourni par Google Ireland Ltd, pour mesurer l'utilisation du Site (voir la catégorie Mesure ci-dessus). Ses cookies ne sont déposés qu'après que vous avez cliqué sur « Tout accepter », et vous pouvez retirer votre consentement à tout moment avec le lien « Gérer les cookies » en bas de chaque page. Politique de confidentialité de Google : https://policies.google.com/privacy. Google intervient aussi si vous choisissez de vous connecter avec Google et, pour les visiteurs de l'Espace économique européen, du Royaume-Uni et de la Suisse, à travers sa plateforme de gestion du consentement (certifiée selon le Transparency and Consent Framework de l'IAB), qui affiche le message de consentement et enregistre votre choix. Lorsqu'un partenaire publicitaire est actif, il est nommé dans cette politique avec un lien vers ses propres politiques de cookies et de confidentialité."
           ]
         },
         {
@@ -927,7 +931,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Política de privacidad",
       "description": "Qué datos recopila Ragequit Arcade, para qué, quién los trata y cuánto tiempo: estadísticas, acceso con Google, cookies, publicidad y tus derechos.",
-      "updated": "Noviembre 2026",
+      "updated": "Diciembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -940,8 +944,9 @@ const legalByLang = {
             "Recopilamos lo mínimo posible:"
           ],
           "list": [
-            "Estadísticas de uso (propias, no Google Analytics): páginas vistas, partidas iniciadas y terminadas, puntuaciones, tipo de dispositivo, el sitio web del que vienes y un identificador aleatorio guardado en tu navegador que nos permite contar las visitas únicas. No contiene nombre, ni correo electrónico, ni dirección IP.",
+            "Estadísticas de uso (propias): páginas vistas, partidas iniciadas y terminadas, puntuaciones, tipo de dispositivo, el sitio web del que vienes y un identificador aleatorio guardado en tu navegador que nos permite contar las visitas únicas. No contiene nombre, ni correo electrónico, ni dirección IP.",
             "Medición de audiencia de nuestro proveedor de alojamiento Vercel (Vercel Web Analytics): recuento anónimo de páginas vistas, sin cookies. Vercel no guarda tu dirección IP y no puede reconocerte de un día para otro.",
+            "Google Analytics (solo con tu consentimiento): si haces clic en «Aceptar todas», Google Analytics 4 mide cómo se usa el Sitio: páginas vistas, tiempo de permanencia, tipo de dispositivo y de navegador, ubicación aproximada (ciudad o región) y el sitio web del que vienes. Utiliza sus propias cookies (_ga y _ga_*), y Google Analytics 4 no registra ni almacena direcciones IP. Si las rechazas, Google Analytics nunca se carga.",
             "País: solo si aceptas las cookies no esenciales, tu navegador consulta tu país al servicio ipwho.is, a partir de tu dirección IP. Solo guardamos el código del país, nunca la dirección IP.",
             "Datos de la cuenta: si inicias sesión con Google, recibimos tu dirección de correo electrónico y creamos un nombre de usuario. Guardamos tus puntuaciones, tus «me gusta» y «no me gusta» en los juegos y, en los juegos con progresión, tu partida guardada.",
             "Mensajes: lo que nos envías a través del formulario de contacto o del botón «Reportar un problema».",
@@ -955,7 +960,7 @@ const legalByLang = {
           ],
           "list": [
             "hacer funcionar el Sitio y sus juegos, y corregir errores (interés legítimo);",
-            "entender qué juegos se juegan, para mejorarlos y elegir los siguientes (interés legítimo; el país, solo con tu consentimiento);",
+            "entender qué juegos se juegan y cómo usan el Sitio los visitantes, para mejorar los juegos y elegir los siguientes (interés legítimo; el país y Google Analytics, solo con tu consentimiento);",
             "mantener tu cuenta, tus puntuaciones, tus entradas en las clasificaciones y tus partidas guardadas (ejecución del servicio que has solicitado);",
             "responder a tus mensajes (interés legítimo);",
             "mostrar la publicidad que mantiene los juegos gratuitos, solo después de tu consentimiento a la publicidad basada en cookies."
@@ -977,13 +982,14 @@ const legalByLang = {
             "Supabase Inc. (base de datos, cuentas y estadísticas, con servidores en la Unión Europea, en Fráncfort);",
             "Google (inicio de sesión con Google, solo si decides iniciar sesión);",
             "Google Ireland Ltd (plataforma de gestión del consentimiento para los visitantes del Espacio Económico Europeo, el Reino Unido y Suiza: muestra el mensaje de consentimiento y guarda tu elección);",
+            "Google Ireland Ltd (medición de audiencia con Google Analytics, solo con tu consentimiento; los datos pueden transferirse a Google LLC en Estados Unidos en el marco del EU-US Data Privacy Framework);",
             "ipwho.is (identificación del país, solo con tu consentimiento)."
           ]
         },
         {
           "heading": "Cuánto tiempo la conservamos",
           "paragraphs": [
-            "Las estadísticas de uso se conservan durante un máximo de 25 meses. Los datos de la cuenta, las puntuaciones y las partidas guardadas se conservan mientras exista tu cuenta; las puntuaciones de las clasificaciones siguen visibles hasta que nos pidas que eliminemos tu cuenta. Los mensajes de contacto se conservan durante un máximo de 3 años después de nuestro último intercambio."
+            "Las estadísticas de uso se conservan durante un máximo de 25 meses. Los datos de la cuenta, las puntuaciones y las partidas guardadas se conservan mientras exista tu cuenta; las puntuaciones de las clasificaciones siguen visibles hasta que nos pidas que eliminemos tu cuenta. Los mensajes de contacto se conservan durante un máximo de 3 años después de nuestro último intercambio. Google conserva los datos de Google Analytics durante un máximo de 14 meses, y sus cookies caducan a los 13 meses."
           ]
         },
         {
@@ -1081,7 +1087,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Política de cookies",
       "description": "Cómo usa Ragequit Arcade las cookies y el almacenamiento local: cookies esenciales, de medición y publicitarias, terceros y cómo cambiar tu elección.",
-      "updated": "Noviembre 2026",
+      "updated": "Diciembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -1101,14 +1107,14 @@ const legalByLang = {
           ],
           "list": [
             "Esenciales (siempre activas): tu elección sobre las cookies, tu idioma, tu sesión iniciada, el identificador aleatorio que usamos para nuestras propias estadísticas anónimas, y tus ajustes y progreso en los juegos. Sin ellas, el Sitio no puede funcionar correctamente.",
-            "Medición (solo con tu consentimiento): identificación de tu país mediante el servicio ipwho.is, para saber de dónde vienen nuestros jugadores.",
+            "Medición (solo con tu consentimiento): cookies de Google Analytics (_ga y _ga_*, conservadas durante un máximo de 13 meses) para medir cómo se usa el Sitio, e identificación de tu país mediante el servicio ipwho.is, para saber de dónde vienen nuestros jugadores.",
             "Publicidad (solo con tu consentimiento): cookies colocadas por nuestro socio publicitario para mostrar anuncios y medirlos. No se carga ningún script publicitario antes de que aceptes, y nunca se carga ninguno dentro de los juegos."
           ]
         },
         {
           "heading": "Terceros",
           "paragraphs": [
-            "No usamos Google Analytics. Google solo interviene en dos casos: si decides iniciar sesión con Google y, para los visitantes del Espacio Económico Europeo, el Reino Unido y Suiza, a través de su plataforma de gestión del consentimiento (certificada según el Transparency and Consent Framework de IAB), que muestra el mensaje de consentimiento y registra tu elección. Cuando un socio publicitario está activo, se indica en esta política con un enlace a sus propias políticas de cookies y de privacidad."
+            "Con tu consentimiento, usamos Google Analytics, proporcionado por Google Ireland Ltd, para medir cómo se usa el Sitio (consulta la categoría Medición más arriba). Sus cookies solo se instalan después de que hagas clic en «Aceptar todas», y puedes retirar tu consentimiento en cualquier momento con el enlace «Gestionar cookies» que aparece al pie de cada página. Política de privacidad de Google: https://policies.google.com/privacy. Google también interviene si decides iniciar sesión con Google y, para los visitantes del Espacio Económico Europeo, el Reino Unido y Suiza, a través de su plataforma de gestión del consentimiento (certificada según el Transparency and Consent Framework de IAB), que muestra el mensaje de consentimiento y registra tu elección. Cuando un socio publicitario está activo, se indica en esta política con un enlace a sus propias políticas de cookies y de privacidad."
           ]
         },
         {
@@ -1302,7 +1308,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Política de privacidade",
       "description": "Que dados a Ragequit Arcade recolhe, para quê, quem os trata e por quanto tempo: estatísticas, sessão Google, cookies, publicidade e os teus direitos.",
-      "updated": "Novembro 2026",
+      "updated": "Dezembro 2026",
       "sections": [
         {
           "paragraphs": [
@@ -1315,8 +1321,9 @@ const legalByLang = {
             "Recolhemos o mínimo possível:"
           ],
           "list": [
-            "Estatísticas de utilização (próprias, não o Google Analytics): páginas visitadas, partidas iniciadas e terminadas, pontuações, tipo de dispositivo, o site de onde vieste e um identificador aleatório guardado no teu navegador que nos permite contar visitas únicas. Não contém nome, e-mail nem endereço IP.",
+            "Estatísticas de utilização (próprias): páginas visitadas, partidas iniciadas e terminadas, pontuações, tipo de dispositivo, o site de onde vieste e um identificador aleatório guardado no teu navegador que nos permite contar visitas únicas. Não contém nome, e-mail nem endereço IP.",
             "Medição de audiência pelo nosso alojamento Vercel (Vercel Web Analytics): contagem anónima de páginas vistas, sem cookies. A Vercel não guarda o teu endereço IP e não te consegue reconhecer de um dia para o outro.",
+            "Google Analytics (apenas com o teu consentimento): se clicares em «Aceitar todos», o Google Analytics 4 mede a forma como o Site é utilizado: páginas visitadas, tempo de permanência, tipo de dispositivo e de navegador, localização aproximada (cidade ou região) e o site de onde vieste. Utiliza os seus próprios cookies (_ga e _ga_*), e o Google Analytics 4 não regista nem armazena endereços IP. Se recusares, o Google Analytics nunca é carregado.",
             "País: apenas se aceitares os cookies não essenciais, o teu navegador pede o teu país ao serviço ipwho.is, com base no teu endereço IP. Guardamos apenas o código do país, nunca o endereço IP.",
             "Dados da conta: se iniciares sessão com o Google, recebemos o teu endereço de e-mail e criamos um nome de utilizador. Guardamos as tuas pontuações, os teus «gosto» e «não gosto» nos jogos e, nos jogos com progressão, o teu progresso guardado.",
             "Mensagens: o que nos envias através do formulário de contacto ou do botão «Reportar um problema».",
@@ -1330,7 +1337,7 @@ const legalByLang = {
           ],
           "list": [
             "fazer funcionar o Site e os seus jogos, e corrigir erros (interesse legítimo);",
-            "perceber que jogos são jogados, para os melhorar e escolher os próximos (interesse legítimo; o país apenas com o teu consentimento);",
+            "perceber que jogos são jogados e como os visitantes utilizam o Site, para melhorar os jogos e escolher os próximos (interesse legítimo; o país e o Google Analytics apenas com o teu consentimento);",
             "manter a tua conta, as tuas pontuações, as tuas entradas nas classificações e o teu progresso guardado (execução do serviço que pediste);",
             "responder às tuas mensagens (interesse legítimo);",
             "apresentar a publicidade que mantém os jogos gratuitos, apenas depois do teu consentimento para a publicidade baseada em cookies."
@@ -1352,13 +1359,14 @@ const legalByLang = {
             "Supabase Inc. (base de dados, contas e estatísticas, com servidores na União Europeia, em Frankfurt);",
             "Google (início de sessão com o Google, apenas se optares por iniciar sessão);",
             "Google Ireland Ltd (plataforma de gestão de consentimento para os visitantes do Espaço Económico Europeu, do Reino Unido e da Suíça: mostra a mensagem de consentimento e guarda a tua escolha);",
+            "Google Ireland Ltd (medição de audiência com o Google Analytics, apenas com o teu consentimento; os dados podem ser transferidos para a Google LLC nos Estados Unidos ao abrigo do EU-US Data Privacy Framework);",
             "ipwho.is (identificação do país, apenas com o teu consentimento)."
           ]
         },
         {
           "heading": "Durante quanto tempo as conservamos",
           "paragraphs": [
-            "As estatísticas de utilização são conservadas durante um máximo de 25 meses. Os dados da conta, as pontuações e o progresso guardado são conservados enquanto a tua conta existir; as pontuações nas classificações continuam visíveis até nos pedires para eliminar a tua conta. As mensagens de contacto são conservadas durante um máximo de 3 anos após a nossa última troca de mensagens."
+            "As estatísticas de utilização são conservadas durante um máximo de 25 meses. Os dados da conta, as pontuações e o progresso guardado são conservados enquanto a tua conta existir; as pontuações nas classificações continuam visíveis até nos pedires para eliminar a tua conta. As mensagens de contacto são conservadas durante um máximo de 3 anos após a nossa última troca de mensagens. Os dados do Google Analytics são conservados pela Google durante um máximo de 14 meses, e os respetivos cookies expiram ao fim de 13 meses."
           ]
         },
         {
@@ -1456,7 +1464,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Política de cookies",
       "description": "Como a Ragequit Arcade utiliza cookies e armazenamento local: cookies essenciais, de medição e de publicidade, terceiros e como alterar a tua escolha.",
-      "updated": "Novembro 2026",
+      "updated": "Dezembro 2026",
       "sections": [
         {
           "paragraphs": [
@@ -1476,14 +1484,14 @@ const legalByLang = {
           ],
           "list": [
             "Essenciais (sempre ativos): a tua escolha relativa aos cookies, a tua língua, a tua sessão iniciada, o identificador aleatório usado nas nossas próprias estatísticas anónimas, e as tuas definições e progresso nos jogos. Sem eles, o Site não funciona corretamente.",
-            "Medição (apenas com o teu consentimento): identificação do teu país através do serviço ipwho.is, para sabermos de onde vêm os nossos jogadores.",
+            "Medição (apenas com o teu consentimento): cookies do Google Analytics (_ga e _ga_*, conservados durante um máximo de 13 meses) para medir a forma como o Site é utilizado, e identificação do teu país através do serviço ipwho.is, para sabermos de onde vêm os nossos jogadores.",
             "Publicidade (apenas com o teu consentimento): cookies colocados pelo nosso parceiro publicitário para apresentar anúncios e medir o seu desempenho. Nenhum script publicitário é carregado antes de aceitares, e nenhum é alguma vez carregado dentro dos jogos."
           ]
         },
         {
           "heading": "Terceiros",
           "paragraphs": [
-            "Não usamos o Google Analytics. A Google só intervém em dois casos: se optares por iniciar sessão com o Google e, para os visitantes do Espaço Económico Europeu, do Reino Unido e da Suíça, através da sua plataforma de gestão de consentimento (certificada segundo o Transparency and Consent Framework da IAB), que mostra a mensagem de consentimento e regista a tua escolha. Quando um parceiro publicitário está ativo, é indicado nesta política com uma ligação para as suas próprias políticas de cookies e de privacidade."
+            "Com o teu consentimento, usamos o Google Analytics, fornecido pela Google Ireland Ltd, para medir a forma como o Site é utilizado (vê a categoria Medição acima). Os seus cookies só são colocados depois de clicares em «Aceitar todos», e podes retirar o teu consentimento a qualquer momento através da ligação «Gerir cookies» no fundo de cada página. Política de privacidade da Google: https://policies.google.com/privacy. A Google também intervém se optares por iniciar sessão com o Google e, para os visitantes do Espaço Económico Europeu, do Reino Unido e da Suíça, através da sua plataforma de gestão de consentimento (certificada segundo o Transparency and Consent Framework da IAB), que mostra a mensagem de consentimento e regista a tua escolha. Quando um parceiro publicitário está ativo, é indicado nesta política com uma ligação para as suas próprias políticas de cookies e de privacidade."
           ]
         },
         {
@@ -1677,7 +1685,7 @@ const legalByLang = {
       "label": "Rechtliches",
       "title": "Datenschutzerklärung",
       "description": "Welche Daten Ragequit Arcade erhebt, wofür, wer sie verarbeitet und wie lange: Statistiken, Google-Anmeldung, Cookies, Werbung und deine Rechte nach DSGVO.",
-      "updated": "November 2026",
+      "updated": "Dezember 2026",
       "sections": [
         {
           "paragraphs": [
@@ -1690,8 +1698,9 @@ const legalByLang = {
             "Wir erheben so wenig wie möglich:"
           ],
           "list": [
-            "Nutzungsstatistiken (unsere eigenen, nicht Google Analytics): aufgerufene Seiten, gestartete und beendete Spiele, Punkte, Gerätetyp, die Website, von der du kommst, und eine zufällige Kennung in deinem Browser, mit der wir eindeutige Besuche zählen können. Sie enthält weder Namen noch E-Mail-Adresse noch IP-Adresse.",
+            "Nutzungsstatistiken (unsere eigenen): aufgerufene Seiten, gestartete und beendete Spiele, Punkte, Gerätetyp, die Website, von der du kommst, und eine zufällige Kennung in deinem Browser, mit der wir eindeutige Besuche zählen können. Sie enthält weder Namen noch E-Mail-Adresse noch IP-Adresse.",
             "Reichweitenmessung durch unseren Hoster Vercel (Vercel Web Analytics): anonyme Zählung der Seitenaufrufe, ohne Cookies. Vercel speichert deine IP-Adresse nicht und kann dich nicht von einem Tag zum nächsten wiedererkennen.",
+            "Google Analytics (nur mit deiner Einwilligung): Wenn du auf „Alle akzeptieren“ klickst, misst Google Analytics 4, wie die Website genutzt wird: aufgerufene Seiten, Verweildauer, Geräte- und Browsertyp, ungefährer Standort (Stadt oder Region) und die Website, von der du kommst. Es verwendet eigene Cookies (_ga und _ga_*), und Google Analytics 4 protokolliert und speichert keine IP-Adressen. Wenn du ablehnst, wird Google Analytics nie geladen.",
             "Land: Nur wenn du nicht notwendige Cookies akzeptierst, fragt dein Browser beim Dienst ipwho.is anhand deiner IP-Adresse dein Land ab. Wir speichern nur den Ländercode, niemals die IP-Adresse.",
             "Kontodaten: Wenn du dich mit Google anmeldest, erhalten wir deine E-Mail-Adresse und erstellen einen Benutzernamen. Wir speichern deine Punkte, deine Likes und Dislikes zu Spielen und bei Spielen mit Fortschritt deinen Spielstand.",
             "Nachrichten: was du uns über das Kontaktformular oder die Schaltfläche „Problem melden“ schickst.",
@@ -1705,7 +1714,7 @@ const legalByLang = {
           ],
           "list": [
             "die Website und ihre Spiele zu betreiben und Fehler zu beheben (berechtigtes Interesse);",
-            "zu verstehen, welche Spiele gespielt werden, um sie zu verbessern und die nächsten auszuwählen (berechtigtes Interesse; das Land nur mit deiner Einwilligung);",
+            "zu verstehen, welche Spiele gespielt werden und wie Besucher die Website nutzen, um die Spiele zu verbessern und die nächsten auszuwählen (berechtigtes Interesse; das Land und Google Analytics nur mit deiner Einwilligung);",
             "dein Konto, deine Punkte, deine Bestenlisteneinträge und Spielstände zu speichern (Erfüllung des von dir angeforderten Dienstes);",
             "deine Nachrichten zu beantworten (berechtigtes Interesse);",
             "Werbung anzuzeigen, die die Spiele kostenlos hält, und zwar erst nach deiner Einwilligung in cookiebasierte Werbung."
@@ -1727,13 +1736,14 @@ const legalByLang = {
             "Supabase Inc. (Datenbank, Konten und Statistiken, Server in der Europäischen Union, Frankfurt);",
             "Google (Anmeldung mit Google, nur wenn du dich anmelden möchtest);",
             "Google Ireland Ltd (Plattform zur Einwilligungsverwaltung für Besucher aus dem Europäischen Wirtschaftsraum, dem Vereinigten Königreich und der Schweiz: zeigt die Einwilligungsmeldung an und speichert deine Wahl);",
+            "Google Ireland Ltd (Reichweitenmessung mit Google Analytics, nur mit deiner Einwilligung; Daten können auf Grundlage des EU-US Data Privacy Framework an Google LLC in den Vereinigten Staaten übermittelt werden);",
             "ipwho.is (Ermittlung des Landes, nur mit deiner Einwilligung)."
           ]
         },
         {
           "heading": "Wie lange wir sie speichern",
           "paragraphs": [
-            "Nutzungsstatistiken werden höchstens 25 Monate gespeichert. Kontodaten, Punkte und Spielstände werden gespeichert, solange dein Konto besteht; Punkte in den Bestenlisten bleiben sichtbar, bis du uns bittest, dein Konto zu löschen. Kontaktnachrichten werden höchstens 3 Jahre nach unserem letzten Austausch aufbewahrt."
+            "Nutzungsstatistiken werden höchstens 25 Monate gespeichert. Kontodaten, Punkte und Spielstände werden gespeichert, solange dein Konto besteht; Punkte in den Bestenlisten bleiben sichtbar, bis du uns bittest, dein Konto zu löschen. Kontaktnachrichten werden höchstens 3 Jahre nach unserem letzten Austausch aufbewahrt. Google-Analytics-Daten werden von Google höchstens 14 Monate gespeichert, und die zugehörigen Cookies laufen nach 13 Monaten ab."
           ]
         },
         {
@@ -1831,7 +1841,7 @@ const legalByLang = {
       "label": "Rechtliches",
       "title": "Cookie-Richtlinie",
       "description": "Wie Ragequit Arcade Cookies und lokalen Speicher nutzt: notwendige, Mess- und Werbe-Cookies, Drittanbieter und wie du deine Einwilligung jederzeit änderst.",
-      "updated": "November 2026",
+      "updated": "Dezember 2026",
       "sections": [
         {
           "paragraphs": [
@@ -1851,14 +1861,14 @@ const legalByLang = {
           ],
           "list": [
             "Notwendig (immer aktiv): deine Cookie-Auswahl, deine Sprache, deine Anmeldesitzung, die zufällige Kennung für unsere eigenen anonymen Statistiken sowie deine Einstellungen und dein Fortschritt in den Spielen. Ohne sie kann die Website nicht richtig funktionieren.",
-            "Messung (nur mit deiner Einwilligung): Ermittlung deines Landes über den Dienst ipwho.is, damit wir wissen, woher unsere Spieler kommen.",
+            "Messung (nur mit deiner Einwilligung): Google-Analytics-Cookies (_ga und _ga_*, höchstens 13 Monate gespeichert), um zu messen, wie die Website genutzt wird, und Ermittlung deines Landes über den Dienst ipwho.is, damit wir wissen, woher unsere Spieler kommen.",
             "Werbung (nur mit deiner Einwilligung): Cookies unseres Werbepartners, um Anzeigen einzublenden und ihre Wirkung zu messen. Vor deiner Zustimmung wird kein Werbeskript geladen, und innerhalb der Spiele wird nie eines geladen."
           ]
         },
         {
           "heading": "Drittanbieter",
           "paragraphs": [
-            "Wir verwenden kein Google Analytics. Google ist nur in zwei Fällen beteiligt: wenn du dich mit Google anmeldest und, für Besucher aus dem Europäischen Wirtschaftsraum, dem Vereinigten Königreich und der Schweiz, über seine Plattform zur Einwilligungsverwaltung (zertifiziert nach dem Transparency and Consent Framework des IAB), die die Einwilligungsmeldung anzeigt und deine Wahl speichert. Ist ein Werbepartner aktiv, wird er in dieser Richtlinie mit einem Link zu seinen eigenen Cookie- und Datenschutzrichtlinien genannt."
+            "Mit deiner Einwilligung verwenden wir Google Analytics, bereitgestellt von Google Ireland Ltd, um zu messen, wie die Website genutzt wird (siehe oben die Kategorie Messung). Seine Cookies werden erst gesetzt, nachdem du auf „Alle akzeptieren“ geklickt hast, und du kannst deine Einwilligung jederzeit über den Link „Cookies verwalten“ unten auf jeder Seite widerrufen. Datenschutzerklärung von Google: https://policies.google.com/privacy. Google ist außerdem beteiligt, wenn du dich mit Google anmeldest, und, für Besucher aus dem Europäischen Wirtschaftsraum, dem Vereinigten Königreich und der Schweiz, über seine Plattform zur Einwilligungsverwaltung (zertifiziert nach dem Transparency and Consent Framework des IAB), die die Einwilligungsmeldung anzeigt und deine Wahl speichert. Ist ein Werbepartner aktiv, wird er in dieser Richtlinie mit einem Link zu seinen eigenen Cookie- und Datenschutzrichtlinien genannt."
           ]
         },
         {
@@ -2052,7 +2062,7 @@ const legalByLang = {
       "label": "Note legali",
       "title": "Informativa sulla privacy",
       "description": "Quali dati raccoglie Ragequit Arcade, perché, chi li tratta e per quanto tempo: statistiche, accesso con Google, cookie, pubblicità e i tuoi diritti GDPR.",
-      "updated": "Novembre 2026",
+      "updated": "Dicembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2065,8 +2075,9 @@ const legalByLang = {
             "Raccogliamo il meno possibile:"
           ],
           "list": [
-            "Statistiche di utilizzo (nostre, non Google Analytics): pagine visitate, partite iniziate e concluse, punteggi, tipo di dispositivo, sito di provenienza e un identificativo casuale memorizzato nel tuo browser che ci permette di contare le visite uniche. Non contiene nome, email né indirizzo IP.",
+            "Statistiche di utilizzo (nostre): pagine visitate, partite iniziate e concluse, punteggi, tipo di dispositivo, sito di provenienza e un identificativo casuale memorizzato nel tuo browser che ci permette di contare le visite uniche. Non contiene nome, email né indirizzo IP.",
             "Misurazione dell'audience da parte del nostro hosting Vercel (Vercel Web Analytics): conteggio anonimo delle pagine visitate, senza cookie. Vercel non conserva il tuo indirizzo IP e non può riconoscerti da un giorno all'altro.",
+            "Google Analytics (solo con il tuo consenso): se fai clic su «Accetta tutti», Google Analytics 4 misura come viene utilizzato il Sito: pagine visitate, tempo di permanenza, tipo di dispositivo e di browser, posizione approssimativa (città o regione) e sito di provenienza. Utilizza i propri cookie (_ga e _ga_*) e Google Analytics 4 non registra né memorizza gli indirizzi IP. Se rifiuti, Google Analytics non viene mai caricato.",
             "Paese: solo se accetti i cookie non essenziali, il tuo browser chiede al servizio ipwho.is il tuo Paese, in base al tuo indirizzo IP. Conserviamo solo il codice del Paese, mai l'indirizzo IP.",
             "Dati dell'account: se accedi con Google, riceviamo il tuo indirizzo email e creiamo un nome utente. Conserviamo i tuoi punteggi, i tuoi \"mi piace\" e \"non mi piace\" sui giochi e, per i giochi con progressione, il tuo salvataggio.",
             "Messaggi: ciò che ci invii tramite il modulo di contatto o il pulsante \"segnala un problema\".",
@@ -2080,7 +2091,7 @@ const legalByLang = {
           ],
           "list": [
             "far funzionare il Sito e i suoi giochi e correggere i bug (legittimo interesse);",
-            "capire quali giochi vengono giocati, per migliorarli e scegliere i prossimi (legittimo interesse; Paese solo con il tuo consenso);",
+            "capire quali giochi vengono giocati e come i visitatori utilizzano il Sito, per migliorare i giochi e scegliere i prossimi (legittimo interesse; Paese e Google Analytics solo con il tuo consenso);",
             "gestire il tuo account, i tuoi punteggi, le tue posizioni in classifica e i tuoi salvataggi (esecuzione del servizio che hai richiesto);",
             "rispondere ai tuoi messaggi (legittimo interesse);",
             "mostrare la pubblicità che mantiene gratuiti i giochi, solo dopo il tuo consenso alla pubblicità basata sui cookie."
@@ -2102,13 +2113,14 @@ const legalByLang = {
             "Supabase Inc. (database, account e statistiche, server nell'Unione europea, Francoforte);",
             "Google (accesso con Google, solo se scegli di accedere);",
             "Google Ireland Ltd (piattaforma di gestione del consenso per i visitatori dello Spazio economico europeo, del Regno Unito e della Svizzera: mostra il messaggio di consenso e conserva la tua scelta);",
+            "Google Ireland Ltd (misurazione dell'audience con Google Analytics, solo con il tuo consenso; i dati possono essere trasferiti a Google LLC negli Stati Uniti nell'ambito dell'EU-US Data Privacy Framework);",
             "ipwho.is (rilevamento del Paese, solo con il tuo consenso)."
           ]
         },
         {
           "heading": "Per quanto tempo li conserviamo",
           "paragraphs": [
-            "Le statistiche di utilizzo sono conservate per un massimo di 25 mesi. I dati dell'account, i punteggi e i salvataggi sono conservati finché il tuo account esiste; i punteggi in classifica restano visibili finché non ci chiedi di eliminare il tuo account. I messaggi di contatto sono conservati per un massimo di 3 anni dopo il nostro ultimo scambio."
+            "Le statistiche di utilizzo sono conservate per un massimo di 25 mesi. I dati dell'account, i punteggi e i salvataggi sono conservati finché il tuo account esiste; i punteggi in classifica restano visibili finché non ci chiedi di eliminare il tuo account. I messaggi di contatto sono conservati per un massimo di 3 anni dopo il nostro ultimo scambio. I dati di Google Analytics sono conservati da Google per un massimo di 14 mesi e i relativi cookie scadono dopo 13 mesi."
           ]
         },
         {
@@ -2206,7 +2218,7 @@ const legalByLang = {
       "label": "Note legali",
       "title": "Cookie Policy",
       "description": "Come Ragequit Arcade usa i cookie e l'archiviazione locale: cookie essenziali, di misurazione e pubblicitari, terze parti e come modificare la tua scelta.",
-      "updated": "Novembre 2026",
+      "updated": "Dicembre 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2226,14 +2238,14 @@ const legalByLang = {
           ],
           "list": [
             "Essenziali (sempre attivi): la tua scelta sui cookie, la tua lingua, la tua sessione di accesso, l'identificativo casuale usato per le nostre statistiche anonime, e le tue impostazioni e i tuoi progressi nei giochi. Senza di essi il Sito non può funzionare correttamente.",
-            "Misurazione (solo con il tuo consenso): il rilevamento del tuo Paese tramite il servizio ipwho.is, per sapere da dove provengono i nostri giocatori.",
+            "Misurazione (solo con il tuo consenso): i cookie di Google Analytics (_ga e _ga_*, conservati per un massimo di 13 mesi) per misurare come viene utilizzato il Sito, e il rilevamento del tuo Paese tramite il servizio ipwho.is, per sapere da dove provengono i nostri giocatori.",
             "Pubblicità (solo con il tuo consenso): cookie installati dal nostro partner pubblicitario per mostrare gli annunci e misurarne l'efficacia. Nessuno script pubblicitario viene caricato prima che tu accetti, e nessuno viene mai caricato all'interno dei giochi."
           ]
         },
         {
           "heading": "Terze parti",
           "paragraphs": [
-            "Non usiamo Google Analytics. Google interviene solo in due casi: se scegli di accedere con Google e, per i visitatori dello Spazio economico europeo, del Regno Unito e della Svizzera, tramite la sua piattaforma di gestione del consenso (certificata secondo il Transparency and Consent Framework di IAB), che mostra il messaggio di consenso e registra la tua scelta. Quando un partner pubblicitario è attivo, viene indicato in questa informativa con un link alle sue politiche sui cookie e sulla privacy."
+            "Con il tuo consenso, utilizziamo Google Analytics, fornito da Google Ireland Ltd, per misurare come viene utilizzato il Sito (vedi la categoria Misurazione più sopra). I suoi cookie vengono installati solo dopo che hai fatto clic su «Accetta tutti» e puoi revocare il consenso in qualsiasi momento tramite il link «Gestisci cookie» in fondo a ogni pagina. Informativa sulla privacy di Google: https://policies.google.com/privacy. Google interviene anche se scegli di accedere con Google e, per i visitatori dello Spazio economico europeo, del Regno Unito e della Svizzera, tramite la sua piattaforma di gestione del consenso (certificata secondo il Transparency and Consent Framework di IAB), che mostra il messaggio di consenso e registra la tua scelta. Quando un partner pubblicitario è attivo, viene indicato in questa informativa con un link alle sue politiche sui cookie e sulla privacy."
           ]
         },
         {
@@ -2427,7 +2439,7 @@ const legalByLang = {
       "label": "Juridisch",
       "title": "Privacybeleid",
       "description": "Welke gegevens Ragequit Arcade verzamelt, waarom, wie ze verwerkt en hoe lang: statistieken, inloggen met Google, cookies, advertenties en je rechten.",
-      "updated": "November 2026",
+      "updated": "December 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2440,8 +2452,9 @@ const legalByLang = {
             "We verzamelen zo weinig mogelijk:"
           ],
           "list": [
-            "Gebruiksstatistieken (van onszelf, niet van Google Analytics): bekeken pagina's, gestarte en voltooide games, scores, het type apparaat, de website waar je vandaan kwam en een willekeurige identificatiecode in je browser waarmee we unieke bezoeken kunnen tellen. Deze bevat geen naam, geen e-mailadres en geen IP-adres.",
+            "Gebruiksstatistieken (van onszelf): bekeken pagina's, gestarte en voltooide games, scores, het type apparaat, de website waar je vandaan kwam en een willekeurige identificatiecode in je browser waarmee we unieke bezoeken kunnen tellen. Deze bevat geen naam, geen e-mailadres en geen IP-adres.",
             "Bezoekersmeting door onze hostingprovider Vercel (Vercel Web Analytics): anonieme telling van bekeken pagina's, zonder cookies. Vercel bewaart je IP-adres niet en kan je niet van de ene dag op de andere herkennen.",
+            "Google Analytics (alleen met je toestemming): als je op “Alles accepteren” klikt, meet Google Analytics 4 hoe de Site wordt gebruikt: bekeken pagina's, bestede tijd, het type apparaat en browser, de geschatte locatie (stad of regio) en de website waar je vandaan kwam. Het gebruikt eigen cookies (_ga en _ga_*), en Google Analytics 4 registreert en bewaart geen IP-adressen. Als je weigert, wordt Google Analytics nooit geladen.",
             "Land: alleen als je niet-essentiële cookies accepteert, vraagt je browser de dienst ipwho.is om je land, op basis van je IP-adres. We slaan alleen de landcode op, nooit het IP-adres.",
             "Accountgegevens: als je inlogt met Google, ontvangen we je e-mailadres en maken we een gebruikersnaam aan. We bewaren je scores, je likes en dislikes op games en, bij games met voortgang, je opgeslagen spel.",
             "Berichten: wat je ons stuurt via het contactformulier of de knop \"een probleem melden\".",
@@ -2455,7 +2468,7 @@ const legalByLang = {
           ],
           "list": [
             "de Site en de games te laten werken en bugs op te lossen (gerechtvaardigd belang);",
-            "te begrijpen welke games gespeeld worden, om ze te verbeteren en de volgende te kiezen (gerechtvaardigd belang; land alleen met je toestemming);",
+            "te begrijpen welke games gespeeld worden en hoe bezoekers de Site gebruiken, om de games te verbeteren en de volgende te kiezen (gerechtvaardigd belang; land en Google Analytics alleen met je toestemming);",
             "je account, scores, ranglijstvermeldingen en opgeslagen spellen bij te houden (uitvoering van de dienst die je hebt gevraagd);",
             "je berichten te beantwoorden (gerechtvaardigd belang);",
             "advertenties te tonen die de games gratis houden, alleen na je toestemming voor advertenties op basis van cookies."
@@ -2477,13 +2490,14 @@ const legalByLang = {
             "Supabase Inc. (database, accounts en statistieken, servers in de Europese Unie, Frankfurt);",
             "Google (inloggen met Google, alleen als je ervoor kiest in te loggen);",
             "Google Ireland Ltd (platform voor toestemmingsbeheer voor bezoekers uit de Europese Economische Ruimte, het Verenigd Koninkrijk en Zwitserland: toont de toestemmingsmelding en bewaart je keuze);",
+            "Google Ireland Ltd (bezoekersmeting met Google Analytics, alleen met je toestemming; gegevens kunnen worden doorgegeven aan Google LLC in de Verenigde Staten op grond van het EU-US Data Privacy Framework);",
             "ipwho.is (bepaling van het land, alleen met je toestemming)."
           ]
         },
         {
           "heading": "Hoe lang we ze bewaren",
           "paragraphs": [
-            "Gebruiksstatistieken worden maximaal 25 maanden bewaard. Accountgegevens, scores en opgeslagen spellen worden bewaard zolang je account bestaat; scores op de ranglijsten blijven zichtbaar totdat je ons vraagt je account te verwijderen. Contactberichten worden maximaal 3 jaar na ons laatste contact bewaard."
+            "Gebruiksstatistieken worden maximaal 25 maanden bewaard. Accountgegevens, scores en opgeslagen spellen worden bewaard zolang je account bestaat; scores op de ranglijsten blijven zichtbaar totdat je ons vraagt je account te verwijderen. Contactberichten worden maximaal 3 jaar na ons laatste contact bewaard. Google Analytics-gegevens worden door Google maximaal 14 maanden bewaard, en de bijbehorende cookies verlopen na 13 maanden."
           ]
         },
         {
@@ -2581,7 +2595,7 @@ const legalByLang = {
       "label": "Juridisch",
       "title": "Cookiebeleid",
       "description": "Hoe Ragequit Arcade cookies en lokale opslag gebruikt: essentiële cookies, meet- en advertentiecookies, derden en hoe je je toestemming kunt wijzigen.",
-      "updated": "November 2026",
+      "updated": "December 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2601,14 +2615,14 @@ const legalByLang = {
           ],
           "list": [
             "Essentieel (altijd actief): je cookiekeuze, je taal, je inlogsessie, de willekeurige identificatiecode voor onze eigen anonieme statistieken, en je instellingen en voortgang in de games. Zonder deze cookies kan de Site niet goed werken.",
-            "Meting (alleen met je toestemming): het opvragen van je land via de dienst ipwho.is, zodat we weten waar onze spelers vandaan komen.",
+            "Meting (alleen met je toestemming): Google Analytics-cookies (_ga en _ga_*, maximaal 13 maanden bewaard) om te meten hoe de Site wordt gebruikt, en het opvragen van je land via de dienst ipwho.is, zodat we weten waar onze spelers vandaan komen.",
             "Advertenties (alleen met je toestemming): cookies die onze advertentiepartner plaatst om advertenties te tonen en te meten. Er wordt geen advertentiescript geladen voordat je akkoord gaat, en nooit in de games zelf."
           ]
         },
         {
           "heading": "Derden",
           "paragraphs": [
-            "We gebruiken geen Google Analytics. Google is maar in twee gevallen betrokken: als je ervoor kiest in te loggen met Google en, voor bezoekers uit de Europese Economische Ruimte, het Verenigd Koninkrijk en Zwitserland, via zijn platform voor toestemmingsbeheer (gecertificeerd volgens het Transparency and Consent Framework van IAB), dat de toestemmingsmelding toont en je keuze vastlegt. Als er een advertentiepartner actief is, wordt die in dit beleid genoemd met een link naar zijn eigen cookie- en privacybeleid."
+            "Met je toestemming gebruiken we Google Analytics, geleverd door Google Ireland Ltd, om te meten hoe de Site wordt gebruikt (zie de categorie Meting hierboven). De cookies daarvan worden pas geplaatst nadat je op “Alles accepteren” hebt geklikt, en je kunt je toestemming op elk moment intrekken via de link “Cookies beheren” onderaan elke pagina. Privacybeleid van Google: https://policies.google.com/privacy. Google is ook betrokken als je ervoor kiest in te loggen met Google en, voor bezoekers uit de Europese Economische Ruimte, het Verenigd Koninkrijk en Zwitserland, via zijn platform voor toestemmingsbeheer (gecertificeerd volgens het Transparency and Consent Framework van IAB), dat de toestemmingsmelding toont en je keuze vastlegt. Als er een advertentiepartner actief is, wordt die in dit beleid genoemd met een link naar zijn eigen cookie- en privacybeleid."
           ]
         },
         {
@@ -2802,7 +2816,7 @@ const legalByLang = {
       "label": "Informacje prawne",
       "title": "Polityka prywatności",
       "description": "Jakie dane zbiera Ragequit Arcade, w jakim celu, kto je przetwarza i jak długo: statystyki, logowanie Google, pliki cookie, reklamy i Twoje prawa.",
-      "updated": "Listopad 2026",
+      "updated": "Grudzień 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2815,8 +2829,9 @@ const legalByLang = {
             "Zbieramy jak najmniej danych:"
           ],
           "list": [
-            "Statystyki użytkowania (własne, nie Google Analytics): odwiedzone strony, rozpoczęte i ukończone gry, wyniki, rodzaj urządzenia, strona, z której do nas trafiłeś, oraz losowy identyfikator zapisany w Twojej przeglądarce, który pozwala nam liczyć unikalne wizyty. Nie zawiera on imienia, adresu e-mail ani adresu IP.",
+            "Statystyki użytkowania (własne): odwiedzone strony, rozpoczęte i ukończone gry, wyniki, rodzaj urządzenia, strona, z której do nas trafiłeś, oraz losowy identyfikator zapisany w Twojej przeglądarce, który pozwala nam liczyć unikalne wizyty. Nie zawiera on imienia, adresu e-mail ani adresu IP.",
             "Pomiar oglądalności przez naszego dostawcę hostingu Vercel (Vercel Web Analytics): anonimowe liczenie odsłon, bez plików cookie. Vercel nie przechowuje Twojego adresu IP i nie może rozpoznać Cię następnego dnia.",
+            "Google Analytics (wyłącznie za Twoją zgodą): jeśli klikniesz „Akceptuj wszystkie”, Google Analytics 4 mierzy sposób korzystania z Serwisu: odwiedzone strony, spędzony czas, rodzaj urządzenia i przeglądarki, przybliżoną lokalizację (miasto lub region) oraz stronę, z której do nas trafiłeś. Korzysta z własnych plików cookie (_ga i _ga_*), a Google Analytics 4 nie rejestruje ani nie przechowuje adresów IP. Jeśli odmówisz, Google Analytics nigdy nie zostanie załadowane.",
             "Kraj: wyłącznie jeśli zaakceptujesz nieniezbędne pliki cookie, Twoja przeglądarka pyta usługę ipwho.is o Twój kraj na podstawie adresu IP. Przechowujemy tylko kod kraju, nigdy adres IP.",
             "Dane konta: jeśli zalogujesz się przez Google, otrzymujemy Twój adres e-mail i tworzymy nazwę użytkownika. Przechowujemy Twoje wyniki, Twoje polubienia i niepolubienia gier oraz, w przypadku gier z progresją, Twój zapis gry.",
             "Wiadomości: to, co wysyłasz nam przez formularz kontaktowy lub przycisk \"zgłoś problem\".",
@@ -2830,7 +2845,7 @@ const legalByLang = {
           ],
           "list": [
             "zapewnić działanie Serwisu i gier oraz naprawiać błędy (prawnie uzasadniony interes);",
-            "wiedzieć, w które gry się gra, aby je ulepszać i wybierać kolejne (prawnie uzasadniony interes; kraj wyłącznie za Twoją zgodą);",
+            "wiedzieć, w które gry się gra i jak odwiedzający korzystają z Serwisu, aby ulepszać gry i wybierać kolejne (prawnie uzasadniony interes; kraj i Google Analytics wyłącznie za Twoją zgodą);",
             "prowadzić Twoje konto, wyniki, wpisy w rankingach i zapisy gier (wykonanie usługi, o którą prosisz);",
             "odpowiadać na Twoje wiadomości (prawnie uzasadniony interes);",
             "wyświetlać reklamy, dzięki którym gry pozostają darmowe, wyłącznie po wyrażeniu przez Ciebie zgody na reklamy oparte na plikach cookie."
@@ -2852,13 +2867,14 @@ const legalByLang = {
             "Supabase Inc. (baza danych, konta i statystyki, serwery w Unii Europejskiej, Frankfurt);",
             "Google (logowanie przez Google, tylko jeśli zdecydujesz się zalogować);",
             "Google Ireland Ltd (platforma zarządzania zgodami dla odwiedzających z Europejskiego Obszaru Gospodarczego, Wielkiej Brytanii i Szwajcarii: wyświetla komunikat o zgodzie i przechowuje Twój wybór);",
+            "Google Ireland Ltd (pomiar oglądalności za pomocą Google Analytics, wyłącznie za Twoją zgodą; dane mogą być przekazywane do Google LLC w Stanach Zjednoczonych na podstawie EU-US Data Privacy Framework);",
             "ipwho.is (ustalanie kraju, tylko za Twoją zgodą)."
           ]
         },
         {
           "heading": "Jak długo je przechowujemy",
           "paragraphs": [
-            "Statystyki użytkowania przechowujemy maksymalnie przez 25 miesięcy. Dane konta, wyniki i zapisy gier przechowujemy tak długo, jak istnieje Twoje konto; wyniki w rankingach pozostają widoczne, dopóki nie poprosisz nas o usunięcie konta. Wiadomości kontaktowe przechowujemy maksymalnie przez 3 lata od naszej ostatniej korespondencji."
+            "Statystyki użytkowania przechowujemy maksymalnie przez 25 miesięcy. Dane konta, wyniki i zapisy gier przechowujemy tak długo, jak istnieje Twoje konto; wyniki w rankingach pozostają widoczne, dopóki nie poprosisz nas o usunięcie konta. Wiadomości kontaktowe przechowujemy maksymalnie przez 3 lata od naszej ostatniej korespondencji. Dane Google Analytics są przechowywane przez Google maksymalnie przez 14 miesięcy, a jego pliki cookie wygasają po 13 miesiącach."
           ]
         },
         {
@@ -2956,7 +2972,7 @@ const legalByLang = {
       "label": "Informacje prawne",
       "title": "Polityka plików cookie",
       "description": "Jak Ragequit Arcade używa plików cookie i pamięci lokalnej: niezbędne, pomiarowe i reklamowe pliki cookie, podmioty zewnętrzne oraz zmiana Twojej zgody.",
-      "updated": "Listopad 2026",
+      "updated": "Grudzień 2026",
       "sections": [
         {
           "paragraphs": [
@@ -2976,14 +2992,14 @@ const legalByLang = {
           ],
           "list": [
             "Niezbędne (zawsze aktywne): Twój wybór dotyczący plików cookie, Twój język, Twoja sesja logowania, losowy identyfikator używany do naszych własnych anonimowych statystyk oraz Twoje ustawienia i postępy w grach. Bez nich Serwis nie może prawidłowo działać.",
-            "Pomiarowe (wyłącznie za Twoją zgodą): ustalanie Twojego kraju za pomocą usługi ipwho.is, abyśmy wiedzieli, skąd pochodzą nasi gracze.",
+            "Pomiarowe (wyłącznie za Twoją zgodą): pliki cookie Google Analytics (_ga i _ga_*, przechowywane maksymalnie przez 13 miesięcy) służące do mierzenia sposobu korzystania z Serwisu oraz ustalanie Twojego kraju za pomocą usługi ipwho.is, abyśmy wiedzieli, skąd pochodzą nasi gracze.",
             "Reklamowe (wyłącznie za Twoją zgodą): pliki cookie zapisywane przez naszego partnera reklamowego w celu wyświetlania reklam i mierzenia ich skuteczności. Żaden skrypt reklamowy nie jest ładowany, zanim wyrazisz zgodę, i nigdy nie jest ładowany wewnątrz gier."
           ]
         },
         {
           "heading": "Podmioty zewnętrzne",
           "paragraphs": [
-            "Nie korzystamy z Google Analytics. Google bierze udział tylko w dwóch przypadkach: jeśli zdecydujesz się zalogować przez Google oraz, w przypadku odwiedzających z Europejskiego Obszaru Gospodarczego, Wielkiej Brytanii i Szwajcarii, poprzez swoją platformę zarządzania zgodami (certyfikowaną zgodnie z Transparency and Consent Framework IAB), która wyświetla komunikat o zgodzie i zapisuje Twój wybór. Gdy aktywny jest partner reklamowy, jest on wymieniony w tej polityce wraz z linkiem do jego własnych zasad dotyczących plików cookie i prywatności."
+            "Za Twoją zgodą korzystamy z Google Analytics, dostarczanego przez Google Ireland Ltd, aby mierzyć sposób korzystania z Serwisu (zob. kategoria „Pomiarowe” powyżej). Jego pliki cookie są zapisywane dopiero po kliknięciu przez Ciebie „Akceptuj wszystkie”, a zgodę możesz w każdej chwili wycofać za pomocą linku „Zarządzaj cookies” u dołu każdej strony. Polityka prywatności Google: https://policies.google.com/privacy. Google bierze udział również wtedy, gdy zdecydujesz się zalogować przez Google, oraz, w przypadku odwiedzających z Europejskiego Obszaru Gospodarczego, Wielkiej Brytanii i Szwajcarii, poprzez swoją platformę zarządzania zgodami (certyfikowaną zgodnie z Transparency and Consent Framework IAB), która wyświetla komunikat o zgodzie i zapisuje Twój wybór. Gdy aktywny jest partner reklamowy, jest on wymieniony w tej polityce wraz z linkiem do jego własnych zasad dotyczących plików cookie i prywatności."
           ]
         },
         {
@@ -3177,7 +3193,7 @@ const legalByLang = {
       "label": "Yasal",
       "title": "Gizlilik Politikası",
       "description": "Ragequit Arcade hangi verileri neden topluyor, kim işliyor, ne kadar saklıyor: istatistikler, Google ile giriş, çerezler, reklamlar ve hakların.",
-      "updated": "Kasım 2026",
+      "updated": "Aralık 2026",
       "sections": [
         {
           "paragraphs": [
@@ -3190,8 +3206,9 @@ const legalByLang = {
             "Mümkün olduğunca az veri toplarız:"
           ],
           "list": [
-            "Kullanım istatistikleri (kendi istatistiklerimiz, Google Analytics değil): görüntülenen sayfalar, başlatılan ve bitirilen oyunlar, skorlar, cihaz türü, geldiğin web sitesi ve tekil ziyaretleri saymamızı sağlayan, tarayıcında saklanan rastgele bir tanımlayıcı. Bu tanımlayıcı ad, e-posta veya IP adresi içermez.",
+            "Kullanım istatistikleri (kendi istatistiklerimiz): görüntülenen sayfalar, başlatılan ve bitirilen oyunlar, skorlar, cihaz türü, geldiğin web sitesi ve tekil ziyaretleri saymamızı sağlayan, tarayıcında saklanan rastgele bir tanımlayıcı. Bu tanımlayıcı ad, e-posta veya IP adresi içermez.",
             "Barındırma sağlayıcımız Vercel tarafından kitle ölçümü (Vercel Web Analytics): çerez kullanmadan, görüntülenen sayfaların anonim sayımı. Vercel IP adresini saklamaz ve seni bir günden diğerine tanıyamaz.",
+            "Google Analytics (yalnızca onayınla): \"Tümünü kabul et\" seçeneğine tıklarsan Google Analytics 4, Sitenin nasıl kullanıldığını ölçer: görüntülenen sayfalar, geçirilen süre, cihaz ve tarayıcı türü, yaklaşık konum (şehir veya bölge) ve geldiğin web sitesi. Kendi çerezlerini (_ga ve _ga_*) kullanır ve Google Analytics 4 IP adreslerini kaydetmez veya saklamaz. Reddedersen Google Analytics hiçbir zaman yüklenmez.",
             "Ülke: yalnızca zorunlu olmayan çerezleri kabul edersen, tarayıcın IP adresine göre ülkeni ipwho.is hizmetine sorar. Yalnızca ülke kodunu saklarız, IP adresini asla.",
             "Hesap verileri: Google ile giriş yaparsan e-posta adresini alır ve bir kullanıcı adı oluştururuz. Skorlarını, oyunlara verdiğin beğenileri ve beğenmemeleri ve ilerlemeli oyunlarda kayıtlı oyununu saklarız.",
             "Mesajlar: iletişim formu veya \"sorun bildir\" düğmesi aracılığıyla bize gönderdiklerin.",
@@ -3205,7 +3222,7 @@ const legalByLang = {
           ],
           "list": [
             "Siteyi ve oyunlarını çalıştırmak ve hataları düzeltmek (meşru menfaat);",
-            "hangi oyunların oynandığını anlamak, onları geliştirmek ve sıradakileri seçmek (meşru menfaat; ülke yalnızca onayınla);",
+            "hangi oyunların oynandığını ve ziyaretçilerin Siteyi nasıl kullandığını anlamak, oyunları geliştirmek ve sıradakileri seçmek (meşru menfaat; ülke tespiti ve Google Analytics yalnızca onayınla);",
             "hesabını, skorlarını, skor tablosu kayıtlarını ve oyun kayıtlarını tutmak (talep ettiğin hizmetin ifası);",
             "mesajlarını yanıtlamak (meşru menfaat);",
             "oyunların ücretsiz kalmasını sağlayan reklamları, yalnızca çerez tabanlı reklamlara onay vermenden sonra göstermek."
@@ -3227,13 +3244,14 @@ const legalByLang = {
             "Supabase Inc. (veritabanı, hesaplar ve istatistikler, sunucular Avrupa Birliği'nde, Frankfurt);",
             "Google (Google ile giriş, yalnızca giriş yapmayı seçersen);",
             "Google Ireland Ltd (Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki ziyaretçiler için onay yönetim platformu: onay mesajını gösterir ve tercihini saklar);",
+            "Google Ireland Ltd (Google Analytics kitle ölçümü, yalnızca onayınla; veriler EU-US Data Privacy Framework kapsamında Amerika Birleşik Devletleri'ndeki Google LLC'ye aktarılabilir);",
             "ipwho.is (ülke tespiti, yalnızca onayınla)."
           ]
         },
         {
           "heading": "Ne kadar süre saklıyoruz",
           "paragraphs": [
-            "Kullanım istatistikleri en fazla 25 ay saklanır. Hesap verileri, skorlar ve oyun kayıtları hesabın var olduğu sürece saklanır; skor tablolarındaki skorlar, hesabının silinmesini talep edene kadar görünür kalır. İletişim mesajları, son yazışmamızdan sonra en fazla 3 yıl saklanır."
+            "Kullanım istatistikleri en fazla 25 ay saklanır. Hesap verileri, skorlar ve oyun kayıtları hesabın var olduğu sürece saklanır; skor tablolarındaki skorlar, hesabının silinmesini talep edene kadar görünür kalır. İletişim mesajları, son yazışmamızdan sonra en fazla 3 yıl saklanır. Google Analytics verileri Google tarafından en fazla 14 ay saklanır ve çerezlerinin süresi 13 ay sonra dolar."
           ]
         },
         {
@@ -3331,7 +3349,7 @@ const legalByLang = {
       "label": "Yasal",
       "title": "Çerez Politikası",
       "description": "Ragequit Arcade çerezleri ve yerel depolamayı nasıl kullanıyor: zorunlu, ölçüm ve reklam çerezleri, üçüncü taraflar ve tercihini nasıl değiştirebileceğin.",
-      "updated": "Kasım 2026",
+      "updated": "Aralık 2026",
       "sections": [
         {
           "paragraphs": [
@@ -3351,14 +3369,14 @@ const legalByLang = {
           ],
           "list": [
             "Zorunlu (her zaman etkin): çerez tercihin, dilin, oturum açma oturumun, kendi anonim istatistiklerimiz için kullanılan rastgele tanımlayıcı ve oyunlardaki ayarların ile ilerlemen. Bunlar olmadan Site düzgün çalışamaz.",
-            "Ölçüm (yalnızca onayınla): oyuncularımızın nereden geldiğini bilmek için ülkenin ipwho.is hizmetiyle tespit edilmesi.",
+            "Ölçüm (yalnızca onayınla): Sitenin nasıl kullanıldığını ölçmek için Google Analytics çerezleri (_ga ve _ga_*, en fazla 13 ay saklanır) ve oyuncularımızın nereden geldiğini bilmek için ülkenin ipwho.is hizmetiyle tespit edilmesi.",
             "Reklam (yalnızca onayınla): reklam ortağımızın reklam göstermek ve bunları ölçmek için yerleştirdiği çerezler. Sen kabul etmeden hiçbir reklam komut dosyası yüklenmez ve oyunların içinde asla yüklenmez."
           ]
         },
         {
           "heading": "Üçüncü taraflar",
           "paragraphs": [
-            "Google Analytics kullanmıyoruz. Google yalnızca iki durumda devreye girer: Google ile giriş yapmayı seçersen ve Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki ziyaretçiler için, onay mesajını gösteren ve tercihini kaydeden onay yönetim platformu (IAB Transparency and Consent Framework kapsamında sertifikalı) aracılığıyla. Bir reklam ortağı etkin olduğunda, kendi çerez ve gizlilik politikalarına bağlantıyla birlikte bu politikada adı belirtilir."
+            "Onayınla, Sitenin nasıl kullanıldığını ölçmek için Google Ireland Ltd tarafından sağlanan Google Analytics'i kullanıyoruz (yukarıdaki Ölçüm kategorisine bak). Google Analytics çerezleri yalnızca \"Tümünü kabul et\" seçeneğine tıkladıktan sonra yerleştirilir ve onayını her sayfanın altındaki \"Çerezleri yönet\" bağlantısıyla istediğin zaman geri çekebilirsin. Google'ın gizlilik politikası: https://policies.google.com/privacy. Google ayrıca Google ile giriş yapmayı seçersen ve Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'deki ziyaretçiler için, onay mesajını gösteren ve tercihini kaydeden onay yönetim platformu (IAB Transparency and Consent Framework kapsamında sertifikalı) aracılığıyla devreye girer. Bir reklam ortağı etkin olduğunda, kendi çerez ve gizlilik politikalarına bağlantıyla birlikte bu politikada adı belirtilir."
           ]
         },
         {
@@ -3552,7 +3570,7 @@ const legalByLang = {
       "label": "Правовая информация",
       "title": "Политика конфиденциальности",
       "description": "Какие данные собирает Ragequit Arcade, зачем, кто их обрабатывает и сколько хранит: статистика, вход через Google, cookie, реклама и ваши права по GDPR.",
-      "updated": "Ноябрь 2026",
+      "updated": "Декабрь 2026",
       "sections": [
         {
           "paragraphs": [
@@ -3565,8 +3583,9 @@ const legalByLang = {
             "Мы собираем как можно меньше данных:"
           ],
           "list": [
-            "Статистика использования (собственная, не Google Analytics): просмотренные страницы, начатые и завершённые игры, результаты, тип устройства, сайт, с которого вы пришли, и случайный идентификатор, хранящийся в вашем браузере, который позволяет считать уникальные посещения. Он не содержит ни имени, ни адреса электронной почты, ни IP-адреса.",
+            "Статистика использования (собственная): просмотренные страницы, начатые и завершённые игры, результаты, тип устройства, сайт, с которого вы пришли, и случайный идентификатор, хранящийся в вашем браузере, который позволяет считать уникальные посещения. Он не содержит ни имени, ни адреса электронной почты, ни IP-адреса.",
             "Измерение аудитории нашим хостинг-провайдером Vercel (Vercel Web Analytics): анонимный подсчёт просмотров страниц без файлов cookie. Vercel не хранит ваш IP-адрес и не может узнать вас на следующий день.",
+            "Google Analytics (только с вашего согласия): если вы нажмёте «Принять все», Google Analytics 4 измеряет, как используется Сайт: просмотренные страницы, проведённое время, тип устройства и браузера, приблизительное местоположение (город или регион) и сайт, с которого вы пришли. Он использует собственные файлы cookie (_ga и _ga_*), а Google Analytics 4 не регистрирует и не хранит IP-адреса. Если вы откажетесь, Google Analytics никогда не загружается.",
             "Страна: только если вы приняли необязательные cookie, ваш браузер запрашивает у сервиса ipwho.is вашу страну на основе IP-адреса. Мы храним только код страны и никогда — IP-адрес.",
             "Данные аккаунта: если вы входите через Google, мы получаем ваш адрес электронной почты и создаём имя пользователя. Мы храним ваши результаты, ваши отметки «нравится» и «не нравится» к играм, а для игр с прогрессом — ваше сохранение.",
             "Сообщения: то, что вы отправляете нам через форму обратной связи или кнопку «сообщить о проблеме».",
@@ -3580,7 +3599,7 @@ const legalByLang = {
           ],
           "list": [
             "обеспечивать работу Сайта и игр и исправлять ошибки (законный интерес);",
-            "понимать, в какие игры играют, чтобы улучшать их и выбирать следующие (законный интерес; страна — только с вашего согласия);",
+            "понимать, в какие игры играют и как посетители пользуются Сайтом, чтобы улучшать игры и выбирать следующие (законный интерес; определение страны и Google Analytics — только с вашего согласия);",
             "хранить ваш аккаунт, результаты, записи в таблицах рекордов и сохранения (исполнение запрошенной вами услуги);",
             "отвечать на ваши сообщения (законный интерес);",
             "показывать рекламу, благодаря которой игры остаются бесплатными, — только после вашего согласия на рекламу с использованием cookie."
@@ -3602,13 +3621,14 @@ const legalByLang = {
             "Supabase Inc. (база данных, аккаунты и статистика; серверы в Европейском союзе, Франкфурт);",
             "Google (вход через Google — только если вы решите войти);",
             "Google Ireland Ltd (платформа управления согласием для посетителей из Европейской экономической зоны, Великобритании и Швейцарии: показывает сообщение о согласии и хранит ваш выбор);",
+            "Google Ireland Ltd (измерение аудитории с помощью Google Analytics, только с вашего согласия; данные могут передаваться Google LLC в США в рамках EU-US Data Privacy Framework);",
             "ipwho.is (определение страны — только с вашего согласия)."
           ]
         },
         {
           "heading": "Сколько мы храним данные",
           "paragraphs": [
-            "Статистика использования хранится до 25 месяцев. Данные аккаунта, результаты и сохранения хранятся, пока существует ваш аккаунт; результаты в таблицах рекордов остаются видимыми, пока вы не попросите нас удалить аккаунт. Сообщения, отправленные через форму обратной связи, хранятся до 3 лет после нашей последней переписки."
+            "Статистика использования хранится до 25 месяцев. Данные аккаунта, результаты и сохранения хранятся, пока существует ваш аккаунт; результаты в таблицах рекордов остаются видимыми, пока вы не попросите нас удалить аккаунт. Сообщения, отправленные через форму обратной связи, хранятся до 3 лет после нашей последней переписки. Данные Google Analytics хранятся Google не более 14 месяцев, а срок действия его файлов cookie истекает через 13 месяцев."
           ]
         },
         {
@@ -3706,7 +3726,7 @@ const legalByLang = {
       "label": "Правовая информация",
       "title": "Политика использования cookie",
       "description": "Как Ragequit Arcade использует cookie и локальное хранилище: необходимые, аналитические и рекламные cookie, третьи стороны и как изменить ваш выбор.",
-      "updated": "Ноябрь 2026",
+      "updated": "Декабрь 2026",
       "sections": [
         {
           "paragraphs": [
@@ -3726,14 +3746,14 @@ const legalByLang = {
           ],
           "list": [
             "Необходимые (всегда включены): ваш выбор в отношении cookie, ваш язык, ваша сессия входа, случайный идентификатор для нашей собственной анонимной статистики, а также ваши настройки и прогресс в играх. Без них Сайт не может работать правильно.",
-            "Измерение (только с вашего согласия): определение вашей страны с помощью сервиса ipwho.is, чтобы мы знали, откуда приходят наши игроки.",
+            "Измерение (только с вашего согласия): файлы cookie Google Analytics (_ga и _ga_*, хранятся не более 13 месяцев) для измерения того, как используется Сайт, и определение вашей страны с помощью сервиса ipwho.is, чтобы мы знали, откуда приходят наши игроки.",
             "Реклама (только с вашего согласия): cookie, устанавливаемые нашим рекламным партнёром для показа рекламы и оценки её эффективности. Ни один рекламный скрипт не загружается до вашего согласия и никогда не загружается внутри игр."
           ]
         },
         {
           "heading": "Третьи стороны",
           "paragraphs": [
-            "Мы не используем Google Analytics. Google участвует только в двух случаях: если вы решите войти через Google, а также для посетителей из Европейской экономической зоны, Великобритании и Швейцарии — через свою платформу управления согласием (сертифицированную по IAB Transparency and Consent Framework), которая показывает сообщение о согласии и сохраняет ваш выбор. Когда рекламный партнёр активен, он указывается в этой политике со ссылкой на его собственные политики в отношении файлов cookie и конфиденциальности."
+            "С вашего согласия мы используем Google Analytics, предоставляемый Google Ireland Ltd, чтобы измерять, как используется Сайт (см. категорию «Измерение» выше). Его файлы cookie устанавливаются только после того, как вы нажмёте «Принять все», и вы можете в любой момент отозвать согласие по ссылке «Настройки cookie» внизу каждой страницы. Политика конфиденциальности Google: https://policies.google.com/privacy. Google также участвует, если вы решите войти через Google, а для посетителей из Европейской экономической зоны, Великобритании и Швейцарии — через свою платформу управления согласием (сертифицированную по IAB Transparency and Consent Framework), которая показывает сообщение о согласии и сохраняет ваш выбор. Когда рекламный партнёр активен, он указывается в этой политике со ссылкой на его собственные политики в отношении файлов cookie и конфиденциальности."
           ]
         },
         {
@@ -3927,7 +3947,7 @@ const legalByLang = {
       "label": "قانوني",
       "title": "سياسة الخصوصية",
       "description": "ما البيانات التي يجمعها Ragequit Arcade ولماذا، ومن يعالجها، وكم مدة الاحتفاظ بها: الإحصاءات، الدخول عبر Google، ملفات الارتباط، الإعلانات وحقوقك.",
-      "updated": "نوفمبر 2026",
+      "updated": "ديسمبر 2026",
       "sections": [
         {
           "paragraphs": [
@@ -3940,8 +3960,9 @@ const legalByLang = {
             "نجمع أقل قدر ممكن من البيانات:"
           ],
           "list": [
-            "إحصاءات الاستخدام (إحصاءاتنا الخاصة، وليس Google Analytics): الصفحات التي تمت مشاهدتها، والألعاب التي بدأت وانتهت، والنتائج، ونوع الجهاز، والموقع الذي أتيت منه، ومعرّف عشوائي مخزّن في متصفحك يتيح لنا إحصاء الزيارات الفريدة. لا يتضمن هذا المعرّف أي اسم أو بريد إلكتروني أو عنوان IP.",
+            "إحصاءات الاستخدام (إحصاءاتنا الخاصة): الصفحات التي تمت مشاهدتها، والألعاب التي بدأت وانتهت، والنتائج، ونوع الجهاز، والموقع الذي أتيت منه، ومعرّف عشوائي مخزّن في متصفحك يتيح لنا إحصاء الزيارات الفريدة. لا يتضمن هذا المعرّف أي اسم أو بريد إلكتروني أو عنوان IP.",
             "قياس عدد الزوار من قِبل مزوّد الاستضافة Vercel (Vercel Web Analytics): عدّ مجهول الهوية لمشاهدات الصفحات، من دون ملفات تعريف الارتباط. لا تحتفظ Vercel بعنوان IP الخاص بك ولا يمكنها التعرّف عليك من يوم إلى آخر.",
+            "Google Analytics (بموافقتك فقط): إذا نقرت على \"قبول الكل\"، يقيس Google Analytics 4 طريقة استخدام الموقع: الصفحات التي تمت مشاهدتها، والوقت المستغرق، ونوع الجهاز والمتصفح، والموقع الجغرافي التقريبي (المدينة أو المنطقة)، والموقع الذي أتيت منه. ويستخدم ملفات تعريف الارتباط الخاصة به (_ga و_ga_*)، ولا يسجّل Google Analytics 4 عناوين IP ولا يخزّنها. إذا رفضت، فلن يتم تحميل Google Analytics أبدًا.",
             "البلد: فقط إذا قبلت ملفات تعريف الارتباط غير الأساسية، يطلب متصفحك من خدمة ipwho.is تحديد بلدك استنادًا إلى عنوان IP الخاص بك. نخزّن رمز البلد فقط، ولا نخزّن عنوان IP أبدًا.",
             "بيانات الحساب: إذا سجّلت الدخول باستخدام Google، نتلقى عنوان بريدك الإلكتروني وننشئ اسم مستخدم. نخزّن نتائجك، وإعجاباتك وعدم إعجاباتك بالألعاب، وبالنسبة لألعاب التقدم، حفظ لعبتك.",
             "الرسائل: ما ترسله إلينا عبر نموذج الاتصال أو زر \"الإبلاغ عن مشكلة\".",
@@ -3955,7 +3976,7 @@ const legalByLang = {
           ],
           "list": [
             "تشغيل الموقع وألعابه وإصلاح الأخطاء (المصلحة المشروعة)؛",
-            "معرفة الألعاب التي تُلعب لتحسينها واختيار الألعاب التالية (المصلحة المشروعة؛ والبلد بموافقتك فقط)؛",
+            "معرفة الألعاب التي تُلعب وكيف يستخدم الزوار الموقع، لتحسين الألعاب واختيار الألعاب التالية (المصلحة المشروعة؛ وتحديد البلد وGoogle Analytics بموافقتك فقط)؛",
             "الاحتفاظ بحسابك ونتائجك وإدخالاتك في لوحات الصدارة وعمليات الحفظ (تنفيذ الخدمة التي طلبتها)؛",
             "الرد على رسائلك (المصلحة المشروعة)؛",
             "عرض الإعلانات التي تُبقي الألعاب مجانية، وذلك فقط بعد موافقتك على الإعلانات القائمة على ملفات تعريف الارتباط."
@@ -3977,13 +3998,14 @@ const legalByLang = {
             "Supabase Inc. (قاعدة البيانات والحسابات والإحصاءات، بخوادم في الاتحاد الأوروبي، فرانكفورت)؛",
             "Google (تسجيل الدخول باستخدام Google، فقط إذا اخترت تسجيل الدخول)؛",
             "Google Ireland Ltd (منصة إدارة الموافقة للزوار من المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا: تعرض رسالة الموافقة وتحفظ اختيارك)؛",
+            "Google Ireland Ltd (قياس عدد الزوار عبر Google Analytics، بموافقتك فقط؛ قد تُنقل البيانات إلى Google LLC في الولايات المتحدة بموجب إطار EU-US Data Privacy Framework)؛",
             "ipwho.is (تحديد البلد، بموافقتك فقط)."
           ]
         },
         {
           "heading": "مدة الاحتفاظ بالبيانات",
           "paragraphs": [
-            "تُحفظ إحصاءات الاستخدام لمدة تصل إلى 25 شهرًا. تُحفظ بيانات الحساب والنتائج وعمليات الحفظ طالما بقي حسابك موجودًا؛ وتبقى النتائج ظاهرة في لوحات الصدارة إلى أن تطلب منا حذف حسابك. تُحفظ رسائل الاتصال لمدة تصل إلى 3 سنوات بعد آخر تواصل بيننا."
+            "تُحفظ إحصاءات الاستخدام لمدة تصل إلى 25 شهرًا. تُحفظ بيانات الحساب والنتائج وعمليات الحفظ طالما بقي حسابك موجودًا؛ وتبقى النتائج ظاهرة في لوحات الصدارة إلى أن تطلب منا حذف حسابك. تُحفظ رسائل الاتصال لمدة تصل إلى 3 سنوات بعد آخر تواصل بيننا. تحتفظ Google ببيانات Google Analytics لمدة أقصاها 14 شهرًا، وتنتهي صلاحية ملفات تعريف الارتباط الخاصة به بعد 13 شهرًا."
           ]
         },
         {
@@ -4081,7 +4103,7 @@ const legalByLang = {
       "label": "قانوني",
       "title": "سياسة ملفات تعريف الارتباط",
       "description": "كيف يستخدم Ragequit Arcade ملفات تعريف الارتباط والتخزين المحلي: الأساسية وملفات القياس والإعلانات، والأطراف الثالثة، وكيف تغيّر اختيارك.",
-      "updated": "نوفمبر 2026",
+      "updated": "ديسمبر 2026",
       "sections": [
         {
           "paragraphs": [
@@ -4101,14 +4123,14 @@ const legalByLang = {
           ],
           "list": [
             "الأساسية (مفعّلة دائمًا): اختيارك بشأن ملفات تعريف الارتباط، ولغتك، وجلسة تسجيل الدخول، والمعرّف العشوائي المستخدم في إحصاءاتنا المجهولة الخاصة، وإعداداتك وتقدمك في الألعاب. لا يمكن للموقع العمل بشكل صحيح من دونها.",
-            "القياس (بموافقتك فقط): تحديد بلدك عبر خدمة ipwho.is، لنعرف من أين يأتي لاعبونا.",
+            "القياس (بموافقتك فقط): ملفات تعريف الارتباط الخاصة بـ Google Analytics (_ga و_ga_*، تُحفظ لمدة أقصاها 13 شهرًا) لقياس طريقة استخدام الموقع، وتحديد بلدك عبر خدمة ipwho.is، لنعرف من أين يأتي لاعبونا.",
             "الإعلانات (بموافقتك فقط): ملفات تعريف ارتباط يضعها شريكنا الإعلاني لعرض الإعلانات وقياس أدائها. لا يُحمَّل أي نص برمجي إعلاني قبل موافقتك، ولا يُحمَّل أي منها داخل الألعاب أبدًا."
           ]
         },
         {
           "heading": "الأطراف الثالثة",
           "paragraphs": [
-            "لا نستخدم Google Analytics. لا تتدخل Google إلا في حالتين: إذا اخترت تسجيل الدخول باستخدام Google، وبالنسبة للزوار من المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا، عبر منصتها لإدارة الموافقة (المعتمدة وفق إطار IAB Transparency and Consent Framework)، التي تعرض رسالة الموافقة وتسجّل اختيارك. عندما يكون شريك إعلاني نشطًا، يُذكر اسمه في هذه السياسة مع رابط إلى سياساته الخاصة بملفات تعريف الارتباط والخصوصية."
+            "بموافقتك، نستخدم Google Analytics، الذي توفّره Google Ireland Ltd، لقياس طريقة استخدام الموقع (راجع فئة القياس أعلاه). لا توضع ملفات تعريف الارتباط الخاصة به إلا بعد نقرك على \"قبول الكل\"، ويمكنك سحب موافقتك في أي وقت عبر رابط \"إدارة ملفات تعريف الارتباط\" في أسفل كل صفحة. سياسة الخصوصية لدى Google: https://policies.google.com/privacy. وتتدخل Google أيضًا إذا اخترت تسجيل الدخول باستخدام Google، وبالنسبة للزوار من المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا، عبر منصتها لإدارة الموافقة (المعتمدة وفق إطار IAB Transparency and Consent Framework)، التي تعرض رسالة الموافقة وتسجّل اختيارك. عندما يكون شريك إعلاني نشطًا، يُذكر اسمه في هذه السياسة مع رابط إلى سياساته الخاصة بملفات تعريف الارتباط والخصوصية."
           ]
         },
         {
@@ -4302,7 +4324,7 @@ const legalByLang = {
       "label": "法的情報",
       "title": "プライバシーポリシー",
       "description": "Ragequit Arcadeが収集する情報と利用目的、処理する事業者、保存期間、Cookieと広告、GDPRに基づくお客様の権利について説明します。",
-      "updated": "2026年11月",
+      "updated": "2026年12月",
       "sections": [
         {
           "paragraphs": [
@@ -4315,8 +4337,9 @@ const legalByLang = {
             "当方が収集する情報は必要最小限にとどめています。"
           ],
           "list": [
-            "利用統計（Google Analyticsではなく当方独自のもの）: 閲覧したページ、開始・終了したゲーム、スコア、端末の種類、アクセス元のウェブサイト、およびユニーク訪問数を数えるためにブラウザに保存されるランダムな識別子。この識別子には氏名、メールアドレス、IPアドレスは含まれません。",
+            "利用統計（当方独自のもの）: 閲覧したページ、開始・終了したゲーム、スコア、端末の種類、アクセス元のウェブサイト、およびユニーク訪問数を数えるためにブラウザに保存されるランダムな識別子。この識別子には氏名、メールアドレス、IPアドレスは含まれません。",
             "ホスティング事業者 Vercel によるアクセス計測（Vercel Web Analytics）: Cookie を使わない匿名のページビュー集計です。Vercel は IP アドレスを保存せず、日をまたいであなたを識別することはできません。",
+            "Google Analytics（同意がある場合のみ）: 「すべて許可」をクリックすると、Google Analytics 4 が本サイトの利用状況を計測します。対象は、閲覧したページ、滞在時間、端末とブラウザの種類、おおよその位置情報（市区町村または地域）、アクセス元のウェブサイトです。Google Analytics は独自の Cookie（_ga および _ga_*）を使用し、Google Analytics 4 は IP アドレスを記録・保存しません。同意しない場合、Google Analytics は一切読み込まれません。",
             "国: 必須でないCookieを許可された場合に限り、お使いのブラウザがIPアドレスをもとにipwho.isサービスへ国を照会します。当方が保存するのは国コードのみで、IPアドレスを保存することはありません。",
             "アカウントデータ: Googleでログインされた場合、当方はお客様のメールアドレスを受け取り、ユーザー名を作成します。スコア、ゲームへの「いいね」「よくないね」、成長要素のあるゲームではセーブデータを保存します。",
             "メッセージ: お問い合わせフォームまたは「問題を報告」ボタンから送信された内容。",
@@ -4330,7 +4353,7 @@ const legalByLang = {
           ],
           "list": [
             "本サイトおよびゲームの運営とバグの修正（正当な利益）。",
-            "どのゲームが遊ばれているかを把握し、ゲームの改善や次に制作するゲームの選定に役立てること（正当な利益。国の情報はお客様の同意がある場合のみ）。",
+            "どのゲームが遊ばれているか、訪問者が本サイトをどのように利用しているかを把握し、ゲームの改善や次に制作するゲームの選定に役立てること（正当な利益。国の照会と Google Analytics はお客様の同意がある場合のみ）。",
             "アカウント、スコア、ランキングへの登録、セーブデータの保持（お客様が求めたサービスの提供）。",
             "お客様からのメッセージへの返信（正当な利益）。",
             "ゲームを無料で提供し続けるための広告の表示（Cookieを利用した広告への同意をいただいた後に限る）。"
@@ -4352,13 +4375,14 @@ const legalByLang = {
             "Supabase Inc.（データベース、アカウント、統計。サーバーは欧州連合内のフランクフルト）",
             "Google（Googleでのログイン。お客様がログインを選択した場合のみ）",
             "Google Ireland Ltd（欧州経済領域、英国、スイスからの訪問者向けの同意管理プラットフォーム。同意メッセージを表示し、お客様の選択を保存します）；",
+            "Google Ireland Ltd（Google Analytics によるアクセス計測。お客様の同意がある場合のみ。データは EU-US Data Privacy Framework に基づき、米国の Google LLC に移転される場合があります）；",
             "ipwho.is（国の照会。お客様の同意がある場合のみ）"
           ]
         },
         {
           "heading": "保存期間",
           "paragraphs": [
-            "利用統計は最長25か月間保存します。アカウントデータ、スコア、セーブデータはアカウントが存在する限り保存し、ランキングのスコアはお客様からアカウント削除のご依頼があるまで表示されます。お問い合わせのメッセージは、最後のやり取りから最長3年間保存します。"
+            "利用統計は最長25か月間保存します。アカウントデータ、スコア、セーブデータはアカウントが存在する限り保存し、ランキングのスコアはお客様からアカウント削除のご依頼があるまで表示されます。お問い合わせのメッセージは、最後のやり取りから最長3年間保存します。Google Analytics のデータは Google により最長14か月間保存され、その Cookie は13か月後に失効します。"
           ]
         },
         {
@@ -4456,7 +4480,7 @@ const legalByLang = {
       "label": "法的情報",
       "title": "Cookieポリシー",
       "description": "Ragequit ArcadeにおけるCookieとローカルストレージの利用方法。必須・計測・広告の各Cookie、第三者、同意設定の変更方法を説明します。",
-      "updated": "2026年11月",
+      "updated": "2026年12月",
       "sections": [
         {
           "paragraphs": [
@@ -4476,14 +4500,14 @@ const legalByLang = {
           ],
           "list": [
             "必須（常に有効）: Cookieに関するお客様の選択、言語、ログインセッション、当方独自の匿名統計に使用するランダムな識別子、ゲームの設定と進行状況。これらがないと本サイトは正しく動作しません。",
-            "計測（同意がある場合のみ）: プレイヤーがどこから来ているかを把握するため、ipwho.isサービスでお客様の国を照会します。",
+            "計測（同意がある場合のみ）: 本サイトの利用状況を計測するための Google Analytics の Cookie（_ga および _ga_*、最長13か月間保存）、およびプレイヤーがどこから来ているかを把握するため、ipwho.isサービスでお客様の国を照会します。",
             "広告（同意がある場合のみ）: 広告の表示と効果測定のために当方の広告パートナーが設置するCookie。お客様が同意するまで広告スクリプトは一切読み込まれず、ゲーム内で読み込まれることもありません。"
           ]
         },
         {
           "heading": "第三者",
           "paragraphs": [
-            "当サイトはGoogleアナリティクスを使用していません。Googleが関わるのは次の2つの場合のみです。お客様がGoogleでのログインを選択した場合、そして欧州経済領域、英国、スイスからの訪問者に対して、同意メッセージを表示しお客様の選択を記録する同意管理プラットフォーム（IAB Transparency and Consent Frameworkの認定済み）を通じてです。広告パートナーが有効な場合は、そのCookieポリシーおよびプライバシーポリシーへのリンクとともに本ポリシーに記載します。"
+            "当サイトは、お客様の同意がある場合に限り、本サイトの利用状況を計測するため、Google Ireland Ltd が提供する Google Analytics を使用します（上記の「計測」カテゴリーを参照）。その Cookie は、お客様が「すべて許可」をクリックした後にのみ設定されます。各ページ下部の「Cookie設定」リンクから、いつでも同意を撤回できます。Google のプライバシーポリシー: https://policies.google.com/privacy。Google はこのほか、お客様がGoogleでのログインを選択した場合、そして欧州経済領域、英国、スイスからの訪問者に対して、同意メッセージを表示しお客様の選択を記録する同意管理プラットフォーム（IAB Transparency and Consent Frameworkの認定済み）を通じても関わります。広告パートナーが有効な場合は、そのCookieポリシーおよびプライバシーポリシーへのリンクとともに本ポリシーに記載します。"
           ]
         },
         {
@@ -4677,7 +4701,7 @@ const legalByLang = {
       "label": "법적 고지",
       "title": "개인정보 처리방침",
       "description": "Ragequit Arcade가 수집하는 정보와 그 이유, 광고, 데이터를 처리하는 업체, 보관 기간, 그리고 GDPR에 따른 여러분의 권리와 행사 방법을 설명하는 개인정보 처리방침이에요.",
-      "updated": "2026년 11월",
+      "updated": "2026년 12월",
       "sections": [
         {
           "paragraphs": [
@@ -4690,8 +4714,9 @@ const legalByLang = {
             "저희는 최소한의 정보만 수집해요:"
           ],
           "list": [
-            "이용 통계(Google Analytics가 아닌 자체 통계): 조회한 페이지, 시작하고 끝낸 게임, 점수, 기기 유형, 유입 웹사이트, 그리고 순 방문자 수를 세기 위해 브라우저에 저장되는 무작위 식별자. 이름, 이메일, IP 주소는 포함되지 않아요.",
+            "이용 통계(자체 통계): 조회한 페이지, 시작하고 끝낸 게임, 점수, 기기 유형, 유입 웹사이트, 그리고 순 방문자 수를 세기 위해 브라우저에 저장되는 무작위 식별자. 이름, 이메일, IP 주소는 포함되지 않아요.",
             "호스팅 업체 Vercel의 방문자 측정(Vercel Web Analytics): 쿠키 없이 페이지 조회 수를 익명으로 집계합니다. Vercel은 IP 주소를 저장하지 않으며 날짜가 바뀌면 같은 방문자인지 알 수 없습니다.",
+            "Google Analytics(동의한 경우에만): \"모두 허용\"을 클릭하면 Google Analytics 4가 사이트 이용 방식을 측정해요. 조회한 페이지, 머문 시간, 기기 및 브라우저 유형, 대략적인 위치(도시 또는 지역), 유입 웹사이트가 대상이에요. Google Analytics는 자체 쿠키(_ga 및 _ga_*)를 사용하며, Google Analytics 4는 IP 주소를 기록하거나 저장하지 않아요. 거부하면 Google Analytics는 전혀 로드되지 않아요.",
             "국가: 필수가 아닌 쿠키를 허용한 경우에만, 브라우저가 IP 주소를 바탕으로 ipwho.is 서비스에 국가를 조회해요. 국가 코드만 저장하고, IP 주소는 절대 저장하지 않아요.",
             "계정 데이터: Google로 로그인하면 이메일 주소를 받고 사용자 이름을 만들어요. 점수, 게임에 대한 좋아요와 싫어요, 그리고 성장형 게임의 경우 저장 데이터를 보관해요.",
             "메시지: 문의 양식이나 \"문제 신고\" 버튼으로 보내 주신 내용.",
@@ -4705,7 +4730,7 @@ const legalByLang = {
           ],
           "list": [
             "사이트와 게임을 운영하고 버그를 고치기 위해 (정당한 이익);",
-            "어떤 게임이 플레이되는지 파악해 게임을 개선하고 다음 게임을 고르기 위해 (정당한 이익, 국가 정보는 동의한 경우에만);",
+            "어떤 게임이 플레이되고 방문자가 사이트를 어떻게 이용하는지 파악해 게임을 개선하고 다음 게임을 고르기 위해 (정당한 이익, 국가 조회와 Google Analytics는 동의한 경우에만);",
             "계정, 점수, 리더보드 기록, 저장 데이터를 유지하기 위해 (요청하신 서비스의 이행);",
             "메시지에 답변하기 위해 (정당한 이익);",
             "게임을 무료로 유지해 주는 광고를 표시하기 위해, 쿠키 기반 광고에 동의한 경우에만."
@@ -4727,13 +4752,14 @@ const legalByLang = {
             "Supabase Inc. (데이터베이스, 계정, 통계, 서버는 유럽연합 프랑크푸르트에 위치);",
             "Google (Google 로그인, 로그인을 선택한 경우에만);",
             "Google Ireland Ltd (유럽경제지역, 영국, 스위스 방문자를 위한 동의 관리 플랫폼: 동의 메시지를 표시하고 선택 사항을 저장해요);",
+            "Google Ireland Ltd (Google Analytics 방문자 측정, 동의한 경우에만. 데이터는 EU-US Data Privacy Framework에 따라 미국의 Google LLC로 이전될 수 있어요);",
             "ipwho.is (국가 조회, 동의한 경우에만)."
           ]
         },
         {
           "heading": "보관 기간",
           "paragraphs": [
-            "이용 통계는 최대 25개월 동안 보관해요. 계정 데이터, 점수, 저장 데이터는 계정이 존재하는 동안 보관하며, 리더보드 점수는 계정 삭제를 요청할 때까지 계속 표시돼요. 문의 메시지는 마지막 연락 후 최대 3년 동안 보관해요."
+            "이용 통계는 최대 25개월 동안 보관해요. 계정 데이터, 점수, 저장 데이터는 계정이 존재하는 동안 보관하며, 리더보드 점수는 계정 삭제를 요청할 때까지 계속 표시돼요. 문의 메시지는 마지막 연락 후 최대 3년 동안 보관해요. Google Analytics 데이터는 Google이 최대 14개월 동안 보관하며, 해당 쿠키는 13개월 후 만료돼요."
           ]
         },
         {
@@ -4831,7 +4857,7 @@ const legalByLang = {
       "label": "법적 고지",
       "title": "쿠키 정책",
       "description": "Ragequit Arcade가 쿠키와 로컬 저장소를 어떻게 사용하는지 설명해요. 필수, 측정, 광고 쿠키의 종류, 제3자 서비스, 그리고 쿠키 선택을 바꾸는 방법을 확인하세요.",
-      "updated": "2026년 11월",
+      "updated": "2026년 12월",
       "sections": [
         {
           "paragraphs": [
@@ -4851,14 +4877,14 @@ const legalByLang = {
           ],
           "list": [
             "필수(항상 사용): 쿠키 선택, 언어, 로그인 세션, 자체 익명 통계에 쓰이는 무작위 식별자, 그리고 게임 설정과 진행 상황. 이 쿠키가 없으면 사이트가 제대로 작동하지 않아요.",
-            "측정(동의한 경우에만): 플레이어가 어디에서 오는지 알기 위해 ipwho.is 서비스로 국가를 조회해요.",
+            "측정(동의한 경우에만): 사이트 이용 방식을 측정하기 위한 Google Analytics 쿠키(_ga 및 _ga_*, 최대 13개월 보관), 그리고 플레이어가 어디에서 오는지 알기 위해 ipwho.is 서비스로 국가를 조회해요.",
             "광고(동의한 경우에만): 광고를 표시하고 측정하기 위해 광고 파트너가 설치하는 쿠키. 동의하기 전에는 어떤 광고 스크립트도 로드되지 않으며, 게임 안에서는 절대 로드되지 않아요."
           ]
         },
         {
           "heading": "제3자",
           "paragraphs": [
-            "저희는 Google Analytics를 사용하지 않아요. Google은 두 가지 경우에만 관여해요. Google 로그인을 선택한 경우, 그리고 유럽경제지역, 영국, 스위스 방문자의 경우 동의 메시지를 표시하고 선택을 기록하는 Google의 동의 관리 플랫폼(IAB Transparency and Consent Framework 인증)을 통해서예요. 광고 파트너가 활성화되면, 이 정책에 해당 파트너의 이름과 쿠키 정책 및 개인정보 처리방침 링크를 표시해요."
+            "저희는 동의한 경우에 한해 사이트 이용 방식을 측정하기 위해 Google Ireland Ltd가 제공하는 Google Analytics를 사용해요(위의 측정 항목 참고). 이 쿠키는 \"모두 허용\"을 클릭한 후에만 설치되며, 모든 페이지 하단의 \"쿠키 관리\" 링크로 언제든지 동의를 철회할 수 있어요. Google 개인정보처리방침: https://policies.google.com/privacy. Google은 또한 Google 로그인을 선택한 경우, 그리고 유럽경제지역, 영국, 스위스 방문자의 경우 동의 메시지를 표시하고 선택을 기록하는 Google의 동의 관리 플랫폼(IAB Transparency and Consent Framework 인증)을 통해서도 관여해요. 광고 파트너가 활성화되면, 이 정책에 해당 파트너의 이름과 쿠키 정책 및 개인정보 처리방침 링크를 표시해요."
           ]
         },
         {
@@ -5052,7 +5078,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Kebijakan Privasi",
       "description": "Data apa yang dikumpulkan Ragequit Arcade, untuk apa, siapa yang memprosesnya, berapa lama disimpan, dan hak-hakmu berdasarkan GDPR.",
-      "updated": "November 2026",
+      "updated": "Desember 2026",
       "sections": [
         {
           "paragraphs": [
@@ -5065,8 +5091,9 @@ const legalByLang = {
             "Kami mengumpulkan sesedikit mungkin:"
           ],
           "list": [
-            "Statistik penggunaan (milik kami sendiri, bukan Google Analytics): halaman yang dilihat, game yang dimulai dan diselesaikan, skor, jenis perangkat, situs web asal kunjunganmu, dan pengenal acak yang disimpan di browser-mu untuk menghitung kunjungan unik. Pengenal ini tidak berisi nama, email, maupun alamat IP.",
+            "Statistik penggunaan (milik kami sendiri): halaman yang dilihat, game yang dimulai dan diselesaikan, skor, jenis perangkat, situs web asal kunjunganmu, dan pengenal acak yang disimpan di browser-mu untuk menghitung kunjungan unik. Pengenal ini tidak berisi nama, email, maupun alamat IP.",
             "Pengukuran pengunjung oleh penyedia hosting kami, Vercel (Vercel Web Analytics): penghitungan tampilan halaman secara anonim, tanpa cookie. Vercel tidak menyimpan alamat IP kamu dan tidak bisa mengenalimu dari satu hari ke hari berikutnya.",
+            "Google Analytics (hanya dengan persetujuanmu): jika kamu mengklik \"Terima semua\", Google Analytics 4 mengukur cara Situs digunakan: halaman yang dilihat, waktu yang dihabiskan, jenis perangkat dan browser, perkiraan lokasi (kota atau wilayah), dan situs web asal kunjunganmu. Google Analytics menggunakan cookie-nya sendiri (_ga dan _ga_*), dan Google Analytics 4 tidak mencatat maupun menyimpan alamat IP. Jika kamu menolak, Google Analytics tidak pernah dimuat.",
             "Negara: hanya jika kamu menerima cookie non-esensial, browser-mu menanyakan negaramu kepada layanan ipwho.is berdasarkan alamat IP-mu. Kami hanya menyimpan kode negara, tidak pernah alamat IP.",
             "Data akun: jika kamu masuk dengan Google, kami menerima alamat email-mu dan membuat nama pengguna. Kami menyimpan skormu, suka dan tidak suka-mu pada game, dan, untuk game dengan progres, data permainanmu yang tersimpan.",
             "Pesan: apa yang kamu kirim kepada kami melalui formulir kontak atau tombol \"laporkan masalah\".",
@@ -5080,7 +5107,7 @@ const legalByLang = {
           ],
           "list": [
             "menjalankan Situs dan game-nya, serta memperbaiki bug (kepentingan yang sah);",
-            "memahami game mana yang dimainkan, untuk memperbaikinya dan memilih game berikutnya (kepentingan yang sah; negara hanya dengan persetujuanmu);",
+            "memahami game mana yang dimainkan dan bagaimana pengunjung menggunakan Situs, untuk memperbaiki game dan memilih game berikutnya (kepentingan yang sah; pencarian negara dan Google Analytics hanya dengan persetujuanmu);",
             "menyimpan akun, skor, entri papan peringkat, dan data permainanmu (pelaksanaan layanan yang kamu minta);",
             "membalas pesanmu (kepentingan yang sah);",
             "menampilkan iklan yang membuat game tetap gratis, hanya setelah kamu menyetujui iklan berbasis cookie."
@@ -5102,13 +5129,14 @@ const legalByLang = {
             "Supabase Inc. (database, akun, dan statistik, server di Uni Eropa, Frankfurt);",
             "Google (masuk dengan Google, hanya jika kamu memilih untuk masuk);",
             "Google Ireland Ltd (platform pengelolaan persetujuan untuk pengunjung di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss: menampilkan pesan persetujuan dan menyimpan pilihanmu);",
+            "Google Ireland Ltd (pengukuran pengunjung dengan Google Analytics, hanya dengan persetujuanmu; data dapat ditransfer ke Google LLC di Amerika Serikat berdasarkan EU-US Data Privacy Framework);",
             "ipwho.is (pencarian negara, hanya dengan persetujuanmu)."
           ]
         },
         {
           "heading": "Berapa lama kami menyimpannya",
           "paragraphs": [
-            "Statistik penggunaan disimpan hingga 25 bulan. Data akun, skor, dan data permainan disimpan selama akunmu masih ada; skor di papan peringkat tetap terlihat sampai kamu meminta kami menghapus akunmu. Pesan kontak disimpan hingga 3 tahun setelah komunikasi terakhir kita."
+            "Statistik penggunaan disimpan hingga 25 bulan. Data akun, skor, dan data permainan disimpan selama akunmu masih ada; skor di papan peringkat tetap terlihat sampai kamu meminta kami menghapus akunmu. Pesan kontak disimpan hingga 3 tahun setelah komunikasi terakhir kita. Data Google Analytics disimpan oleh Google paling lama 14 bulan, dan cookie-nya kedaluwarsa setelah 13 bulan."
           ]
         },
         {
@@ -5206,7 +5234,7 @@ const legalByLang = {
       "label": "Legal",
       "title": "Kebijakan Cookie",
       "description": "Cara Ragequit Arcade menggunakan cookie dan penyimpanan lokal: cookie esensial, pengukuran, iklan, pihak ketiga, dan cara mengubah pilihanmu.",
-      "updated": "November 2026",
+      "updated": "Desember 2026",
       "sections": [
         {
           "paragraphs": [
@@ -5226,14 +5254,14 @@ const legalByLang = {
           ],
           "list": [
             "Esensial (selalu aktif): pilihan cookie-mu, bahasamu, sesi masukmu, pengenal acak yang digunakan untuk statistik anonim milik kami sendiri, serta pengaturan dan progresmu di dalam game. Tanpa cookie ini, Situs tidak dapat berfungsi dengan baik.",
-            "Pengukuran (hanya dengan persetujuanmu): mencari negaramu dengan layanan ipwho.is, supaya kami tahu dari mana pemain kami berasal.",
+            "Pengukuran (hanya dengan persetujuanmu): cookie Google Analytics (_ga dan _ga_*, disimpan paling lama 13 bulan) untuk mengukur cara Situs digunakan, dan mencari negaramu dengan layanan ipwho.is, supaya kami tahu dari mana pemain kami berasal.",
             "Iklan (hanya dengan persetujuanmu): cookie yang dipasang oleh mitra periklanan kami untuk menampilkan iklan dan mengukurnya. Tidak ada skrip iklan yang dimuat sebelum kamu menerima, dan tidak ada yang pernah dimuat di dalam game."
           ]
         },
         {
           "heading": "Pihak ketiga",
           "paragraphs": [
-            "Kami tidak menggunakan Google Analytics. Google hanya terlibat dalam dua kasus: jika kamu memilih untuk masuk dengan Google, dan, bagi pengunjung di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss, melalui platform pengelolaan persetujuannya (bersertifikat di bawah IAB Transparency and Consent Framework), yang menampilkan pesan persetujuan dan mencatat pilihanmu. Saat ada mitra periklanan yang aktif, namanya disebutkan dalam kebijakan ini dengan tautan ke kebijakan cookie dan privasinya sendiri."
+            "Dengan persetujuanmu, kami menggunakan Google Analytics, yang disediakan oleh Google Ireland Ltd, untuk mengukur cara Situs digunakan (lihat kategori Pengukuran di atas). Cookie-nya hanya dipasang setelah kamu mengklik \"Terima semua\", dan kamu dapat menarik persetujuanmu kapan saja melalui tautan \"Kelola cookie\" di bagian bawah setiap halaman. Kebijakan privasi Google: https://policies.google.com/privacy. Google juga terlibat jika kamu memilih untuk masuk dengan Google dan, bagi pengunjung di Kawasan Ekonomi Eropa, Inggris Raya, dan Swiss, melalui platform pengelolaan persetujuannya (bersertifikat di bawah IAB Transparency and Consent Framework), yang menampilkan pesan persetujuan dan mencatat pilihanmu. Saat ada mitra periklanan yang aktif, namanya disebutkan dalam kebijakan ini dengan tautan ke kebijakan cookie dan privasinya sendiri."
           ]
         },
         {
