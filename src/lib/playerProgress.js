@@ -60,7 +60,11 @@ export async function loadPlayerScores(userId) {
     .select('game_id, mode, score, score_label, difficulty, arena')
     .eq('user_id', userId)
   if (error || !data) return []
-  const ranked = await Promise.all(data.slice(0, 40).map(async row => {
+  // Toutes les lignes sont renvoyées (badges Explorer et Collector : un jeu compte
+  // dès qu'il a un score). Le rang, plus coûteux, n'est calculé que pour les
+  // 60 premières lignes ; les suivantes ont rank null.
+  const ranked = await Promise.all(data.map(async (row, i) => {
+    if (i >= 60) return { ...row, rank: null }
     try {
       let q = supabase.from('scores').select('id', { count: 'exact', head: true })
         .eq('game_id', row.game_id).eq('mode', row.mode)
