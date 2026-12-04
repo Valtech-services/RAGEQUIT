@@ -69,6 +69,10 @@ export default function ProfileExtras({ user, profile, games, onNavigate }) {
 
   const badges = computeBadges(profile, scores || [], games.length)
   const earned = badges.filter(b => b.earned).length
+  const [showMissing, setShowMissing] = useState(false)
+  // Collector : jeux où le joueur n'a pas encore de score au classement
+  const scored = new Set((scores || []).map(s => s.game_id))
+  const missing = scores === null ? [] : games.filter(g => g && g.id && !scored.has(g.id))
 
   return (
     <>
@@ -80,8 +84,13 @@ export default function ProfileExtras({ user, profile, games, onNavigate }) {
         </div>
         <ul className="nb-badges__grid">
           {badges.map(b => (
-            <li key={b.id} className={`nb-badge${b.earned ? ' nb-badge--on' : ''}`}
-              title={t(`profile.badges.${b.id}.text`, { goal: b.goal })}>
+            <li key={b.id} className={`nb-badge${b.earned ? ' nb-badge--on' : ''}${b.id === 'collector' && missing.length ? ' nb-badge--click' : ''}`}
+              title={t(`profile.badges.${b.id}.text`, { goal: b.goal })}
+              {...(b.id === 'collector' && missing.length ? {
+                role: 'button', tabIndex: 0, 'aria-expanded': showMissing,
+                onClick: () => setShowMissing(v => !v),
+                onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setShowMissing(v => !v) } },
+              } : {})}>
               <span className="nb-badge__medal" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">{ICONS[b.id]}</svg>
               </span>
@@ -102,6 +111,21 @@ export default function ProfileExtras({ user, profile, games, onNavigate }) {
             </li>
           ))}
         </ul>
+        {showMissing && missing.length > 0 && (
+          <div className="nb-missing">
+            <p className="nb-missing__title">{t('profile.collectorMissing', { count: missing.length })}</p>
+            <ul className="nb-missing__grid">
+              {missing.map(g => (
+                <li key={g.id}>
+                  <Link to={`/game/${g.id}`} className="nb-missing__game" title={g.title}
+                    onClick={() => { track('collector_missing_click', { game_id: g.id }); onNavigate && onNavigate() }}>
+                    <img {...thumbImg(g.thumbnail, '56px')} alt={g.title} width="56" height="56" loading="lazy" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
     </>
   )
