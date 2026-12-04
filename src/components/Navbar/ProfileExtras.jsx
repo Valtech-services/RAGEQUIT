@@ -88,8 +88,15 @@ export default function ProfileExtras({ user, profile, games, onNavigate }) {
               <span className="nb-badge__name">{t(`profile.badges.${b.id}.name`)}</span>
               <span className="nb-badge__text">{t(`profile.badges.${b.id}.text`, { goal: b.goal })}</span>
               {!b.earned && (
-                <span className="nb-badge__bar" aria-label={`${b.progress}/${b.goal}`}>
-                  <span style={{ width: `${scores === null && SCORE_BADGES.has(b.id) ? 0 : Math.round((b.progress / b.goal) * 100)}%` }} />
+                <span className="nb-badge__progress">
+                  <span className="nb-badge__bar" aria-hidden="true">
+                    <span style={{ width: `${scores === null && SCORE_BADGES.has(b.id) ? 0 : Math.round((b.progress / b.goal) * 100)}%` }} />
+                  </span>
+                  {b.goal > 1 && (
+                    <span className="nb-badge__ratio">
+                      {scores === null && SCORE_BADGES.has(b.id) ? '-' : b.progress}/{b.goal}
+                    </span>
+                  )}
                 </span>
               )}
             </li>

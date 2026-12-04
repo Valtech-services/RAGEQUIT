@@ -215,7 +215,7 @@ export const posts = [
     date: '2026-09-16',
     author: 'Ragequit Arcade',
     excerpt: 'The dead never stop coming in Dead Zone. Here is how to manage weapons, handle the spitter and keep moving to push your survival run as far as it can go.',
-    image: '/blog/dead-zone-tips.jpg',
+    image: '/blog/dead-zone-night-tips.jpg',
     seo: {
       title: 'Dead Zone: How to Survive Longer Against the Horde | Ragequit Arcade',
       metaDescription: 'A survival guide for Dead Zone, the top-down zombie shooter: weapon management, dealing with the spitter, movement tips and how to push deeper into the waves.',
