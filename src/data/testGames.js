@@ -48,23 +48,6 @@ export const testGames = [
     ],
   },
   {
-    id: 'syncrush',
-    addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
-    title: 'SYNCRUSH',
-    description: 'Puzzle de chiffres néon contre la montre : promène l\'impulsion de case en case pour amener tous les cœurs à la valeur cible.',
-    thumbnail: '/thumbnails/syncrush.jpg',
-    category: 'brain',
-    orientation: 'portrait',
-    file: '/games/syncrush.html',
-    notes: 'Canvas 2D. Score SYNCRUSH_SCORE, modes classic / hard (grilles 4x4 et inverseurs dès le début, moins de temps) / daily (mêmes grilles pour tous), score envoyé au game over définitif (chrono à 0). Chaque cœur traversé prend +1 ; cœurs spéciaux introduits au fil des grilles avec une légende : inverseur (-1), double (+2, dès la grille 5), verrouillé (1er passage = déverrouillage, dès la grille 8), paire de portails (dès la grille 11, 4x4). Valeur cible affichée en grand avec l\'anneau du chrono ; couleurs ambre = sous la cible, violet = au-dessus, vert = synchronisé, points = passages restants. 1re grille de la 1re partie guidée (chrono arrêté), bouton ? sur le titre et HOW TO PLAY dans la pause. Fond lié au chrono (pulse, rouge sous 10 s, givre en FREEZE, braises en OVERLOAD). Grilles générées depuis une marche aléatoire sur une grille synchronisée : toujours solubles (3 600 grilles vérifiées), PAR = longueur de la solution. Chrono 45 s (40 en Hard), +10 s par grille, +4 s si PERFECT, plafond 60 s ; OVERLOAD toutes les 5 grilles (chrono x1,5, points x2, +1 FREEZE et +1 HINT). Pub revive une fois par partie (+20 s, grille, score et combo conservés, context revive, offre de 8 s). Pub HINT quand les indices sont épuisés (3 max par partie, context hint) : affiche le prochain coup après être revenu au dernier coup juste. Tactile : glisser / faire glisser le doigt (déplacements enchaînés) ou taper une case voisine ; clavier : flèches / WASD / ZQSD, U ou Retour arrière = undo, H hint, F freeze, R reset, P pause. Défi ami par lien (sy_seed, sy_beat, sy_mode). Pour tester : #sytest dans l\'URL expose window.SY_TEST (level(5) = OVERLOAD, solve(), time(s)).',
-    pr: 71,
-    extras: [
-      { label: 'Prompt miniature 1:1 (Gemini, 1024x1024)', text: 'Close-up of a glowing futuristic reactor grid seen from slightly above, a 4x4 board of glossy dark navy square cores with thick neon outlines, each core showing a single large glowing number, most cores outlined in laser mint green, a few in hot coral with diagonal warning stripes and a small red minus badge, a bright mint energy pulse ring spinning on one core and leaving a light trail, a huge shockwave ring of mint and gold light bursting out of the grid as every core syncs, sparks and glowing particles flying, crackling coral electric arcs along the board frame, deep navy and ultraviolet background with a synthwave perspective grid floor, strong bloom, high contrast, no letters, no words, no logo.' },
-      { label: 'Prompt image de blog 16:9 (Gemini, 1376x768)', text: 'Wide cinematic view of a neon cyber reactor chamber at night, a large floating square grid of glossy dark cores with glowing laser mint green outlines hovering above a synthwave perspective grid floor, a few hot coral inverter cores with diagonal stripes, a glowing mint energy orb with spinning rings jumping from core to core and leaving a bright trail, a golden arrow of light hinting at the next move, a circular timer bar of mint and gold light around the scene, an icy blue frost glow creeping in from the edges, coral lightning crackling along the frame, floating dust and sparks, deep navy and ultraviolet sky, strong bloom, high contrast, the cores show simple numbers only, no words, no logo.' },
-      { label: 'Prompt logo du jeu (Gemini, 1:1, palette propre au jeu)', text: 'Game logo wordmark reading exactly "SYNCRUSH" in bold, heavy, italic capital letters on one line, SYNC in glossy laser mint green and RUSH in hot coral, each letter sitting inside its own rounded square tile like cores on a grid, the tiles slightly offset in height and snapping into perfect alignment with small speed lines, a thin glowing pulse line running through all the tiles like a heartbeat, deep navy outline and a soft neon glow, glossy beveled surfaces, centered on a plain pure black background, crisp vector style, high contrast, no other text, no mascot, square 1:1 1024x1024.' },
-    ],
-  },
-  {
     id: 'shardstorm',
     addedAt: '2026-11-22', // date d'entrée en test (onglet Jeux à tester)
     title: 'SHARDSTORM',
