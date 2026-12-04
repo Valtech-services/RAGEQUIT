@@ -137,7 +137,6 @@ export default function Navbar({ title, inGrid = false }) {
   }
 
   const badge        = getBadge(profile?.games_played)
-  const streakNow    = user ? currentStreak(profile) : 0
   const favoriteGame = games.find(g => g.id === profile?.favorite_game_id)
 
   return (
@@ -164,15 +163,6 @@ export default function Navbar({ title, inGrid = false }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
             </svg>
-            {/* A-067 : série en cours visible sans ouvrir le profil (2 jours et plus) */}
-            {mounted && streakNow >= 2 && (
-              <span className="navbar__streak" aria-label={t('profile.dayStreak') + ' ' + streakNow}>
-                <svg className="navbar__streak-flame" viewBox="0 0 24 24" width="9" height="9" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2c1 3 4 5 5 8.5 1 3.6-.6 7.5-5 9.5-4.4-2-6-5.6-5-9 .5-1.6 1.6-2.8 2.2-4.2.5 1.3.4 2.5 1.2 3.4C10.6 7.6 11.2 4.6 12 2z" />
-                </svg>
-                {streakNow}
-              </span>
-            )}
           </button>
           <button className="navbar__btn" aria-label="Search"
             onClick={() => { setSearchOpen(true); setProfileOpen(false); track('navbar_search_open') }}>
