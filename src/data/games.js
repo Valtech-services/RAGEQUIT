@@ -132,7 +132,7 @@ export const siteSeo = {
   title: 'Ragequit Arcade — Free Online Games',
   description: 'The most addictive free online games. Simple to learn, impossible to master. A new game every week.',
   about: 'Ragequit Arcade brings you the most addictive free online games, built for solo runs or quick matches with friends. Every game runs instantly in your browser — no downloads, no sign-up, no pop-ups, no nonsense. Our games work on desktop, tablet and mobile, so you can play at home or on the move. We are building a place where a great game is always one click away.',
-  gameSelection: 'We add new games regularly. Our titles include QUADSHOCK, RAGE TAP, CROAKNIGHT, BRICKFURY, HYPERHOP, VOLTLINK, ARCANE BRAWL, MAZEQUAKE, LOOPSTRIKE, LINESTORM, City Runner, Fox Runner, VOIDFALL, Dead Zone, Crush Depth, Rooftop Rush, FLASHOUT, Bird Blitz, OCTAFLUX, Stellar Forge, Virus Lab, Neon Rush, Snake Candy Arena, STAQ and Rage Hockey. Every game is free to play, forever.',
+  gameSelection: 'We add new games regularly. Our titles include SYNCRUSH, QUADSHOCK, RAGE TAP, CROAKNIGHT, BRICKFURY, HYPERHOP, VOLTLINK, ARCANE BRAWL, MAZEQUAKE, LOOPSTRIKE, LINESTORM, City Runner, Fox Runner, VOIDFALL, Dead Zone, Crush Depth, Rooftop Rush, FLASHOUT, Bird Blitz, OCTAFLUX, Stellar Forge, Virus Lab, Neon Rush, Snake Candy Arena, STAQ and Rage Hockey. Every game is free to play, forever.',
   aboutUs: 'Ragequit Arcade is an independent gaming platform. Our goal is simple: create the most fun, most honest browser arcade on the web. New games drop every week — follow us on TikTok and Instagram to see what is coming next.',
   faq: [
     { q: 'What is Ragequit Arcade?', a: 'A free online gaming platform. No download, no registration required.' },
@@ -1100,6 +1100,39 @@ export const games = [
         { q: "How does the leaderboard work and how do I win a medal?", a: "Each piste has two leaderboards, one for Classic and one for Hard, ranked by the lowest time, penalties included. Sign in with a free account to appear on them. If you are 1st, 2nd or 3rd on a leaderboard, a gold, silver or bronze medal appears on that piste's card in the game menu." },
         { q: "Can I challenge a friend?", a: "Yes. After a finish, tap the share button to send a challenge link. Your friend races the same piste in the same mode, with your time shown as the target. Your own best run also appears as a ghost skier with split times, so you always know if you are ahead of your record." },
         { q: "Is SLALOM CUP free and does it work on mobile?", a: "SLALOM CUP is completely free, needs no download and runs in your browser on phones, tablets and computers. It is designed for portrait play with one thumb. Sign in with a free Ragequit Arcade account to save your coins, skis and colors online and find them on all your devices." },
+      ]
+    }
+  },
+  {
+    id: 'syncrush',
+    title: 'SYNCRUSH',
+    description: "SYNCRUSH is a free neon number puzzle played against the clock. You steer a glowing energy pulse across a grid of reactor cores, and every core the pulse enters gains one point. The goal of each grid is simple to read and hard to master: bring every core to the same value, the TARGET shown in big digits above the board. When the last core lines up, the whole grid syncs in a burst of light, a fresh grid slides in and the clock gets more time. It runs in your browser on phones, tablets and computers, with no download.\n\nThe colors tell you everything. An amber core is still below the target, and the small dots under its number show how many passes it still needs. A violet core has gone above the target, so you went through it once too often. A green core is synced. Because every move adds to a core, the real puzzle is the route: which cores to cross twice, which ones to touch only once, and where to finish. Every grid is built backwards from a solved board, so it can always be solved, and the game knows the shortest route. That number is the PAR.\n\nNew cores arrive as you go deeper. Striped inverter cores lose one point per pass instead of gaining one. Double cores gain two. Locked cores need a first pass to break the lock before they count, walls block your way on the bigger grids, and on 4 x 4 boards a pair of portals sends the pulse from one side of the grid to the other. The grid itself grows from 3 x 3 to 4 x 4, and some late boss grids reach 5 x 5. Each new core type is introduced with a short caption while the clock waits.\n\nThe clock is your life. A run starts with 45 seconds, every solved grid adds 10 seconds and the total never goes above 60. Solve a grid within its PAR and you score a PERFECT: more time, one more UNDO and a combo that climbs up to x8. Miss the PAR and the combo drops back to x1. Every fifth grid is an OVERLOAD: the clock drains one and a half times faster, the points are doubled and clearing it gives you an extra FREEZE and HINT. Four powers help you: UNDO takes back a move, HINT shows the next step, FREEZE stops the clock for six seconds and RESET starts the grid again.\n\nPlay Classic, Hard with bigger grids and less time almost from the first grid, or the Daily run where every player gets the same grids that day. When the clock hits zero, you can watch an optional ad once per run to get 20 seconds back with your grid, score and combo kept. Your best score goes on the Ragequit Arcade leaderboard, and a challenge link sends a friend the exact same grids with your score to beat.",
+    thumbnail: '/thumbnails/syncrush.jpg',
+    category: 'brain',
+    alsoIn: ['puzzle'], // A-028 : aussi listé dans ces catégories
+    tags: ['number puzzle', 'math puzzle', 'logic', 'puzzle', 'brain', 'grid', 'timer', 'combo', 'daily challenge', 'neon', 'mobile', 'leaderboard'],
+    size: 'medium',
+    isNew: true,
+    addedAt: '2026-12-04',
+    landscape: false,
+    plays: 0,
+    modes: ['classic', 'hard', 'daily'],
+    defaultMode: 'classic',
+    controls: "Swipe, or drag your finger across the grid to chain several moves, or tap a neighbouring core to move the pulse one step. On a computer, use the arrow keys, WASD or ZQSD. Press U or Backspace to undo, H for a hint, F to freeze the clock, R to reset the grid and P to pause. Bring every core to the TARGET value before the clock runs out.",
+    author: 'Ragequit Arcade',
+    seo: {
+      title: "SYNCRUSH - Free Neon Number Puzzle Game Online | Ragequit Arcade",
+      metaDescription: "Play SYNCRUSH free online: steer a neon pulse across a grid, add +1 to every core you cross and sync them all to the target before the clock runs out.",
+      faq: [
+        { q: "How do you play SYNCRUSH?", a: "You move a glowing pulse from core to core across the grid. Every core the pulse enters gains one point. Bring every core to the TARGET value shown above the board and the grid syncs: you score points, gain time and move on to the next grid. The run ends when the clock reaches zero." },
+        { q: "What do the colors of the cores mean?", a: "Amber means the core is still below the target, and the dots under its number show how many passes it still needs. Violet means it went above the target. Green means it is synced. Striped coral cores are inverters, which lose one point every time you pass through them." },
+        { q: "What is the PAR and how do I get a PERFECT?", a: "Every grid is generated from a solved board, so the game knows the shortest route to solve it: that number of moves is the PAR. Solve the grid in PAR moves or fewer and you score a PERFECT, which gives extra time, one more UNDO and raises your combo multiplier, up to x8. Using RESET counts the moves you already played." },
+        { q: "Can every grid be solved?", a: "Yes. Every grid is built backwards from a fully synced board by walking the pulse in reverse, so there is always at least one solution. If you get stuck, UNDO takes back your last move, RESET starts the grid again and HINT shows the next step of a correct route." },
+        { q: "What are OVERLOAD grids?", a: "Every fifth grid is an OVERLOAD. The clock drains one and a half times faster, the grid is bigger and harder, and every point is doubled. Clear it and you get extra time, one more FREEZE and one more HINT for the rest of the run." },
+        { q: "What do UNDO, HINT, FREEZE and RESET do?", a: "UNDO takes back a move, and each PERFECT gives you one more, up to five. HINT shows the next step: you start with two, and when they run out you can watch an optional ad for another, three times per run. FREEZE stops the clock for six seconds. RESET puts the grid back to its starting state." },
+        { q: "What are the Classic, Hard and Daily modes?", a: "Classic starts on small 3 x 3 grids and introduces the special cores one by one. Hard starts deeper in the difficulty curve, with 4 x 4 grids and special cores almost from the start and less time per grid. Daily gives every player the same grids that day. Each mode has its own leaderboard." },
+        { q: "Is SYNCRUSH free and does it work on mobile?", a: "SYNCRUSH is completely free, needs no download and runs in your browser on phones, tablets and computers. It is designed for portrait play: swipe, drag or tap on a touch screen, or use the keyboard on a computer. Sign in with a free Ragequit Arcade profile to put your best score on the leaderboard." },
+        { q: "Can I challenge a friend?", a: "Yes. At the end of a run, tap the challenge button to share a link. Your friend plays exactly the same grids in the same mode, with your score shown as the target to beat." },
       ]
     }
   },

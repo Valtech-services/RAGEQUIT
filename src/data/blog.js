@@ -459,6 +459,20 @@ export const posts = [
       metaDescription: 'Behind the scenes of Ragequit Arcade: where game ideas come from, mobile-first design, private testing, launch with a guide in 14 languages, and updates after launch.',
     },
   },
+  {
+    slug: 'syncrush-tips',
+    game: 'syncrush',
+    category: 'guides',
+    title: "SYNCRUSH Tips: How to Sync Every Grid and Score PERFECTs",
+    date: '2026-12-04',
+    author: 'Ragequit Arcade',
+    excerpt: "SYNCRUSH looks like simple addition, but every move counts. Learn how to read the colors, plan your route backwards, hit the PAR for PERFECT combos, survive OVERLOAD grids and use UNDO, HINT, FREEZE and RESET at the right time.",
+    image: '/blog/syncrush-tips.jpg',
+    seo: {
+      title: "SYNCRUSH Tips: Sync Every Grid, Score PERFECTs | Ragequit Arcade",
+      metaDescription: "A tips guide for SYNCRUSH, the free neon number puzzle: read the core colors, plan your route, hit the PAR for combos and survive OVERLOAD grids.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.
