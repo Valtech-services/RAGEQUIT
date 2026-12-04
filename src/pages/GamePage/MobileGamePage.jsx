@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useGames } from '../../data/localized'
+import { useGames, useGameContent } from '../../data/localized'
 import { useParams } from 'react-router-dom'
 import { Link } from '../../i18n/locale'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import { watchVisibleViewport } from '../../lib/visibleViewport'
 import { relatedGames } from '../../data/gameLists'
 
 export default function MobileGamePage() {
+  useGameContent() // A-063 : description complète, commandes et FAQ
   const games = useGames()
   const { t } = useTranslation()
   const { id } = useParams()

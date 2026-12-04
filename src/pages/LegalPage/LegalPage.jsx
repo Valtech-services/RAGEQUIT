@@ -70,6 +70,15 @@ function ContactForm({ user }) {
   )
 }
 
+/* A-068 : adresses e-mail des textes légaux cliquables (toutes langues). */
+const EMAIL_RE = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g
+function withMailLinks(text) {
+  if (typeof text !== 'string' || !text.includes('@')) return text
+  return text.split(EMAIL_RE).map((part, i) =>
+    i % 2 === 1 ? <a key={i} href={`mailto:${part}`}>{part}</a> : part
+  )
+}
+
 export default function LegalPage() {
   const { t, i18n } = useTranslation()
   const { page } = useParams()
@@ -97,9 +106,9 @@ export default function LegalPage() {
             {content.sections.map((section, i) => (
               <div key={i} className="legal__section">
                 {section.heading && <h2 className="legal__section-heading">{section.heading}</h2>}
-                {section.paragraphs?.map((p, j) => <p key={j} className="legal__paragraph">{p}</p>)}
+                {section.paragraphs?.map((p, j) => <p key={j} className="legal__paragraph">{withMailLinks(p)}</p>)}
                 {section.list && (
-                  <ul className="legal__list">{section.list.map((item, k) => <li key={k}>{item}</li>)}</ul>
+                  <ul className="legal__list">{section.list.map((item, k) => <li key={k}>{withMailLinks(item)}</li>)}</ul>
                 )}
               </div>
             ))}
@@ -109,7 +118,7 @@ export default function LegalPage() {
                 {content.faq.map((item, i) => (
                   <div key={i} className="legal__faq-item">
                     <h3 className="legal__faq-q">{item.q}</h3>
-                    <p className="legal__faq-a">{item.a}</p>
+                    <p className="legal__faq-a">{withMailLinks(item.a)}</p>
                   </div>
                 ))}
               </div>

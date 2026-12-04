@@ -10,7 +10,7 @@
    ===================================================================== */
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { useSiteSeo } from '../data/localized'
+import { useSiteSeo, useContentVersion } from '../data/localized'
 import { pageHead, structuredDataJson } from '../seo/pageHead'
 
 const BRAND = 'Ragequit Arcade'
@@ -43,6 +43,8 @@ export default function usePageTitle(fallbackTitle, fallbackDescription, { noind
   // Abonnement au chargement des traductions : le titre se met à jour
   // dès que la langue de la page est disponible.
   const siteSeo = useSiteSeo()
+  // A-063 : JSON-LD recalculé quand le texte complet des jeux arrive (FAQ).
+  const contentVersion = useContentVersion()
 
   useEffect(() => {
     const h = pageHead(pathname)
@@ -58,5 +60,5 @@ export default function usePageTitle(fallbackTitle, fallbackDescription, { noind
     setMeta('description', description)
     setMeta('robots', noindex || !h.matched ? 'noindex, follow' : null)
     setJsonLd(h.matched ? structuredDataJson(pathname) : null)
-  }, [pathname, siteSeo, fallbackTitle, fallbackDescription, noindex])
+  }, [pathname, siteSeo, contentVersion, fallbackTitle, fallbackDescription, noindex])
 }

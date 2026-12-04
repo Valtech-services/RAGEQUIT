@@ -1,13 +1,19 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+// A-034 : polices hébergées sur le site (OFL), sans Google Fonts.
+import '@fontsource-variable/inter'
+import '@fontsource-variable/unbounded'
+import '@fontsource/bebas-neue'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/700.css'
 import './styles/tokens.css'
 import './styles/animations.css'
 import './styles/global.css'
 import './styles/season.css'
 import i18n, { firstVisit } from './i18n/i18n'
 import { CONTENT_LANGS, langFromPath, withLang } from './i18n/locale'
-import { loadTranslations } from './data/localized'
+import { loadTranslations, loadGameContent } from './data/localized'
 import { loadPostContent } from './data/postContentI18n'
 import { AuthProvider } from './context/AuthContext'
 import { initGA } from './lib/analytics-ga'
@@ -49,6 +55,8 @@ Promise.allSettled([
   loadTranslations(langFromPath(window.location.pathname)),
   // A-038 : texte de l'article traduit, seulement si on arrive sur un article.
   /\/blog\/[^/]+/.test(window.location.pathname) ? loadPostContent(langFromPath(window.location.pathname)) : null,
+  // A-063 : texte complet des jeux, seulement si on arrive sur une fiche de jeu.
+  /\/game\/[^/]+/.test(window.location.pathname) ? loadGameContent() : null,
   i18n.loadLanguages([langFromPath(window.location.pathname), (i18n.language || 'en').slice(0, 2)]),
   preloadPage(window.location.pathname),
 ]).finally(() => {
