@@ -166,7 +166,12 @@ export default function Navbar({ title, inGrid = false }) {
             </svg>
             {/* A-067 : série en cours visible sans ouvrir le profil (2 jours et plus) */}
             {mounted && streakNow >= 2 && (
-              <span className="navbar__streak" aria-label={t('profile.dayStreak') + ' ' + streakNow}>{streakNow}</span>
+              <span className="navbar__streak" aria-label={t('profile.dayStreak') + ' ' + streakNow}>
+                <svg className="navbar__streak-flame" viewBox="0 0 24 24" width="9" height="9" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2c1 3 4 5 5 8.5 1 3.6-.6 7.5-5 9.5-4.4-2-6-5.6-5-9 .5-1.6 1.6-2.8 2.2-4.2.5 1.3.4 2.5 1.2 3.4C10.6 7.6 11.2 4.6 12 2z" />
+                </svg>
+                {streakNow}
+              </span>
             )}
           </button>
           <button className="navbar__btn" aria-label="Search"

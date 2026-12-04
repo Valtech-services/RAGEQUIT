@@ -140,7 +140,15 @@ async function main() {
   // Miniatures légères (A-001) : chaque jeu doit avoir ses variantes WebP.
   const thumbs = new Set()
   for (const u of urls) { const m = u.match(/^\/game\/([\w-]+)$/); if (m) thumbs.add(m[1]) }
-  const noVariant = [...thumbs].filter(id => !fs.existsSync(path.join(dist, 'thumbnails', 'w640', id + '.webp')))
+  // Nom de fichier de la miniature lu dans la page prérendue (og:image) : il peut différer de l'id du jeu.
+  const thumbName = (id) => {
+    try {
+      const html = fs.readFileSync(path.join(dist, 'game', id, 'index.html'), 'utf8')
+      const m = html.match(/\/thumbnails\/([\w-]+)\.(?:jpe?g|png|webp)"/)
+      return m ? m[1] : id
+    } catch (e) { return id }
+  }
+  const noVariant = [...thumbs].filter(id => !fs.existsSync(path.join(dist, 'thumbnails', 'w640', thumbName(id) + '.webp')))
   if (noVariant.length) console.warn('[prerender] miniatures WebP manquantes (lancer python3 scripts/optimize-images.py) : ' + noVariant.join(', '))
   else console.log('[prerender] miniatures WebP : complètes')
 
