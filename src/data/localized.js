@@ -35,6 +35,33 @@ export function loadTranslations(lang) {
     .catch(() => { delete pending[lang] }))
 }
 
+/* A-063 : au build navigateur, games.js est allégé (description courte, sans
+   controls ni FAQ, champ _light). Le texte complet des jeux est un fichier à
+   part, chargé sur les fiches de jeu (avant le premier rendu si on arrive sur
+   une fiche, sinon à la navigation). Au prérendu, games.js est déjà complet. */
+let fullGames = baseGames.some(g => g._light) ? null : baseGames
+let fullPending = null
+export function loadGameContent() {
+  if (fullGames) return Promise.resolve()
+  return fullPending || (fullPending = import('./games.js?full')
+    .then(m => {
+      fullGames = m.games
+      for (const k of Object.keys(cache)) if (k[0] === 'g') delete cache[k]
+      version++
+      listeners.forEach(fn => fn())
+    })
+    .catch(() => { fullPending = null }))
+}
+/* Numéro de version du contenu (traductions, texte complet des jeux). */
+export const useContentVersion = () => useSyncExternalStore(subscribe, getVersion, getVersion)
+
+/* À appeler par les pages de jeu : déclenche le chargement du texte complet. */
+export function useGameContent() {
+  useSyncExternalStore(subscribe, getVersion, getVersion)
+  if (!fullGames) loadGameContent()
+  return !!fullGames
+}
+
 function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) }
 const getVersion = () => version
 
@@ -78,7 +105,7 @@ function localizePost(p, lang) {
 const cache = {}
 function cached(key, fn) { return cache[key] || (cache[key] = fn()) }
 
-export const getGames = (lang = 'en') => cached('g' + lang, () => baseGames.map(g => localizeGame(g, lang)))
+export const getGames = (lang = 'en') => cached('g' + lang, () => (fullGames || baseGames).map(g => localizeGame(g, lang)))
 export const getCategories = (lang = 'en') => cached('c' + lang, () => baseCategories.map(c => localizeCategory(c, lang)))
 export const getPosts = (lang = 'en') => cached('p' + lang, () => basePosts.map(p => localizePost(p, lang)))
 export const getPost = (slug, lang = 'en') => getPosts(lang).find(p => p.slug === slug) || null

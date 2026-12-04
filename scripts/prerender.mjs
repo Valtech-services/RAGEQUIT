@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { JSDOM } from 'jsdom'
+import crypto from 'node:crypto'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -59,6 +60,14 @@ function buildHead(template, url, h, siteUrl, season) {
   return html.replace('</head>', `    ${tags}\n  </head>`)
 }
 
+/* A-064 : empreinte insensible à l'ordre (l'accueil mélange ses vignettes à
+   chaque rendu) : mots du texte et liens/images triés. */
+function contentHash(h, appHtml) {
+  const words = appHtml.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).sort()
+  const refs = (appHtml.match(/(?:href|src)="[^"]*"/g) || []).sort()
+  return crypto.createHash('sha1').update([h.title, h.description, words.join(' '), refs.join(' ')].join('\n')).digest('hex').slice(0, 16)
+}
+
 async function main() {
   const templatePath = path.join(dist, 'index.html')
   const template = fs.readFileSync(templatePath, 'utf8')
@@ -74,11 +83,18 @@ async function main() {
   const urls = routes()
   let ok = 0
   const failed = []
+  const sitemapEntries = []
   for (const url of urls) {
     try {
       const appHtml = render(url)
       if (!appHtml || appHtml.length < 200) throw new Error('rendu vide')
-      const page = buildHead(template, url, head(url), SITE_URL, SEASON_THEME)
+      const h = head(url)
+      // A-064 : empreinte du contenu de la page (titre, description, texte rendu)
+      // pour dater chaque URL du sitemap à sa dernière vraie modification.
+      if (!(h.robots || '').includes('noindex')) {
+        sitemapEntries.push({ url, hash: contentHash(h, appHtml) })
+      }
+      const page = buildHead(template, url, h, SITE_URL, SEASON_THEME)
         .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
       const out = url === '/' ? templatePath : path.join(dist, url.slice(1), 'index.html')
       fs.mkdirSync(path.dirname(out), { recursive: true })
@@ -128,20 +144,57 @@ async function main() {
   if (noVariant.length) console.warn('[prerender] miniatures WebP manquantes (lancer python3 scripts/optimize-images.py) : ' + noVariant.join(', '))
   else console.log('[prerender] miniatures WebP : complètes')
 
-  // Sitemap : toute URL prérendue absente de sitemap.xml y est ajoutée
-  // automatiquement (date du jour), pour qu'aucun jeu ni article ne soit oublié.
-  const smPath = path.join(dist, 'sitemap.xml')
-  if (fs.existsSync(smPath)) {
-    let sm = fs.readFileSync(smPath, 'utf8')
-    const today = new Date().toISOString().slice(0, 10)
-    const missing = urls.filter(u => !sm.includes(`<loc>${SITE_URL}${u === '/' ? '/' : u}</loc>`))
-    if (missing.length) {
-      const add = missing.map(u => `  <url>\n    <loc>${SITE_URL}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.startsWith('/game/') ? 'weekly' : 'monthly'}</changefreq>\n    <priority>${u.startsWith('/game/') ? '0.9' : '0.6'}</priority>\n  </url>\n`).join('')
-      sm = sm.replace('</urlset>', add + '</urlset>')
-      fs.writeFileSync(smPath, sm)
-      console.log('[prerender] sitemap : ajout automatique de ' + missing.join(', '))
+  // A-064 : sitemap généré entièrement ici, une entrée par page prérendue
+  // indexable (toutes langues). lastmod = date à laquelle le contenu de la page
+  // a changé pour la dernière fois : scripts/sitemap-dates.json garde
+  // l'empreinte et la date de chaque URL (fichier mis à jour par chaque build
+  // et commité avec la PR ; sur Vercel il sert de référence).
+  try {
+    const datesPath = path.join(root, 'scripts', 'sitemap-dates.json')
+    let known = {}
+    try { known = JSON.parse(fs.readFileSync(datesPath, 'utf8')) } catch (e) { /* premier build */ }
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date())
+    const next = {}
+    let changed = 0
+    for (const { url, hash } of sitemapEntries) {
+      const prev = known[url]
+      if (prev && prev[0] === hash) next[url] = prev
+      else { next[url] = [hash, today]; changed++ }
     }
+    const sorted = Object.fromEntries(Object.keys(next).sort().map(k => [k, next[k]]))
+    try { fs.writeFileSync(datesPath, JSON.stringify(sorted, null, 0).replace(/\],"/g, '],\n"') + '\n') } catch (e) { /* dépôt en lecture seule */ }
+    const body = Object.keys(sorted).map(u => `  <url>\n    <loc>${SITE_URL}${u}</loc>\n    <lastmod>${sorted[u][1]}</lastmod>\n  </url>`).join('\n')
+    fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`)
+    console.log(`[prerender] sitemap : ${sitemapEntries.length} URL (${changed} datées du ${today})`)
+  } catch (e) {
+    failed.push('sitemap : ' + (e && e.message))
   }
+
+  // A-069 : /llms.txt, résumé du site pour les moteurs de réponse IA
+  // (format llmstxt.org) : jeux, guides et pages utiles en anglais, avec liens.
+  try {
+    const en = sitemapEntries.map(e => e.url).filter(u => !CONTENT_LANGS.some(l => u === '/' + l || u.startsWith('/' + l + '/')))
+    const line = u => { const h = head(u); const t = h.title.replace(/\s*[|\u2014-]\s*Ragequit Arcade\s*$/i, ''); return `- [${t}](${SITE_URL}${u}): ${h.description}` }
+    const pick = re => en.filter(u => re.test(u)).map(line).join('\n')
+    const home = head('/')
+    const txt = [
+      '# Ragequit Arcade',
+      '',
+      `> ${home.description}`,
+      '',
+      'Free HTML5 games made in-house by Ragequit Arcade, playable in the browser on phones, tablets and computers, with no download. Every game has a detailed page (rules, controls, FAQ) and most have a strategy guide on the blog. The site is available in ' + (CONTENT_LANGS.length + 1) + ' languages (English at the root, other languages under /fr/, /de/, /ja/...).',
+      '',
+      '## Games', '', pick(/^\/game\//), '',
+      '## Strategy guides and articles', '', pick(/^\/blog\/./), '',
+      '## Categories', '', pick(/^\/category\//), '',
+      '## About', '', pick(/^\/(leaderboard|legal\/(about|contact))$/), '',
+    ].join('\n')
+    fs.writeFileSync(path.join(dist, 'llms.txt'), txt)
+    console.log('[prerender] llms.txt écrit')
+  } catch (e) {
+    failed.push('llms.txt : ' + (e && e.message))
+  }
+
   failed.forEach(f => console.warn('[prerender] échec ' + f))
   // Échec du build si trop de pages ratent : Vercel garde alors la
   // version précédente en ligne au lieu de publier un site sans contenu.

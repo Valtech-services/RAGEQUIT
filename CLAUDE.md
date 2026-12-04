@@ -19,7 +19,7 @@ Les règles de ce fichier sont des repères, pas des carcans. Pour chaque jeu, c
 - Une branche par jeu : `claude/jeu-<id>`, puis une Pull Request vers `main`.
 - Chaque jeu passe par deux Pull Requests :
   1. **PR de test** : le jeu va uniquement dans `src/data/testGames.js` (page admin, onglet « Jeux à tester », ex-« Test des jeux »). Invisible sur le site public. Claude fusionne ; Laurent teste dans l'admin et donne ses retours.
-  2. **PR de publication** : seulement quand Laurent écrit que le jeu est validé. Le jeu passe de `testGames.js` à `games.js`, avec blog et sitemap.
+  2. **PR de publication** : seulement quand Laurent écrit que le jeu est validé. Le jeu passe de `testGames.js` à `games.js`, avec son article de blog (le sitemap est généré par le build).
 - Les retours de Laurent sur un jeu en test se corrigent par de nouvelles PR de test, jusqu'à validation.
 
 ### Fusion automatique
@@ -36,6 +36,9 @@ Les règles de ce fichier sont des repères, pas des carcans. Pour chaque jeu, c
 - Titre, description, versions linguistiques et données structurées JSON-LD (VideoGame, FAQPage, BreadcrumbList, BlogPosting...) de chaque URL viennent de `src/seo/pageHead.js`, utilisé à la fois par le prérendu et par le navigateur (`usePageTitle`) : ne pas fixer de titre ailleurs. Une seule balise H1 par page.
 - Toute URL inconnue affiche `NotFoundPage` ; le build écrit `dist/404.html`, que Vercel sert avec le statut 404 (seul `/admin` est réécrit vers `200.html` dans `vercel.json`). Une nouvelle route publique doit donc être prérendue (ajoutée à `routes()` de `src/entry-server.jsx`).
 - Pas de mode sombre : le site garde ses couleurs en toutes circonstances (A-025 refusé par Laurent le 2026-11-30, le site perdait son identité).
+- Le build écrit aussi `dist/sitemap.xml` (A-064 : une URL par page indexable, `lastmod` = date du dernier changement de son contenu, mémorisée dans `scripts/sitemap-dates.json`, à committer après chaque build) et `dist/llms.txt` (A-069). Ne pas recréer `public/sitemap.xml`.
+- `games.js` reste la source unique des jeux ; au build navigateur, le plugin `scripts/vite-games-light.mjs` en retire le texte long (description complète, `controls`, FAQ), chargé seulement sur les fiches de jeu (A-063). Rien ne change pour écrire une entrée.
+- Polices hébergées sur le site (paquets `@fontsource`, importés dans `src/main.jsx`) : aucun appel à Google Fonts. Titres H1 en Unbounded 800 (`--font-h1`, A-034).
 - Après chaque build, vérifier la ligne `[prerender] N/N pages prérendues` (une page par URL et par langue). Le build échoue si plus de 20 % des pages ratent.
 - Les liens internes passent par `Link`, `NavLink` et `useNavigate` de `src/i18n/locale.jsx` (pas ceux de `react-router-dom`) pour garder le préfixe de langue ; les données de contenu passent par les hooks de `src/data/localized.js` (`useGames`, `useCategories`, `usePosts`, `useSiteSeo`).
 
@@ -62,11 +65,10 @@ Les règles de ce fichier sont des repères, pas des carcans. Pour chaque jeu, c
 9. PR de publication (après validation), intégration site :
    - `src/data/games.js` : nouvelle entrée à la fin du tableau `games`, même format que `city-runner` (description de 400 mots minimum, `tags`, `controls`, `author: 'Ragequit Arcade'`, `isNew: true` avec `addedAt: 'AAAA-MM-JJ'` (date de mise en ligne : le badge NEW disparaît seul après 7 jours), `modes`, `defaultMode`, `seo` avec `title`, `metaDescription` et 8 questions de FAQ minimum).
    - `src/data/blog.js` : article guide `<id>-tips` (même format que `city-runner-tips` : titre, extrait, image, date, seo), et son texte (blocs `p`, `h2`, `ul`) dans `src/data/blogContent.js` sous la clé du slug (séparé pour alléger le script principal, A-019), avec le champ `game: '<id>'` : il crée les liens entre la fiche du jeu et son guide (carte « Strategy guide » sur la fiche, cartes « Play » en haut et en bas de l'article). Un article éditorial (`category: 'about'`, sans `game`) liste les jeux qu'il cite dans `games: ['id', ...]` : ils s'affichent en bas de l'article.
-   - `public/sitemap.xml` : URLs `/game/<id>` et `/blog/<id>-tips` avec `lastmod` du jour. (filet de sécurité : le build ajoute automatiquement toute page prérendue absente du sitemap).
+   - Sitemap : rien à écrire. Le build génère `dist/sitemap.xml` (toutes les pages et langues) et met à jour `scripts/sitemap-dates.json` (date de dernière modification de chaque URL) : committer ce fichier avec la PR.
    - Mettre à jour le texte de la catégorie concernée dans `categories` si le jeu y devient marquant.
    - Image de blog `public/blog/<id>-tips.jpg` (16:9), capture Playwright.
    - **Traductions obligatoires** (voir « Site multilingue ») : pour chaque langue de `CONTENT_LANGS` (`src/i18n/locale.jsx`), ajouter la traduction complète du jeu dans `src/data/i18n/<lang>/games-*.js` (dernier fichier, ou nouveau fichier `games-N.js` importé dans `games.js`) et de l'article dans `src/data/i18n/<lang>/posts-*.js` (idem avec `posts.js`). Mettre à jour aussi `siteSeo.gameSelection` dans `src/data/i18n/<lang>/site.js` et la catégorie dans `categories.js` si on les modifie en anglais.
-   - `public/sitemap.xml` : ajouter aussi `/<lang>/game/<id>` et `/<lang>/blog/<id>-tips` pour chaque langue.
    - Retirer l'entrée du jeu de `src/data/testGames.js` (ses `extras` disparaissent avec elle de l'onglet « Prompts et PR »).
 10. Lancer `npm install && npm run build` pour vérifier que le site compile (avant chaque PR, test ou publication). Ne jamais committer `package-lock.json` (annuler avec `git checkout package-lock.json`).
 11. Mettre à jour `backlog.md` : passer le jeu en `publié (PR #n)`, puis ajouter 2 ou 3 nouveaux candidats vérifiés (licence + intérêt) en fin de liste, avec la description du jeu d'origine, en gardant l'alternance 2D / 3D.

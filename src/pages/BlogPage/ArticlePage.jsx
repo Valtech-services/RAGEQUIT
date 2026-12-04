@@ -63,21 +63,27 @@ export default function ArticlePage() {
       <article className="blog__article">
         <Link to="/blog" className="blog__back">{t('ui.blog.back')}</Link>
 
-        <h1 className="blog__article-title">{post.title}</h1>
-        <div className="blog__article-meta">
-          <span>{post.author || 'Ragequit Arcade'}</span>
-          {post.date && <span> · {new Date(post.date).toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' })}</span>}
-        </div>
-
-        {post.image && (
-          <div className="blog__article-hero">
-            <img {...blogImg(post.image, '(max-width: 767px) 92vw, 760px')} alt={post.title} />
+        {/* A-062 : sur ordinateur, titre à gauche et image à droite pour que le texte
+            commence dans le premier écran ; colonne de lecture de 760 px. */}
+        <header className={`blog__article-head${post.image ? '' : ' blog__article-head--noimg'}`}>
+          <div className="blog__article-headtext">
+            <h1 className="blog__article-title">{post.title}</h1>
+            <div className="blog__article-meta">
+              <span>{post.author || 'Ragequit Arcade'}</span>
+              {post.date && <span> · {new Date(post.date).toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' })}</span>}
+            </div>
           </div>
-        )}
+          {post.image && (
+            <div className="blog__article-hero">
+              <img {...blogImg(post.image, '(max-width: 899px) 92vw, 400px')} alt={post.title} />
+            </div>
+          )}
+        </header>
 
         {game && <PlayCard game={game} where="top" t={t} />}
 
         <div className="blog__article-body">
+          {post.excerpt && <p className="blog__lede">{post.excerpt}</p>}
           {getPostContent(post.slug, lang).map((block, i) => {
             if (block.type === 'h2') return <h2 key={i} className="blog__h2">{block.text}</h2>
             if (block.type === 'ul') return (

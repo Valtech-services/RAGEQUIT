@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import './Navbar.css'
 import { track } from '../../lib/analytics'
 import { thumbImg } from '../../lib/thumb'
+import { currentStreak } from '../../lib/playerProgress'
+import ProfileExtras, { DailyChallengeCard, StreakHint } from './ProfileExtras'
 
 function getBadge(gamesPlayed = 0) {
   if (gamesPlayed >= 50) return { label: 'Rage Master', color: '#ff00ff' }
@@ -135,6 +137,7 @@ export default function Navbar({ title, inGrid = false }) {
   }
 
   const badge        = getBadge(profile?.games_played)
+  const streakNow    = user ? currentStreak(profile) : 0
   const favoriteGame = games.find(g => g.id === profile?.favorite_game_id)
 
   return (
@@ -161,6 +164,10 @@ export default function Navbar({ title, inGrid = false }) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
             </svg>
+            {/* A-067 : série en cours visible sans ouvrir le profil (2 jours et plus) */}
+            {mounted && streakNow >= 2 && (
+              <span className="navbar__streak" aria-label={t('profile.dayStreak') + ' ' + streakNow}>{streakNow}</span>
+            )}
           </button>
           <button className="navbar__btn" aria-label="Search"
             onClick={() => { setSearchOpen(true); setProfileOpen(false); track('navbar_search_open') }}>
@@ -331,7 +338,7 @@ export default function Navbar({ title, inGrid = false }) {
                         <span className="nb-drawer__stat-label">{t('profile.gamesPlayed')}</span>
                       </div>
                       <div className="nb-drawer__stat">
-                        <span className="nb-drawer__stat-value">🔥 {profile?.streak_days ?? 0}</span>
+                        <span className="nb-drawer__stat-value">🔥 {currentStreak(profile)}</span>
                         <span className="nb-drawer__stat-label">{t('profile.dayStreak')}</span>
                       </div>
                       <div className="nb-drawer__stat">
@@ -339,6 +346,9 @@ export default function Navbar({ title, inGrid = false }) {
                         <span className="nb-drawer__stat-label">{t('profile.memberSince')}</span>
                       </div>
                     </div>
+                    {/* A-067 : défi du jour et badges (la série ci-dessus existait déjà) */}
+                    <StreakHint profile={profile} />
+                    <ProfileExtras user={user} profile={profile} games={games} onNavigate={() => setProfileOpen(false)} />
                     {favoriteGame ? (
                       <div className="nb-drawer__favorite">
                         <span className="nb-drawer__favorite-label">{t('profile.favoriteGame')}</span>
@@ -370,6 +380,9 @@ export default function Navbar({ title, inGrid = false }) {
                 )
               ) : (
                 <>
+                  {/* A-067 : défi du jour aussi pour les visiteurs, avec l'intérêt du compte */}
+                  <DailyChallengeCard games={games} onNavigate={() => setProfileOpen(false)} />
+                  <p className="nb-streak-hint nb-streak-hint--guest">{t('profile.guestPitch')}</p>
                   <div className="nb-drawer__tabs">
                     <button className={`nb-drawer__tab ${authTab === 'signup' ? 'nb-drawer__tab--active' : ''}`}
                       onClick={() => { setAuthTab('signup'); setAuthError(''); setAuthNotice('') }}>

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { nextStreak } from '../lib/playerProgress'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -74,18 +75,12 @@ export function AuthProvider({ children }) {
     return { data, error }
   }
 
-  /* Incrémente le compteur de parties + met à jour le streak */
+  /* Incrémente le compteur de parties + met à jour la série de jours */
   async function recordPlay(gameId) {
     if (!user || !profile) return
     const now = new Date()
-    const last = profile.last_played_at ? new Date(profile.last_played_at) : null
-    const isNewDay = !last || now.toDateString() !== last.toDateString()
-    const isConsecutive = last &&
-      (now - last) < 1000 * 60 * 60 * 48   // moins de 48h entre les sessions
-
-    const newStreak = isNewDay
-      ? (isConsecutive ? (profile.streak_days || 0) + 1 : 1)
-      : (profile.streak_days || 0)
+    // A-067 : série calculée en jours du calendrier (hier = +1, plus ancien = 1)
+    const newStreak = nextStreak(profile, now)
 
     await updateProfile({
       games_played:   (profile.games_played || 0) + 1,
