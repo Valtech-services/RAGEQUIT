@@ -47,19 +47,16 @@ button { font-family: var(--font); cursor: pointer; border: 0; color: inherit; }
 .iconBtn:active { transform: scale(.88); }
 .iconBtn svg { width: 20px; height: 20px; }
 
-#powers { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(24px + var(--safe-bottom)); display: flex; align-items: flex-end; gap: 14px; pointer-events: auto; }
-.pw { position: relative; width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(40,46,100,.95), rgba(10,12,34,.95)); box-shadow: inset 0 0 0 2px var(--c, var(--mint)), 0 0 16px -2px var(--c, var(--mint)); display: grid; place-items: center; transition: transform .12s ease, opacity .2s ease, filter .2s ease; }
-.pw svg { width: 26px; height: 26px; }
-.pw.big { width: 76px; height: 76px; margin-bottom: 8px; }
-.pw.big svg { width: 32px; height: 32px; }
-.pw.small { width: 50px; height: 50px; }
-.pw.small svg { width: 21px; height: 21px; }
+/* Powers: one clean row of equal buttons, placed by layoutBoard() right under the grid */
+#powers { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; align-items: flex-start; gap: 16px; pointer-events: auto; }
+.pw { position: relative; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(40,46,100,.95), rgba(10,12,34,.95)); box-shadow: inset 0 0 0 2px var(--c, var(--mint)), 0 0 16px -2px var(--c, var(--mint)); display: grid; place-items: center; transition: transform .12s ease, opacity .2s ease, filter .2s ease; }
+.pw svg { width: 20px; height: 20px; }
 .pw:active { transform: scale(.86); }
 .pw.off { opacity: .38; filter: grayscale(.7); }
 .pw.pop { animation: pwPop .35s cubic-bezier(.3,1.8,.5,1); }
 @keyframes pwPop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
-.pw .cnt { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--c, var(--mint)); color: #071018; font-size: 12px; font-weight: 900; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
-.pw .lbl { position: absolute; bottom: -17px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: rgba(238,243,255,.7); white-space: nowrap; }
+.pw .cnt { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--c, var(--mint)); color: #071018; font-size: 10px; font-weight: 900; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.pw .lbl { position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 800; letter-spacing: 1.2px; color: rgba(238,243,255,.7); white-space: nowrap; }
 .pw .cnt.ad { background: var(--sun); font-size: 10px; }
 
 #banner { position: fixed; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; pointer-events: none; opacity: 0; }
@@ -136,8 +133,8 @@ h2 { margin: 0 0 8px; font-size: 30px; font-weight: 900; letter-spacing: 2px; fo
   #logo img, .btn.pulse { animation: none; }
 }
 @media (min-width: 700px) and (min-height: 600px) {
-  .pw { width: 68px; height: 68px; }
-  .pw.big { width: 84px; height: 84px; }
+  .pw { width: 52px; height: 52px; }
+  .pw svg { width: 22px; height: 22px; }
 }
 </style>
 </head>
@@ -155,9 +152,9 @@ h2 { margin: 0 0 8px; font-size: 30px; font-weight: 900; letter-spacing: 2px; fo
     <button class="iconBtn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#eef3ff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
   </div>
   <div id="powers">
-    <button class="pw small" id="resetBtn" style="--c:#b9a6ff" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="#e4dcff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg><span class="lbl">RESET</span></button>
+    <button class="pw" id="resetBtn" style="--c:#b9a6ff" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="#e4dcff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg><span class="lbl">RESET</span></button>
     <button class="pw" id="undoBtn" style="--c:#3dffb5" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="#3dffb5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="cnt" id="undoCnt">3</span><span class="lbl">UNDO</span></button>
-    <button class="pw big" id="hintBtn" style="--c:#ffd23f" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><span class="cnt" id="hintCnt" style="background:#ffd23f">2</span><span class="lbl">HINT</span></button>
+    <button class="pw" id="hintBtn" style="--c:#ffd23f" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><span class="cnt" id="hintCnt" style="background:#ffd23f">2</span><span class="lbl">HINT</span></button>
     <button class="pw" id="freezeBtn" style="--c:#9fe9ff" aria-label="Freeze"><svg viewBox="0 0 24 24" fill="none" stroke="#9fe9ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/></svg><span class="cnt" id="freezeCnt" style="background:#9fe9ff">1</span><span class="lbl">FREEZE</span></button>
   </div>
 </div>
@@ -357,7 +354,8 @@ function layoutBoard() {
   }
   // HUD band, then the target dial, then the grid; the group is centred in the free space
   const hudB = SAFE.t + 66;
-  const botLim = H - SAFE.b - (playing ? 128 : 40);
+  const ROW = playing ? 74 + 52 : 0; // powers row (buttons + labels) right under the grid, then the caption line
+  const botLim = H - SAFE.b - 24 - ROW;
   INFO.r = clamp(Math.min(W, H) * 0.105, 34, 50);
   const infoH = INFO.r * 2 + 20;
   const size = Math.max(150, Math.min(W - 20 - SAFE.l - SAFE.r, botLim - hudB - infoH - 12, 560));
@@ -368,6 +366,8 @@ function layoutBoard() {
   const y0 = hudB + Math.max(0, (botLim - hudB - infoH - size - 40) * 0.42);
   INFO.y = y0 + infoH / 2;
   BOARD.y = y0 + infoH;
+  const pw = document.getElementById('powers');
+  if (pw) pw.style.top = Math.round(BOARD.y + size + 14) + 'px';
 }
 function cellRect(i) {
   const n = BOARD.n, cx = i % n, cy = (i / n) | 0;
@@ -1240,7 +1240,7 @@ function drawCaption(t) {
     const it = INTRO[G.intro.type]; title = 'NEW CORE: ' + it.name; text = it.text; col = it.col;
   } else return;
   const fade = G.intro && !(G.tuto && G.lvl === 1) ? Math.min(1, G.intro.t * 2) : 1;
-  const y = BOARD.y + BOARD.size + 30, w = Math.min(BOARD.size, 420), x = W / 2 - w / 2;
+  const y = BOARD.y + BOARD.size + 14 + 74, w = Math.min(BOARD.size, 420), x = W / 2 - w / 2; // under the powers row
   ctx.save(); ctx.globalAlpha = fade;
   rr(x, y - 4, w, 46, 14); ctx.fillStyle = 'rgba(10,12,36,0.88)'; ctx.fill();
   ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.globalAlpha = fade * (0.55 + 0.25 * Math.sin(t * 4)); ctx.stroke(); ctx.globalAlpha = fade;
