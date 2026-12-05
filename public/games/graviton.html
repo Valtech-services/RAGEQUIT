@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0a0620" />
 <title>GRAVITON</title>
-<meta name="description" content="GRAVITON: run around neon planets where gravity bends under your feet. Grab every star shard before the clock runs out, open the warp gate, stomp and spin through cosmic monsters and outrun the Comet boss." />
+<meta name="description" content="GRAVITON: a black hole is swallowing the galaxy planet by planet. Run around giant planets, jump from world to world, blow up unstable cores and outrun the hole as far as you can." />
 <style>
   :root {
     --safe-top: env(safe-area-inset-top, 0px);
@@ -55,25 +55,17 @@
   #score { font-size: 38px; font-weight: 900; letter-spacing: 1px; font-variant-numeric: tabular-nums; line-height: 1;
     text-shadow: 0 0 14px rgba(255,201,60,.6), 0 2px 0 #1a0b48; transition: transform .12s; }
   #score.bump { transform: scale(1.14); }
-  #combo { margin-top: 2px; font-size: 15px; font-weight: 900; color: var(--rose); letter-spacing: 2px; height: 18px; opacity: 0; transition: opacity .2s, transform .2s;
-    text-shadow: 0 0 10px rgba(255,77,157,.85); font-variant-numeric: tabular-nums; }
-  #combo.on { opacity: 1; }
-  #timeBox { position: absolute; top: calc(68px + var(--safe-top)); left: 50%; transform: translateX(-50%); width: min(230px, 58vw); }
-  #timeLbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
-  #timeLbl b { color: var(--star); }
-  #timeBar { margin-top: 4px; height: 7px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; box-shadow: 0 0 0 1px rgba(75,59,255,.45) inset; }
-  #timeFill { height: 100%; width: 100%; border-radius: 6px; background: linear-gradient(90deg, #36d6ff, #ffc93c); box-shadow: 0 0 10px rgba(255,201,60,.7); transition: width .15s linear; }
-  #timeBox.low #timeFill { background: linear-gradient(90deg, #ff3b4f, #ff4d9d); animation: lowBar .5s ease-in-out infinite; }
-  #timeBox.low #timeTxt { color: #ff8a9a; }
+  #score small { font-size: 15px; font-weight: 900; letter-spacing: 2px; margin-left: 5px; color: var(--dim); text-shadow: none; }
+  #gauges { position: absolute; top: calc(52px + var(--safe-top)); left: 50%; transform: translateX(-50%); width: min(210px, 52vw); display: grid; gap: 6px; }
+  .gauge .lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .gauge .lbl b { color: var(--star); }
+  .gauge .bar { margin-top: 3px; height: 7px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; box-shadow: 0 0 0 1px rgba(75,59,255,.45) inset; }
+  #bhFill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #ff8a2a, #ff3b4f); box-shadow: 0 0 10px rgba(255,59,79,.8); transition: width .15s linear; }
+  #bhGauge.near #bhFill { animation: lowBar .5s ease-in-out infinite; }
+  #bhGauge.near .lbl b { color: #ff8a9a; }
+  #boostFill { height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #36d6ff, #ffc93c); box-shadow: 0 0 10px rgba(255,201,60,.7); transition: width .2s; }
+  #boostGauge.ready .lbl b { color: var(--gold); animation: blink .6s infinite; }
   @keyframes lowBar { 50% { filter: brightness(1.6); } }
-  #timePlus { position: absolute; right: -6px; top: -16px; font-size: 13px; font-weight: 900; color: var(--cyan); opacity: 0; text-shadow: 0 0 8px var(--cyan); }
-  #timePlus.go { animation: plusUp .8s ease-out both; }
-  @keyframes plusUp { 0% { opacity: 0; transform: translateY(6px) scale(.6); } 20% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
-  #bossBar { position: absolute; top: calc(98px + var(--safe-top)); left: 50%; transform: translateX(-50%) scaleX(0); width: min(260px, 66vw); transition: transform .35s cubic-bezier(.2,1.4,.4,1); text-align: center; }
-  #bossBar.on { transform: translateX(-50%) scaleX(1); }
-  #bossBar span { font-size: 11px; font-weight: 900; letter-spacing: 3px; color: #ffb3d4; text-shadow: 0 0 8px rgba(255,77,157,.9); }
-  #bossTrack { margin-top: 3px; height: 9px; border-radius: 6px; background: rgba(255,77,157,.15); box-shadow: 0 0 0 1px rgba(255,77,157,.6) inset; overflow: hidden; }
-  #bossFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff4d9d, #ffc93c); box-shadow: 0 0 12px #ff4d9d; transition: width .25s; }
   #rightTop { position: absolute; top: calc(10px + var(--safe-top)); right: calc(10px + var(--safe-right)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: auto; }
   #btnRow { display: flex; gap: 8px; }
   .iconBtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(155,107,255,.5); background: rgba(16,10,44,.72); color: var(--star);
@@ -85,11 +77,11 @@
   #hearts svg.lost { opacity: .22; filter: none; transform: scale(.8); }
   #hearts svg.pop { animation: heartPop .4s ease; }
   @keyframes heartPop { 40% { transform: scale(1.5); } }
-  #powers { position: absolute; top: calc(124px + var(--safe-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+  #powers { position: absolute; top: calc(114px + var(--safe-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
   .pchip { font-size: 11px; font-weight: 900; letter-spacing: 1px; padding: 4px 9px; border-radius: 20px; background: rgba(16,10,44,.8); border: 1px solid currentColor;
     box-shadow: 0 0 10px currentColor; animation: chipIn .25s ease both; font-variant-numeric: tabular-nums; }
   @keyframes chipIn { from { transform: scale(.4); opacity: 0; } }
-  #gateArrow { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; transition: opacity .3s; color: var(--cyan); filter: drop-shadow(0 0 8px var(--cyan)); }
+  #gateArrow { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; opacity: 0; transition: opacity .3s; color: var(--cyan); filter: drop-shadow(0 0 8px var(--cyan)); }
   #gateArrow.on { opacity: 1; }
 
   /* ---------- touch controls ---------- */
@@ -113,6 +105,7 @@
   .act small { position: absolute; bottom: -17px; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; color: var(--star); text-shadow: 0 0 6px #000; }
   #aJump { width: 90px; height: 90px; right: 0; bottom: 6px; color: var(--gold); }
   #aDash { width: 60px; height: 60px; right: 106px; bottom: 4px; color: var(--cyan); }
+  #aDash.boost { color: var(--gold); animation: readyPulse 1s ease-in-out infinite; }
   #aSpin { width: 60px; height: 60px; right: 80px; bottom: 100px; color: var(--rose); }
   #pad.nodash #aDash { display: none; }
   #pad.nodash #aSpin { right: 106px; bottom: 30px; }
@@ -122,7 +115,6 @@
   @media (pointer: fine) { #pad, #stick { display: none; } }
   /* touch: the hint sits under the timer, centered, wrapping, so it never runs under the action buttons */
   @media (pointer: coarse) { #hint { top: calc(158px + var(--safe-top)); bottom: auto; width: min(320px, 86vw); white-space: normal; text-align: center; line-height: 1.5; } }
-  #radar { width: 76px; height: 76px; margin-top: 2px; border-radius: 50%; background: radial-gradient(circle, rgba(16,10,44,.35), rgba(16,10,44,.8)); box-shadow: 0 0 0 1px rgba(155,107,255,.55), 0 0 14px rgba(75,59,255,.35); }
 
   /* ---------- floating texts & banners ---------- */
   #floats { position: fixed; inset: 0; pointer-events: none; z-index: 4; overflow: hidden; }
@@ -174,18 +166,20 @@
   #chal { display: none; margin-bottom: 8px; padding: 9px; border-radius: 12px; border: 1px dashed var(--rose); color: #ffc6df; font-size: 13px; font-weight: 800; }
   #chal.on { display: block; }
   .how { margin-top: 10px; font-size: 11px; color: var(--dim); line-height: 1.5; }
-  #suitRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 6px; border-radius: 14px; background: rgba(16,10,44,.7); border: 1px solid rgba(155,107,255,.4); }
-  .sArrow { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(155,107,255,.18); color: var(--star); display: grid; place-items: center; transition: transform .1s; }
+  .pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; padding: 4px 6px; border-radius: 14px; background: rgba(16,10,44,.7); border: 1px solid rgba(155,107,255,.4); }
+  .sArrow { width: 38px; height: 38px; border-radius: 12px; border: 0; background: rgba(155,107,255,.18); color: var(--star); display: grid; place-items: center; transition: transform .1s; }
   .sArrow:active { transform: scale(.88); }
   .sArrow svg { width: 20px; height: 20px; }
-  #suitMid { flex: 1; text-align: center; }
-  #suitName { font-size: 16px; font-weight: 900; letter-spacing: 3px; color: var(--sc, #ffc93c); text-shadow: 0 0 10px var(--sc, #ffc93c); }
-  #suitInfo { margin-top: 2px; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--dim); font-variant-numeric: tabular-nums; }
-  #suitRow.locked #suitName { color: var(--dim); text-shadow: none; }
+  .pickMid { flex: 1; text-align: center; }
+  .pickName { font-size: 15px; font-weight: 900; letter-spacing: 3px; color: var(--sc, #ffc93c); text-shadow: 0 0 10px var(--sc, #ffc93c); }
+  .pickInfo { margin-top: 1px; font-size: 11px; font-weight: 800; letter-spacing: 1px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .pick.locked .pickName { color: var(--dim); text-shadow: none; }
   .menuOpts { margin-top: 2px; }
   #acct { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--dim); letter-spacing: .5px; }
   #acct.on { display: flex; }
   #bLogin { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--cyan); background: rgba(54,214,255,.12); color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: 1px; }
+  #overMedal { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--dim); min-height: 15px; }
+  #overMedal b { letter-spacing: 2px; }
   #dust { margin: 10px 0 2px; }
   #dustTxt { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: var(--gold); text-shadow: 0 0 8px rgba(255,201,60,.6); }
   #dustTrack { margin: 6px auto 0; width: 80%; height: 6px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; }
@@ -250,9 +244,11 @@
 <div id="floats"></div>
 
 <div id="hud">
-  <div id="scoreBox"><div id="score">0</div><div id="combo">x2 COMBO</div></div>
-  <div id="timeBox"><div id="timeLbl"><b id="shardTxt">SHARDS 0/8</b><span id="timeTxt">0:50</span></div><div id="timeBar"><div id="timeFill"></div></div><div id="timePlus">+3s</div></div>
-  <div id="bossBar"><span>THE COMET</span><div id="bossTrack"><div id="bossFill"></div></div></div>
+  <div id="scoreBox"><div id="score"><span id="distNum">0</span><small>LY</small></div></div>
+  <div id="gauges">
+    <div class="gauge" id="bhGauge"><div class="lbl"><span>BLACK HOLE</span><b id="bhTxt">0 LY</b></div><div class="bar"><div id="bhFill"></div></div></div>
+    <div class="gauge" id="boostGauge"><div class="lbl"><span>BOOST</span><b id="boostTxt">0%</b></div><div class="bar"><div id="boostFill"></div></div></div>
+  </div>
   <div id="powers"></div>
   <svg id="gateArrow" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l7 10h-4v10H9V12H5z"/></svg>
   <div id="rightTop">
@@ -261,20 +257,19 @@
       <button class="iconBtn" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
     </div>
     <div id="hearts"></div>
-    <canvas id="radar" width="76" height="76" aria-hidden="true"></canvas>
   </div>
 </div>
 <div id="hint">STICK TO RUN</div>
 <div id="stick"><div id="knob"></div></div>
 <div id="pad">
   <div class="act" id="aSpin"><div class="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h-4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><small>SPIN</small></div>
-  <div class="act" id="aDash"><div class="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h7M2 12h9M3 16h7"/><path d="M13 6l7 6-7 6z" fill="currentColor"/></svg><small>DASH</small></div>
+  <div class="act" id="aDash"><div class="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h7M2 12h9M3 16h7"/><path d="M13 6l7 6-7 6z" fill="currentColor"/></svg><small id="dashLbl">DASH</small></div>
   <div class="act" id="aJump"><div class="ring"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="M6 11l6-6 6 6"/><path d="M5 21h14"/></svg><small>JUMP</small></div>
 </div>
-<div id="banner"><h2 id="banTitle">SECTOR 1</h2><p id="banSub">COLLECT EVERY SHARD</p><p id="banTip"></p></div>
+<div id="banner"><h2 id="banTitle">RUN!</h2><p id="banSub"></p><p id="banTip"></p></div>
 <div id="toast"></div>
 
-<div class="ov" id="loading"><h1>GRAVITON</h1><div id="loadOrbit"><i></i><b></b></div><div id="loadTrack"><div id="loadFill"></div></div><div id="loadTxt">BENDING GRAVITY</div></div>
+<div class="ov" id="loading"><h1>GRAVITON</h1><div id="loadOrbit"><i></i><b></b></div><div id="loadTrack"><div id="loadFill"></div></div><div id="loadTxt">WAKING THE BLACK HOLE</div></div>
 
 <div class="ov" id="menu">
   <div class="panel">
@@ -285,18 +280,23 @@
       <button class="mode" data-m="daily">DAILY</button>
     </div>
     <div id="bestLine">BEST 0</div>
-    <div id="suitRow">
+    <div class="pick" id="charRow">
+      <button class="sArrow" id="charPrev" aria-label="Previous astronaut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pickMid"><div class="pickName" id="charName">FROG</div><div class="pickInfo" id="charInfo">ASTRONAUT 1/4</div></div>
+      <button class="sArrow" id="charNext" aria-label="Next astronaut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pick" id="suitRow">
       <button class="sArrow" id="suitPrev" aria-label="Previous suit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div id="suitMid"><div id="suitName">NOVA</div><div id="suitInfo">SUIT 1/7</div></div>
+      <div class="pickMid"><div class="pickName" id="suitName">NOVA SUIT</div><div class="pickInfo" id="suitInfo">EQUIPPED</div></div>
       <button class="sArrow" id="suitNext" aria-label="Next suit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <button class="btn pulse" id="bPlay">PLAY</button>
     <div class="row2 menuOpts"><button class="btn alt small camBtn">CAMERA: COMFORT</button></div>
     <div id="acct"><span id="acctTxt"></span><button id="bLogin">SIGN IN</button></div>
-    <div class="how"><b>Run</b> around the planets, <b>Jump</b> twice, <b>Dash</b> and <b>Spin</b>. Stomp monsters, grab every shard to open the warp gate. Shards unlock new suits.</div>
+    <div class="how"><b>Run</b> from planet to planet before the black hole eats yours. <b>Spin</b> an unstable core to blow a planet up behind you. Shards fill your <b>BOOST</b> and unlock astronauts.</div>
   </div>
 </div>
-<div id="logo"><h1><span style="--i:0">G</span><span style="--i:1">R</span><span style="--i:2">A</span><span style="--i:3">V</span><span class="r" style="--i:4">I</span><span class="r" style="--i:5">T</span><span class="r" style="--i:6">O</span><span class="r" style="--i:7">N</span></h1><p>GRAVITY BENDS. YOU DON'T.</p></div>
+<div id="logo"><h1><span style="--i:0">G</span><span style="--i:1">R</span><span style="--i:2">A</span><span style="--i:3">V</span><span class="r" style="--i:4">I</span><span class="r" style="--i:5">T</span><span class="r" style="--i:6">O</span><span class="r" style="--i:7">N</span></h1><p>OUTRUN THE BLACK HOLE</p></div>
 
 <div class="ov dim" id="pause">
   <div class="panel card">
@@ -313,11 +313,12 @@
     <div id="overSub">SECTOR 1</div>
     <div id="overScore">0</div>
     <div id="overRec">NEW RECORD</div>
+    <div id="overMedal"></div>
     <div class="stats">
-      <div class="stat"><b id="stSector">0</b><span>SECTORS</span></div>
+      <div class="stat"><b id="stPlanets">0</b><span>PLANETS</span></div>
+      <div class="stat"><b id="stNova">0</b><span>NOVAS</span></div>
       <div class="stat"><b id="stShards">0</b><span>SHARDS</span></div>
-      <div class="stat"><b id="stCombo">x1</b><span>COMBO</span></div>
-      <div class="stat"><b id="stBest">0</b><span>RECORD</span></div>
+      <div class="stat"><b id="stBest">0</b><span>RECORD LY</span></div>
     </div>
     <div id="dust"><div id="dustTxt">+0 STARDUST</div><div id="dustTrack"><div id="dustFill"></div></div><div id="dustNext"></div></div>
     <button class="btn ad" id="bRevive">WATCH AD TO CONTINUE</button>
@@ -331,7 +332,7 @@
 <div class="ov" id="ad">
   <div class="tag">Advertisement</div>
   <h3>REWARD INCOMING</h3>
-  <div id="adSub">Back in orbit with +20 s</div>
+  <div id="adSub">The black hole falls back 2 planets</div>
   <div id="adWait">Your reward is coming...</div>
   <div id="adCount">5</div>
 </div>
@@ -353,6 +354,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 /* ================= CONFIG ================= */
@@ -365,13 +367,23 @@ const AIR_JUMP_V = 11.5;
 const RUN = 9.4;
 const DASH_V = 24, DASH_T = 0.2, DASH_CD = 1.1;
 const SPIN_T = 0.5, SPIN_CD = 0.75, SPIN_R = 2.1;
+const BOOST_T = 1.8;        // BOOST: a long super sprint once the shard gauge is full
+const BHR = 9;              // event horizon radius of the black hole
 const PAL = { gold: 0xffc93c, rose: 0xff4d9d, indigo: 0x4b3bff, cyan: 0x36d6ff, star: 0xf5f0ff, red: 0xff3b4f, violet: 0x9b6bff, lime: 0x8dff5a, orange: 0xff8a2a };
+/* The black hole starts slow and speeds up (bh0 + bhA per second, capped). It never falls too far behind. */
 const MODES = {
-  classic: { label: 'CLASSIC', hearts: 3, time: 60, bonus: 3, dash: true, bossEvery: 3, speed: 1, info: '3 hearts, 60 s per sector, +3 s per shard. The Comet hunts you every third sector.' },
-  hard:    { label: 'HARD', hearts: 2, time: 48, bonus: 2, dash: false, bossEvery: 2, speed: 1.3, info: 'No dash, 2 hearts, 48 s per sector, faster monsters. The Comet comes every second sector.' },
-  daily:   { label: 'DAILY', hearts: 3, time: 60, bonus: 3, dash: true, bossEvery: 3, speed: 1.05, info: 'Same galaxy for everyone today. One leaderboard, one shot at glory.' }
+  classic: { label: 'CLASSIC', hearts: 3, dash: true, bh0: 3.0, bhA: 0.028, bhMax: 8.2, speed: 1, cometEvery: 5 },
+  hard:    { label: 'HARD', hearts: 2, dash: false, bh0: 3.7, bhA: 0.036, bhMax: 9.6, speed: 1.3, cometEvery: 4 },
+  daily:   { label: 'DAILY', hearts: 3, dash: true, bh0: 3.0, bhA: 0.03, bhMax: 8.4, speed: 1.05, cometEvery: 5 }
 };
-/* Every sector theme has its own planet surface, sky, music and one signature mechanic. */
+/* Distance medals (light-years) */
+const MEDALS = [
+  { d: 300, name: 'BRONZE', col: '#e0a070' },
+  { d: 700, name: 'SILVER', col: '#dfe6ff' },
+  { d: 1200, name: 'GOLD', col: '#ffc93c' },
+  { d: 2000, name: 'COSMIC', col: '#ff86bd' }
+];
+/* Zones: every 4 planets the galaxy changes, each with its own surface, sky, music and one signature mechanic. */
 const THEMES = [
   { name: 'SOLAR REEF', key: 'reef', trait: 'lowgrav', tip: 'LOW GRAVITY: JUMP HIGHER', a: 0x5a3a8c, b: 0x9a5a9a, grid: PAL.gold, top: 0x050318, mid: 0x2a0e5a, neb: 0xff4d9d, neb2: 0x4b3bff, fog: 0x1a0a40,
     music: { bpm: 112, roots: [50, 46, 43, 45], arp: [0, 7, 12, 15, 19, 15, 12, 7], lead: 'triangle', pad: [0, 3, 7] } },
@@ -381,18 +393,25 @@ const THEMES = [
     music: { bpm: 96, roots: [52, 48, 55, 50], arp: [0, 7, 14, 19, 24, 19, 14, 7], lead: 'sine', pad: [0, 7, 14] } },
   { name: 'EMBER BELT', key: 'ember', trait: 'lava', tip: 'LAVA VENTS: KEEP MOVING', a: 0x2a1410, b: 0x4a2a20, grid: PAL.orange, top: 0x0a0306, mid: 0x3a0f0a, neb: 0xff8a2a, neb2: 0xff3b4f, fog: 0x2a0c08, lava: 1,
     music: { bpm: 124, roots: [40, 41, 40, 38], arp: [0, 1, 7, 12, 13, 12, 7, 1], lead: 'square', pad: [0, 3, 7] } },
-  { name: 'VOID GARDEN', key: 'garden', trait: 'moon', tip: 'A MOON ORBITS: JUMP ON IT', a: 0x1a4a34, b: 0x4a9a6a, grid: PAL.lime, top: 0x020a08, mid: 0x0a2a2a, neb: 0x8dff5a, neb2: 0x36d6ff, fog: 0x082220,
+  { name: 'VOID GARDEN', key: 'garden', trait: 'core', tip: 'UNSTABLE CORES: SPIN THEM TO GO NOVA', a: 0x1a4a34, b: 0x4a9a6a, grid: PAL.lime, top: 0x020a08, mid: 0x0a2a2a, neb: 0x8dff5a, neb2: 0x36d6ff, fog: 0x082220,
     music: { bpm: 100, roots: [48, 53, 50, 55], arp: [0, 4, 7, 11, 14, 11, 7, 4], lead: 'triangle', pad: [0, 4, 11] } }
 ];
-/* Suits: unlocked for good by the total number of shards ever collected (saved on the player's account). */
+/* Astronauts (animated CC0 models), unlocked for good by the total number of shards ever collected. */
+const CHARS = [
+  { id: 'frog', name: 'FROG', file: 'astro_frog', need: 0, col: '#8dff5a' },
+  { id: 'panda', name: 'RED PANDA', file: 'astro_panda', need: 60, col: '#ff8a2a' },
+  { id: 'bee', name: 'BEE', file: 'astro_bee', need: 180, col: '#ffc93c' },
+  { id: 'flamingo', name: 'FLAMINGO', file: 'astro_flamingo', need: 400, col: '#ff86bd' }
+];
+/* Suit colors for the space suit (white by default), unlocked by shards too. */
 const SUITS = [
-  { id: 'nova', name: 'NOVA', need: 0, cloak: 0.74, trim: 0.11, cape: 0xffb0d4, capeE: PAL.rose, head: PAL.indigo, glow: PAL.gold, trail: PAL.gold },
-  { id: 'solar', name: 'SOLAR', need: 40, cloak: 0.08, trim: 0.13, cape: 0xffe08a, capeE: PAL.gold, head: 0xff8a2a, glow: 0xffe08a, trail: PAL.orange },
-  { id: 'aurora', name: 'AURORA', need: 120, cloak: 0.5, trim: 0.3, cape: 0xb8fff0, capeE: PAL.lime, head: PAL.cyan, glow: PAL.cyan, trail: PAL.lime },
-  { id: 'void', name: 'VOID', need: 250, cloak: 0.72, trim: 0.83, cape: 0x6a4aff, capeE: PAL.violet, head: 0x2a0a6a, glow: PAL.violet, trail: PAL.violet, dark: true },
-  { id: 'ember', name: 'EMBER', need: 400, cloak: 0.0, trim: 0.08, cape: 0xff9a6a, capeE: PAL.red, head: PAL.orange, glow: PAL.orange, trail: PAL.red },
-  { id: 'glacier', name: 'GLACIER', need: 650, cloak: 0.55, trim: 0.58, cape: 0xe8fbff, capeE: 0x9be8ff, head: 0xbff4ff, glow: 0xe8fbff, trail: 0x9be8ff, light: true },
-  { id: 'celestial', name: 'CELESTIAL', need: 1000, cloak: 0.13, trim: 0.75, cape: 0xfff2c8, capeE: PAL.gold, head: 0xfff2c8, glow: 0xffffff, trail: 0xfff2c8, light: true }
+  { id: 'nova', name: 'NOVA', need: 0, col: null, glow: PAL.gold, trail: PAL.gold },
+  { id: 'solar', name: 'SOLAR', need: 40, col: 0xffa31a, glow: 0xffe08a, trail: PAL.orange },
+  { id: 'aurora', name: 'AURORA', need: 120, col: 0x2fd6a8, glow: PAL.cyan, trail: PAL.lime },
+  { id: 'void', name: 'VOID', need: 250, col: 0x5a40c8, glow: PAL.violet, trail: PAL.violet },
+  { id: 'ember', name: 'EMBER', need: 400, col: 0xff4a2a, glow: PAL.orange, trail: PAL.red },
+  { id: 'glacier', name: 'GLACIER', need: 650, col: 0x7fd2ff, glow: 0xe8fbff, trail: 0x9be8ff },
+  { id: 'celestial', name: 'CELESTIAL', need: 1000, col: 0xffd24a, glow: 0xffffff, trail: 0xfff2c8 }
 ];
 const ENEMY = {
   urchin: { pts: 120, col: PAL.rose, r: 0.6 },
@@ -405,7 +424,7 @@ const POWERS = {
   shield:  { name: 'SHIELD', col: PAL.cyan, dur: 0 },
   jetpack: { name: 'JETPACK', col: PAL.rose, dur: 8 },
   freeze:  { name: 'FREEZE', col: 0xbff4ff, dur: 5 },
-  clock:   { name: '+10 S', col: PAL.lime, dur: 0 }
+  boost:   { name: 'BOOST +50', col: PAL.lime, dur: 0 }
 };
 let RM = false;
 try { RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -520,6 +539,21 @@ const Music = {
     }
   }
 };
+// low rumble of the black hole: louder and deeper as it comes closer
+const Rumble = {
+  o: null, g: null,
+  set(k) {
+    if (!Audio.ctx || !Audio.master) return;
+    if (!this.o) {
+      const c = Audio.ctx, lp = c.createBiquadFilter();
+      this.o = c.createOscillator(); this.o.type = 'sawtooth'; this.o.frequency.value = 36;
+      lp.type = 'lowpass'; lp.frequency.value = 140; this.g = c.createGain(); this.g.gain.value = 0;
+      this.o.connect(lp); lp.connect(this.g); this.g.connect(Audio.master); this.o.start();
+    }
+    const t = Audio.ctx.currentTime;
+    this.g.gain.setTargetAtTime(k * k * 0.2, t, 0.3); this.o.frequency.setTargetAtTime(30 + k * 16, t, 0.5);
+  }
+};
 function refreshSoundIcon() { $('sndWave').style.display = Audio.muted ? 'none' : ''; }
 
 /* ================= REWARDED ADS (shown by the site, never by the game) ================= */
@@ -583,20 +617,20 @@ function gameUrl() {
 
 /* ================= PROGRESSION & ONLINE SAVE (site bridge, see gameBridge.js) ================= */
 const SAVE_KEY = 'graviton_save_v1';
-function defaultSave() { return { v: 1, shards: 0, pending: 0, suit: 'nova', runs: 0, best: { classic: 0, hard: 0, daily: 0 } }; }
+function defaultSave() { return { v: 2, shards: 0, pending: 0, suit: 'nova', char: 'frog', runs: 0, best: { classic: 0, hard: 0, daily: 0 } }; }
 function sanitizeSave(o) {
   const d = defaultSave(); if (!o || typeof o !== 'object') return d;
   const num = (x) => { const n = Math.floor(Number(x)); return isFinite(n) && n > 0 ? Math.min(n, 1e9) : 0; };
   d.shards = num(o.shards); d.runs = num(o.runs); d.pending = Math.min(num(o.pending), d.shards);
   if (SUITS.some((q) => q.id === o.suit)) d.suit = o.suit;
-  if (o.best && typeof o.best === 'object') for (const k of Object.keys(d.best)) d.best[k] = num(o.best[k]);
+  if (CHARS.some((q) => q.id === o.char)) d.char = o.char;
+  // v2: records are distances (light-years); the old point records of v1 do not carry over
+  if (o.v === 2 && o.best && typeof o.best === 'object') for (const k of Object.keys(d.best)) d.best[k] = num(o.best[k]);
   return d;
 }
 let SV = (() => {
   try { const raw = localStorage.getItem(SAVE_KEY); if (raw) return sanitizeSave(JSON.parse(raw)); } catch (e) {}
-  const d = defaultSave();   // first launch of this version: keep the records of the first one
-  for (const k of Object.keys(d.best)) d.best[k] = Math.max(0, parseInt(load('graviton_best_' + k, '0'), 10) || 0);
-  return d;
+  return defaultSave();
 })();
 const cloud = { inFrame: window.parent !== window, signedIn: false, username: null, synced: false };
 function progressValue() { return SV.shards; }
@@ -621,11 +655,12 @@ window.addEventListener('message', (e) => {
     const cloudProg = Number(d.progress) || 0;
     if (d.state && cloudProg > progressValue()) {
       // the account is ahead: adopt it, and add the shards this device earned while signed out
-      const keepSuit = SV.suit, local = SV;
+      const keepSuit = SV.suit, keepChar = SV.char, local = SV;
       SV = sanitizeSave(d.state);
       SV.shards += local.pending; SV.pending = 0;
       for (const k of Object.keys(SV.best)) SV.best[k] = Math.max(SV.best[k], local.best[k]);
       if (suitUnlocked(suitById(keepSuit)) && keepSuit !== SV.suit && local.shards > 0) SV.suit = keepSuit;
+      if (SV.shards >= charById(keepChar).need && keepChar !== SV.char && local.shards > 0) SV.char = keepChar;
       persist(cloud.signedIn && local.pending > 0);
       if (typeof onSaveAdopted === 'function') onSaveAdopted();
     } else if (cloud.signedIn && progressValue() > cloudProg) { SV.pending = 0; persist(true); }
@@ -667,17 +702,16 @@ scene.add(sun, sun.target);
 const SUN_DIR = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
 const heroLight = new THREE.PointLight(PAL.gold, 9, 7, 1.6);               // accent carried by the hero
 scene.add(heroLight);
-const rimLight = new THREE.DirectionalLight(PAL.rose, 0.9);                // colored accent from behind
+const rimLight = new THREE.DirectionalLight(PAL.rose, 0.9);                // warm light from the black hole, behind the hero
 scene.add(rimLight);
-// one accent light shared by the boss and the warp gate (never both at once: the gate opens once the boss is down);
-// it is switched off (not just dimmed) when unused, so most frames shade one light fewer
+// accent light of the comet; switched off (not just dimmed) when unused, so most frames shade one light fewer
 const fxLight = new THREE.PointLight(PAL.rose, 0, 14, 1.4); fxLight.visible = false; scene.add(fxLight);
-const bossLight = fxLight, gateLight = fxLight;
+const bossLight = fxLight;
 
 const composer = new EffectComposer(renderer);
 composer.setPixelRatio(pixelRatio);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.8, 0.42, 0.84);   // high threshold: only neons glow
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.62, 0.38, 0.86);   // high threshold, moderate strength: only the brightest lights glow
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -832,7 +866,7 @@ function updateRings(dt) {
 }
 
 /* ================= ASSET LOADING ================= */
-const MODEL_FILES = ['hero', 'm_alien', 'm_ghost', 'm_bat', 'm_cyclops', 'm_comet', 'rock_a', 'rock_b', 'rocks_a', 'solarpanel', 'lander_a', 'windturbine_tall', 'cargo_a_stacked', 'structure_low', 'basemodule_a', 'drill_structure', 'lights', 'landingpad_small'];
+const MODEL_FILES = ['m_alien', 'm_ghost', 'm_bat', 'm_cyclops', 'm_comet', 'rock_a', 'rock_b', 'rocks_a', 'solarpanel', 'lander_a', 'windturbine_tall', 'cargo_a_stacked', 'structure_low', 'basemodule_a', 'drill_structure', 'lights', 'landingpad_small'];
 const SPRITE_FILES = ['spark', 'soft', 'sparkle', 'smoke', 'ring', 'flare', 'trail'];
 const MODELS = {}, ANIMS = {};
 // theme textures: painted sky panorama + planet surface detail (grayscale, tinted in the shader) + normal map
@@ -901,23 +935,41 @@ function prop(name, target, byWidth, col, em, ei) {
   return tintProp(fitModel(MODELS[name], target, byWidth), col, em, ei);
 }
 
-/* ================= WORLD: planets, launchers, shards, gate ================= */
+/* ================= WORLD: planets, launch pads, shards, cores ================= */
 const world = new THREE.Group(); scene.add(world);
-let bodies = [], pads = [], shards = [], caps = [], arcs = [];
-let gate = null;
+let bodies = [], pads = [], shards = [], caps = [], arcs = [], cores = [];
 const atmoVS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
 const atmoFS = 'uniform vec3 uC; uniform float uI; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.6); gl_FragColor = vec4(uC * f * uI, f * uI); }';
 function noise3(x, y, z, s) {
   return 0.5 + 0.22 * Math.sin(2.9 * x + s) * Math.sin(2.3 * y + s * 1.7) + 0.16 * Math.sin(4.7 * z + 1.3 * x + s * 0.6) + 0.12 * Math.sin(7.1 * y + 3.3 * z + s * 2.1);
 }
+/* crack pattern (tileable Voronoi edges), sampled triplanar where the black hole tears a planet apart */
+const crackTex = (() => {
+  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const g = cv.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = mulberry32(77), P = [];
+  for (let i = 0; i < 26; i++) P.push([R() * S, R() * S]);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    let f1 = 1e9, f2 = 1e9;
+    for (const p of P) {
+      let dx = Math.abs(x - p[0]), dy = Math.abs(y - p[1]); if (dx > S / 2) dx = S - dx; if (dy > S / 2) dy = S - dy;
+      const q = dx * dx + dy * dy; if (q < f1) { f2 = f1; f1 = q; } else if (q < f2) f2 = q;
+    }
+    const v = Math.max(0, 1 - (Math.sqrt(f2) - Math.sqrt(f1)) / 3.2) * 255, i = (y * S + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; return t;
+})();
 /* Planet surface material: vertex colors + triplanar detail and normal maps (no stretching at the poles),
-   neon grid as emissive, dimmed right under the hero so the ground stays calm, lava cracks on ember worlds. */
+   neon grid as emissive, dimmed right under the hero so the ground stays calm, lava cracks on ember worlds,
+   and glowing fractures that spread from the side facing the black hole (uDoom 0..1). */
 const PLANET_U = { uHero: { value: V() }, uTime: { value: 0 }, uQual: { value: 2 } };
 function planetMaterial(th) {
   const tex = THEME_TEX[th.key] || {};
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, emissiveMap: gridTex, emissive: new THREE.Color(th.grid), emissiveIntensity: 0.22, roughness: th.rough || 0.88, metalness: th.rough ? 0.12 : 0.05 });
   const U = { uDet: { value: tex.d || null }, uNor: { value: tex.n || null }, uHasDet: { value: tex.d ? 1 : 0 }, uHasNor: { value: tex.n ? 1 : 0 },
-    uRot: { value: new THREE.Matrix3() }, uLava: { value: th.lava || 0 }, uScale: { value: 0.16 } };
+    uRot: { value: new THREE.Matrix3() }, uLava: { value: th.lava || 0 }, uScale: { value: 0.16 },
+    uCrack: { value: crackTex }, uCen: { value: V() }, uBH: { value: V() }, uDoom: { value: 0 } };
   mat.userData.U = U;
   mat.customProgramCacheKey = () => 'gv-planet';
   mat.onBeforeCompile = (sh) => {
@@ -930,6 +982,7 @@ function planetMaterial(th) {
         '#include <common>',
         'varying vec3 vOP; varying vec3 vON; varying vec3 vWP; varying float vLava;',
         'uniform sampler2D uDet; uniform sampler2D uNor; uniform float uHasDet; uniform float uHasNor; uniform mat3 uRot; uniform float uLava; uniform float uScale;',
+        'uniform sampler2D uCrack; uniform vec3 uCen; uniform vec3 uBH; uniform float uDoom;',
         'uniform vec3 uHero; uniform float uTime; uniform float uQual;',
         'float gvDet;',
         // triplanar taps with explicit gradients: an axis whose weight is negligible is skipped (1 or 2 taps on most pixels)
@@ -964,7 +1017,15 @@ function planetMaterial(th) {
       .replace('#include <emissivemap_fragment>', [
         '#include <emissivemap_fragment>',
         'totalEmissiveRadiance *= mix(0.22, 1.0, smoothstep(1.2, 5.5, distance(vWP, uHero)));',
-        'if (uLava > 0.0) { float gvL = smoothstep(0.35, 0.8, vLava) * (0.55 + 0.45 * smoothstep(0.7, 0.2, gvDet)); diffuseColor.rgb *= 1.0 - gvL * 0.6; totalEmissiveRadiance += vec3(1.0, 0.36, 0.07) * gvL * uLava * (0.8 + 0.2 * sin(uTime * 2.0 + vOP.x * 0.6 + vOP.z * 0.4)) * 1.5; }'
+        'if (uLava > 0.0) { float gvL = smoothstep(0.35, 0.8, vLava) * (0.55 + 0.45 * smoothstep(0.7, 0.2, gvDet)); diffuseColor.rgb *= 1.0 - gvL * 0.6; totalEmissiveRadiance += vec3(1.0, 0.36, 0.07) * gvL * uLava * (0.8 + 0.2 * sin(uTime * 2.0 + vOP.x * 0.6 + vOP.z * 0.4)) * 1.5; }',
+        'if (uDoom > 0.0) {',
+        '  float gvFace = dot(normalize(vWP - uCen), normalize(uBH - uCen)) * 0.5 + 0.5;',
+        '  float gvReach = smoothstep(1.0 - uDoom * 1.2, 1.0 - uDoom * 1.2 + 0.2, gvFace);',
+        '  float gvCr = gvTri(uCrack, gvP * 0.55, gvW, gvDx * 0.55, gvDy * 0.55, gvA, gvB, gvC).r;',
+        '  float gvLine = smoothstep(0.45, 0.85, gvCr) * gvReach;',
+        '  diffuseColor.rgb *= 1.0 - gvReach * 0.5 * uDoom;',
+        '  totalEmissiveRadiance += vec3(1.0, 0.36, 0.1) * gvLine * (1.1 + 1.4 * uDoom) * (0.8 + 0.2 * sin(uTime * 7.0 + gvFace * 24.0));',
+        '}'
       ].join('\n'));
   };
   return mat;
@@ -972,9 +1033,11 @@ function planetMaterial(th) {
 /* belts: thin rings that fade out when the camera gets close, so they never slice the screen */
 const beltVS = 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 const beltFS = 'uniform vec3 uC; uniform float uO; varying vec3 vW; void main(){ float f = smoothstep(7.0, 22.0, distance(vW, cameraPosition)); gl_FragColor = vec4(uC, uO * f); }';
-function makePlanet(c, r, th, R, opts) {
-  opts = opts || {};
-  const geo = new THREE.SphereGeometry(r, r > 12 ? 96 : 72, r > 12 ? 64 : 48);
+/* Every planet lives in its own group, so the black hole can pull the whole thing in (or blow it up) at once. */
+function makePlanet(c, r, th, R) {
+  const group = new THREE.Group(); world.add(group);
+  const seg = r > 20 ? 112 : 80;
+  const geo = new THREE.SphereGeometry(r, seg, Math.round(seg * 0.64));
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), lavaA = new Float32Array(pos.count);
   const ca = new THREE.Color(th.a), cb = new THREE.Color(th.b), cc = new THREE.Color(), cg = new THREE.Color(th.grid), s = R() * 50;
   for (let i = 0; i < pos.count; i++) {
@@ -992,23 +1055,24 @@ function makePlanet(c, r, th, R, opts) {
   geo.setAttribute('aLava', new THREE.BufferAttribute(lavaA, 1));
   geo.computeVertexNormals();
   const mat = planetMaterial(th);
+  mat.userData.U.uCen.value.copy(c);
   const mesh = new THREE.Mesh(geo, mat); mesh.position.copy(c); mesh.receiveShadow = true;
   mesh.rotation.set(R() * 3, R() * 3, R() * 3);
   mesh.updateMatrixWorld(true); mat.userData.U.uRot.value.setFromMatrix4(mesh.matrixWorld);
-  world.add(mesh);
-  const atmo = new THREE.Mesh(new THREE.SphereGeometry(r * 1.12, 48, 32), new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(th.grid) }, uI: { value: 0.55 } }, vertexShader: atmoVS, fragmentShader: atmoFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide }));
-  atmo.position.copy(c); world.add(atmo);
+  group.add(mesh);
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, 48, 32), new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(th.grid) }, uI: { value: 0.55 } }, vertexShader: atmoVS, fragmentShader: atmoFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide }));
+  atmo.position.copy(c); group.add(atmo);
   let belt = null;
-  if (!opts.moon && R() < 0.45) {
-    belt = new THREE.Mesh(new THREE.TorusGeometry(r * 1.5, 0.035, 5, 128), new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(th.grid).multiplyScalar(1.3) }, uO: { value: 0.4 } }, vertexShader: beltVS, fragmentShader: beltFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    belt.position.copy(c); belt.rotation.set(Math.PI / 2 + (R() - 0.5) * 0.9, R() * 3, 0); world.add(belt);
+  if (R() < 0.4) {
+    belt = new THREE.Mesh(new THREE.TorusGeometry(r * 1.45, 0.05, 5, 160), new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color(th.grid).multiplyScalar(1.3) }, uO: { value: 0.4 } }, vertexShader: beltVS, fragmentShader: beltFS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    belt.position.copy(c); belt.rotation.set(Math.PI / 2 + (R() - 0.5) * 0.9, R() * 3, 0); group.add(belt);
   }
-  const b = { c: c.clone(), r, mesh, mat, atmo, belt, props: [], moon: !!opts.moon, attached: [] };
+  const b = { c: c.clone(), r, th, mesh, mat, atmo, belt, group, props: [], moon: false, ci: -1, doom: 0, dying: 0, boomT: 0, boomAnim: 0, core: null, pad: null };
   bodies.push(b); return b;
 }
 function surf(b, n, h, out) { return (out || V()).copy(b.c).addScaledVector(n, b.r + (h || 0)); }
-function nearestBody(p) { let best = bodies[0], bd = Infinity; for (const b of bodies) { const d = p.distanceTo(b.c) - b.r; if (d < bd) { bd = d; best = b; } } return [best, bd]; }
-/* GPU cleanup between sectors: everything built for the sector is freed; shared geometries
+function nearestBody(p) { let best = bodies[0], bd = Infinity; for (const b of bodies) { if (b.dying > 0 || b.boomAnim > 0) continue; const d = p.distanceTo(b.c) - b.r; if (d < bd) { bd = d; best = b; } } return [best, bd]; }
+/* GPU cleanup: everything built for a planet is freed with it; shared geometries
    (flag __shared, model meshes) and shared materials (userData.shared) are kept. */
 function markShared(m) { m.userData.shared = true; return m; }
 function disposeTree(root) {
@@ -1020,12 +1084,28 @@ function disposeTree(root) {
   });
 }
 function clearWorld() {
+  for (const e of enemies) e.remove(); enemies.length = 0; orbs.length = 0; meteors.length = 0;
   disposeTree(world);
   while (world.children.length) world.remove(world.children[0]);
-  bodies = []; pads = []; shards = []; caps = []; arcs = []; gate = null; fadeProps.length = 0; vents.length = 0; moon = null; star = null;
-  for (const e of enemies) e.remove(); enemies.length = 0; orbs.length = 0; meteors.length = 0;
+  bodies = []; pads = []; shards = []; caps = []; arcs = []; cores = []; fadeProps.length = 0; vents.length = 0;
   if (B) { scene.remove(B.root); disposeTree(B.root); B = null; }
-  gateLight.intensity = 0; bossLight.intensity = 0; gateLight.visible = false; bossLight.visible = false;
+  bossLight.intensity = 0; bossLight.visible = false;
+  CHAIN.length = 0; built = 0;
+  for (const q of DEB) q.live = 0;
+}
+/* a planet leaves the game (swallowed, exploded or left far behind): its group and everything on it go */
+function removeBody(b) {
+  const i = bodies.indexOf(b); if (i < 0) return;
+  bodies.splice(i, 1);
+  pads = pads.filter((p) => p.body !== b); shards = shards.filter((s) => s.body !== b); caps = caps.filter((c) => c.b !== b); cores = cores.filter((c) => c.b !== b);
+  for (let k = vents.length - 1; k >= 0; k--) if (vents[k].b === b) vents.splice(k, 1);
+  for (let k = fadeProps.length - 1; k >= 0; k--) if (fadeProps[k].b === b) fadeProps.splice(k, 1);
+  for (let k = enemies.length - 1; k >= 0; k--) if (enemies[k].b === b) { enemies[k].remove(); enemies.splice(k, 1); }
+  for (let k = orbs.length - 1; k >= 0; k--) if (orbs[k].b === b) orbs.splice(k, 1);
+  for (let k = meteors.length - 1; k >= 0; k--) if (meteors[k].b === b) { world.remove(meteors[k].m); meteors.splice(k, 1); }
+  if (B && B.tb === b) cometLeave();
+  world.remove(b.group); disposeTree(b.group);
+  if (CHAIN[b.ci]) CHAIN[b.ci].body = null;
 }
 const PROP_LIST = [
   ['rock_a', 1.1, 0.9, null, null], ['rock_b', 1.2, 0.9, null, null], ['rocks_a', 1.4, 1.0, null, null], ['solarpanel', 1.4, 0.8, 0xd8d0ff, PAL.cyan, 0.5],
@@ -1053,8 +1133,7 @@ function placeProp(b, n, R, idx) {
   surf(b, n, -0.05, o.position); orient(o, n, anyPerp(n, T2).applyAxisAngle(n, R() * 6.28));
   const us = [];
   o.traverse((m) => { if (m.isMesh) { m.material = fadeMaterial(m.material); us.push(m.material.userData.fadeU.uFade); } });
-  world.add(o);
-  if (b.moon) b.attached.push(o);
+  b.group.add(o);
   const rec = { n: n.clone(), rad: d[2] * sc * 0.75, h: d[1] * sc };
   b.props.push(rec);
   fadeProps.push({ o, b, h: d[1] * sc, rad: Math.max(d[2] * sc, 0.8), us, f: 1 });
@@ -1073,41 +1152,23 @@ function updatePropFade(dt) {
     if (Math.abs(q.f - target) > 0.001) { q.f += (target - q.f) * Math.min(1, dt * 10); for (const u of q.us) u.value = q.f; }
   }
 }
-// launcher pair between two planets: arcs out to the side, dotted trajectory preview
+// exit pad: the launcher toward the next planet (one per planet, at the point facing it)
 const padGeo = new THREE.CylinderGeometry(0.85, 1.0, 0.18, 24); padGeo.__shared = true;
-function makeLink(A, Bp, R) {
-  const dir = T1.subVectors(Bp.c, A.c).normalize().clone();
-  const o = anyPerp(dir, V()).applyAxisAngle(dir, R() * 6.28);
-  const nA = dir.clone().addScaledVector(o, 0.55).normalize();
-  const nB = dir.clone().negate().addScaledVector(o, 0.55).normalize();
-  const pA = surf(A, nA, 0), pB = surf(Bp, nB, 0);
-  const span = pA.distanceTo(pB);
-  const ctrl = pA.clone().add(pB).multiplyScalar(0.5).addScaledVector(o, span * 0.55 + 2);
-  const padA = makePad(A, nA, pA), padB = makePad(Bp, nB, pB);
-  padA.dest = { body: Bp, n: nB, p: pB, pad: padB, ctrl, from: pA }; padB.dest = { body: A, n: nA, p: pA, pad: padA, ctrl, from: pB };
-  padA.dur = padB.dur = 0.8 + span * 0.035;
-  // dotted arc
-  const N = 22, arr = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { bez(pA, ctrl, pB, (i + 0.5) / N, T2); arr[i * 3] = T2.x; arr[i * 3 + 1] = T2.y; arr[i * 3 + 2] = T2.z; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: TEX.sparkle, color: new THREE.Color(PAL.cyan).multiplyScalar(1.4), size: 0.55, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-  world.add(pts); arcs.push(pts);
-  return { pA, pB, ctrl };
-}
-function makePad(b, n, p) {
+function makeExitPad(b, n) {
   const g = new THREE.Group();
   let base;
   if (MODELS.landingpad_small) base = prop('landingpad_small', 0.35, false, 0xd8d0ff, PAL.cyan, 0.6);
   else base = new THREE.Mesh(padGeo, new THREE.MeshStandardMaterial({ color: 0x2a3a6a, emissive: PAL.cyan, emissiveIntensity: 0.6 }));
-  const fit = new THREE.Box3().setFromObject(base), sz = V(); fit.getSize(sz); const s = 2.0 / Math.max(0.01, Math.max(sz.x, sz.z)); base.scale.multiplyScalar(s);
+  const fit = new THREE.Box3().setFromObject(base), sz = V(); fit.getSize(sz); const s = 2.6 / Math.max(0.01, Math.max(sz.x, sz.z)); base.scale.multiplyScalar(s);
   g.add(base);
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), new THREE.MeshBasicMaterial({ map: TEX.ring, color: new THREE.Color(PAL.cyan).multiplyScalar(2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), new THREE.MeshBasicMaterial({ map: TEX.ring, color: new THREE.Color(PAL.cyan).multiplyScalar(2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.3; g.add(glow);
-  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.5, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.cyan).multiplyScalar(2.2) }));
-  arrow.position.y = 1.2; g.add(arrow);
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.6, 4), new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.cyan).multiplyScalar(2.2) }));
+  arrow.position.y = 1.4; g.add(arrow);
+  const beam = new THREE.Mesh(beamGeo, padBeamMat); beam.scale.set(2.2, 9, 2.2); beam.renderOrder = 3; g.add(beam);
   surf(b, n, 0, g.position); orient(g, n, anyPerp(n, T2));
-  world.add(g);
-  const pad = { body: b, n: n.clone(), p: p.clone(), mesh: g, glow, arrow };
+  b.group.add(g);
+  const pad = { body: b, n: n.clone(), p: surf(b, n, 0), mesh: g, glow, arrow, beam };
   pads.push(pad); b.props.push({ n: n.clone(), rad: 0, h: 0 });
   return pad;
 }
@@ -1116,79 +1177,24 @@ const shardGeo = new THREE.OctahedronGeometry(0.34, 0); shardGeo.__shared = true
 const shardMat = markShared(new THREE.MeshStandardMaterial({ color: 0xfff0b0, emissive: new THREE.Color(PAL.gold), emissiveIntensity: 1.9, roughness: 0.25, metalness: 0.4, flatShading: true }));
 const haloMats = {};
 function haloMat(col) { if (!haloMats[col]) haloMats[col] = markShared(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(col).multiplyScalar(1.2), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); return haloMats[col]; }
-/* shard beacons: a soft light pillar above every shard still in play, readable from across the planet
-   (shrinks away as the hero comes close so it never hides the action) */
+/* light pillars: above the exit pad (cyan) and the unstable cores (orange), readable from across the planet */
 const beamGeo = new THREE.CylinderGeometry(0.2, 0.42, 1, 10, 1, true); beamGeo.translate(0, 0.5, 0); beamGeo.__shared = true;
-const beamMat = markShared(new THREE.ShaderMaterial({
-  uniforms: { uC: { value: new THREE.Color(PAL.gold).multiplyScalar(1.3) }, uT: { value: 0 } },
-  vertexShader: 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 uC; uniform float uT; varying float vY; void main(){ float a = pow(1.0 - vY, 1.8) * (0.42 + 0.14 * sin(uT * 4.0 - vY * 10.0)); gl_FragColor = vec4(uC * a, a); }',
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
-}));
+function pillarMat(col) {
+  return markShared(new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color(col).multiplyScalar(1.3) }, uT: { value: 0 } },
+    vertexShader: 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 uC; uniform float uT; varying float vY; void main(){ float a = pow(1.0 - vY, 1.8) * (0.42 + 0.14 * sin(uT * 4.0 - vY * 10.0)); gl_FragColor = vec4(uC * a, a); }',
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  }));
+}
+const padBeamMat = pillarMat(PAL.cyan), coreBeamMat = pillarMat(PAL.orange);
 function addShard(p, b, n) {
   const g = new THREE.Group(); g.position.copy(p);
   const m = new THREE.Mesh(shardGeo, shardMat); m.scale.set(1, 1.5, 1); g.add(m);
   const h = new THREE.Sprite(haloMat(PAL.gold)); h.scale.set(1.5, 1.5, 1); g.add(h);
-  let beam = null;
-  if (n) { orient(g, n, anyPerp(n, T2)); beam = new THREE.Mesh(beamGeo, beamMat); beam.scale.set(1, 6, 1); beam.renderOrder = 3; g.add(beam); }
-  world.add(g);
-  if (b && b.moon) b.attached.push(g);
-  shards.push({ g, m, beam, alive: true, p: p.clone(), body: b, n: n ? n.clone() : null, t: Math.random() * 6, pull: false });
-}
-
-/* STAR SPRITE: a shy golden star that shows up once per sector and runs away across the planet.
-   Catch it (run, dash, cut corners) for +5 s, 500 points and a short magnet. */
-const starGeo = (() => {
-  const sh = new THREE.Shape();
-  for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.27 : 0.64, a = i / 10 * Math.PI * 2 + Math.PI / 2; if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r); else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-  sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 1 }); g.center(); g.__shared = true; return g;
-})();
-const starMat = markShared(new THREE.MeshStandardMaterial({ color: 0xfff6d0, emissive: new THREE.Color(0xffd24a), emissiveIntensity: 2.2, roughness: 0.2, metalness: 0.5, flatShading: true }));
-const STAR_COL = 0xfff0a0;
-let star = null;
-function spawnStar() {
-  const b = H.body; if (!b || b.moon || H.flight) return false;
-  // appear ahead of the camera (slightly to one side) so the player sees it pop up
-  const fw = tangent(V().copy(CAM.fwd), H.n); if (fw.lengthSq() < 1e-4) anyPerp(H.n, fw); fw.normalize().applyAxisAngle(H.n, (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.45));
-  const ax = V().crossVectors(H.n, fw).normalize();
-  const n = H.n.clone().applyAxisAngle(ax, Math.min(0.9, 8.5 / b.r)).normalize();
-  const g = new THREE.Group(); const m = new THREE.Mesh(starGeo, starMat); m.position.y = 0.95; m.castShadow = true; g.add(m);
-  const h = new THREE.Sprite(haloMat(STAR_COL)); h.scale.set(3.4, 3.4, 1); h.position.y = 0.95; g.add(h);
-  world.add(g);
-  star = { g, m, h, b, n, f: anyPerp(n, V()), t: 0, life: 15 };
-  surf(b, n, 0, g.position); orient(g, n, star.f);
-  ring(g.position, n, STAR_COL, 0.4, 4.5, 0.6); sparkles(T1.copy(g.position).addScaledVector(n, 1), n, STAR_COL, 20, 1.2);
-  toast('STAR SPRITE! Catch it before it escapes'); Audio.play('power', 0.6, 1.6);
-  return true;
-}
-function removeStar() { if (star) { world.remove(star.g); star = null; } }
-function catchStar() {
-  const s = star, p = surf(s.b, s.n, 1, V());
-  G.time += 5; const tp = $('timePlus'); tp.textContent = '+5s'; tp.classList.remove('go'); void tp.offsetWidth; tp.classList.add('go');
-  G.pw.magnet = Math.max(G.pw.magnet, 6); G.stars++; renderPowers();
-  addScore(500, p, '#fff0a0', 'STAR ');
-  burst(p, s.n, STAR_COL, 30, 7, 0.45, 0.6); sparkles(p, s.n, PAL.gold, 26, 1.4); ring(s.g.position, s.n, STAR_COL, 0.5, 6.5, 0.6);
-  flash(0.3, '#fff0a0'); addShake(0.3); hitStop = 0.06; Audio.play('power', 0.9, 1.5); Audio.play('combo', 0.6, 1.3);
-  removeStar();
-}
-function updateStar(dt, t) {
-  if (!star) return;
-  const s = star; s.t += dt;
-  if (state === 'play') {
-    // flee from the hero along the surface, with a playful zig-zag; slower near the end so it stays catchable
-    const d = s.g.position.distanceTo(H.pos);
-    if (H.body === s.b && d < 16) { T1.subVectors(s.g.position, H.pos); tangent(T1, s.n); if (T1.lengthSq() > 1e-4) s.f.lerp(T1.normalize(), 1 - Math.exp(-2.2 * dt)); }
-    T2.crossVectors(s.n, s.f); s.f.addScaledVector(T2, Math.sin(s.t * 3.1) * 1.1 * dt); tangent(s.f, s.n).normalize();
-    const spd = (d < 7 ? 7.6 : 4.4) * (s.t > s.life - 4 ? 0.8 : 1) * (G.pw.freeze > 0 ? 0.3 : 1) * (G.mode === 'hard' ? 1.08 : 1);
-    s.n.addScaledVector(s.f, spd * dt / s.b.r).normalize(); tangent(s.f, s.n).normalize();
-    if (d < 2) { catchStar(); return; }
-  }
-  surf(s.b, s.n, Math.abs(Math.sin(s.t * 6)) * 0.55, s.g.position); orient(s.g, s.n, s.f);
-  s.m.rotation.y += dt * 5; s.h.material.opacity = 0.6 + Math.sin(t * 8) * 0.2;
-  if (Math.random() < 0.8 * PFX_SCALE) { T1.copy(s.g.position).addScaledVector(s.n, 0.95); FX.sparkle.emit(T1.x, T1.y, T1.z, s.n.x * 0.6, s.n.y * 0.6, s.n.z * 0.6, Math.random() < 0.5 ? STAR_COL : PAL.gold, 0.32, 0.7, -0.2, 1); }
-  if (s.t > s.life) { burst(surf(s.b, s.n, 1, T1), s.n, STAR_COL, 16, 8, 0.35, 0.5, 0); if (state === 'play') toast('The star got away'); removeStar(); }
-  else s.g.visible = s.t < s.life - 3 || Math.floor(t * 10) % 2 === 0;
+  if (n) orient(g, n, anyPerp(n, T2));
+  (b ? b.group : world).add(g);
+  shards.push({ g, m, alive: true, p: p.clone(), body: b, n: n ? n.clone() : null, t: Math.random() * 6, pull: false });
 }
 const capGeo = new THREE.IcosahedronGeometry(0.42, 0); capGeo.__shared = true;
 function addCap(b, n, type) {
@@ -1197,34 +1203,28 @@ function addCap(b, n, type) {
   const m = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ color: P.col, emissive: new THREE.Color(P.col), emissiveIntensity: 1.3, flatShading: true, roughness: 0.2, metalness: 0.3 }));
   const rg = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 6, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(P.col).multiplyScalar(2) }));
   const h = new THREE.Sprite(haloMat(P.col)); h.scale.set(2, 2, 1);
-  g.add(m, rg, h); world.add(g);
-  if (b.moon) b.attached.push(g);
+  g.add(m, rg, h); b.group.add(g);
   caps.push({ g, m, rg, type, b, n: n.clone(), alive: true, t: 0 });
 }
-function openGate() {
-  // the gate opens on the planet farthest from the hero
-  let best = bodies[0], bd = -1;
-  for (const b of bodies) { if (b.moon) continue; const d = b.c.distanceTo(H.pos); if (d > bd) { bd = d; best = b; } }
-  const R = G.rnd;
-  let n = randDir(R, V());
-  for (let k = 0; k < 20; k++) { if (best.props.every((q) => q.n.dot(n) < 0.93)) break; randDir(R, n); }
-  const g = new THREE.Group(); surf(best, n, 0, g.position); orient(g, n, anyPerp(n, T2));
-  const ringM = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.16, 12, 56), new THREE.MeshStandardMaterial({ color: 0xd8f6ff, emissive: new THREE.Color(PAL.cyan), emissiveIntensity: 3 }));
-  ringM.position.y = 1.9;
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 40), new THREE.MeshBasicMaterial({ map: TEX.ring, color: new THREE.Color(PAL.cyan).multiplyScalar(1.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
-  disc.position.y = 1.9;
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.6, 40, 24, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(PAL.cyan).multiplyScalar(0.9), transparent: true, opacity: 0.22, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
-  beam.position.y = 20;
-  g.add(ringM, disc, beam); g.scale.setScalar(0.01); world.add(g);
-  gate = { g, ringM, disc, beam, b: best, n, p: surf(best, n, 1.2), t: 0 };
-  gateLight.position.copy(gate.p).addScaledVector(n, 2); gateLight.color.set(PAL.cyan); gateLight.distance = 10; gateLight.intensity = 16; gateLight.visible = true;
-  Audio.play('gate', 0.9); banner('GATE OPEN', 'FOLLOW THE ARROW', '#36d6ff');
-  sparkles(gate.p, n, PAL.cyan, 40, 3);
+/* UNSTABLE CORE: a glowing crater on some planets. Spin (or stomp) it: you are blasted to the next planet
+   and this one goes nova behind you, pushing the black hole back. */
+const coreGeo = new THREE.IcosahedronGeometry(0.8, 1); coreGeo.__shared = true;
+const coreMat = markShared(new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: new THREE.Color(0xff7a2a), emissiveIntensity: 2.2, flatShading: true, roughness: 0.3 }));
+const craterGeo = new THREE.TorusGeometry(1.5, 0.3, 8, 40); craterGeo.__shared = true;
+const craterMat = markShared(new THREE.MeshStandardMaterial({ color: 0x2a1a10, emissive: new THREE.Color(PAL.orange), emissiveIntensity: 0.7, roughness: 0.7 }));
+function addCore(b, n) {
+  const g = new THREE.Group(); surf(b, n, 0, g.position); orient(g, n, anyPerp(n, T2));
+  const crater = new THREE.Mesh(craterGeo, craterMat); crater.rotation.x = Math.PI / 2; crater.position.y = 0.1; crater.receiveShadow = true;
+  const core = new THREE.Mesh(coreGeo, coreMat); core.position.y = 1.0;
+  const halo = new THREE.Sprite(haloMat(PAL.orange)); halo.scale.set(3.8, 3.8, 1); halo.position.y = 1.0;
+  const beam = new THREE.Mesh(beamGeo, coreBeamMat); beam.scale.set(1.6, 7, 1.6); beam.renderOrder = 3;
+  g.add(crater, core, halo, beam); b.group.add(g);
+  const c = { g, core, halo, beam, b, n: n.clone(), p: surf(b, n, 1.0), armed: false, t: Math.random() * 6 };
+  cores.push(c); b.core = c; b.props.push({ n: n.clone(), rad: 0, h: 0 });
 }
 
-/* ================= THEME MECHANICS: vents (geysers / lava) and the orbiting moon ================= */
+/* ================= THEME MECHANICS: vents (geysers / lava) ================= */
 const vents = [];
-let moon = null;
 const ventGeo = new THREE.CylinderGeometry(0.75, 1.05, 0.22, 20); ventGeo.__shared = true;
 const colGeo = new THREE.CylinderGeometry(0.42, 0.9, 1, 18, 1, true); colGeo.translate(0, 0.5, 0); colGeo.__shared = true;
 function addVent(b, n, kind, R) {
@@ -1236,8 +1236,7 @@ function addVent(b, n, kind, R) {
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.2;
   const column = new THREE.Mesh(colGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(lava ? 0.95 : 1.15), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
   column.scale.set(1, 0.01, 1); column.visible = false;
-  g.add(base, glow, column); world.add(g);
-  if (b.moon) b.attached.push(g);
+  g.add(base, glow, column); b.group.add(g);
   // phases: idle -> warn (telegraph) -> active; offsets keep the vents out of sync
   vents.push({ g, glow, column, b, n: n.clone(), kind, phase: 'idle', t: -R() * 3, idle: lava ? 2.6 + R() * 1.6 : 1.8 + R() * 1.2 });
   b.props.push({ n: n.clone(), rad: 0, h: 0 });
@@ -1279,129 +1278,239 @@ function updateVents(dt) {
     }
   }
 }
-const MOON = { dist: 0, ang: 0, speed: 0, axis: V(), u: V(), w: V() };
-function makeMoon(main, th, R) {
-  const r = 4.2, gap = 4.6;   // clears the tallest props and the hovering drones
-  MOON.dist = main.r + r + gap; MOON.ang = R() * 6.28; MOON.speed = 6.2832 / 38;
-  // pick a tilted orbit that never crosses the other planets
-  for (let tries = 0; tries < 60; tries++) {
-    MOON.axis.set((R() - 0.5) * (0.7 + tries * 0.05), 1, (R() - 0.5) * (0.7 + tries * 0.05)).normalize();
-    anyPerp(MOON.axis, MOON.u); MOON.w.crossVectors(MOON.axis, MOON.u);
-    let ok = true;
-    for (let i = 0; i < 48 && ok; i++) { moonPos(main, i / 48 * 6.2832, T1); for (const b of bodies) if (b !== main && b.c.distanceTo(T1) < b.r + r + 2.5) { ok = false; break; } }
-    if (ok) break;
-  }
-  const c = moonPos(main, MOON.ang, V());
-  const b = makePlanet(c, r, Object.assign({}, th, { a: 0x8ab8a8, b: 0xd8f0e0 }), R, { moon: true });
-  b.main = main;
-  return b;
-}
-function moonPos(main, ang, out) { return out.copy(main.c).addScaledVector(MOON.u, Math.cos(ang) * MOON.dist).addScaledVector(MOON.w, Math.sin(ang) * MOON.dist); }
-const MD = V();
-function updateMoon(dt) {
-  if (!moon) return;
-  if (!(G && G.pw.freeze > 0 && state === 'play')) MOON.ang += MOON.speed * dt;
-  moonPos(moon.main, MOON.ang, T1);
-  MD.subVectors(T1, moon.c);
-  if (MD.lengthSq() < 1e-10) return;
-  moon.c.copy(T1); moon.mesh.position.add(MD); moon.atmo.position.add(MD);
-  for (const o of moon.attached) o.position.add(MD);
-  if (H.body === moon && !H.flight) H.pos.add(MD);   // the moon carries the hero
-}
-
-/* ================= SECTOR GENERATION ================= */
 function applyTheme(th) {
   const tex = THEME_TEX[th.key] || {};
   skyMat.uniforms.uTop.value.set(th.top); skyMat.uniforms.uMid.value.set(th.mid);
   skyMat.uniforms.uTex.value = tex.sky || null; skyMat.uniforms.uHas.value = tex.sky ? 1 : 0;
   scene.fog.color.set(th.fog); renderer.setClearColor(th.fog);
   hemi.color.set(th.neb2).lerp(new THREE.Color(0xffffff), 0.55); hemi.groundColor.set(th.mid);
-  rimLight.color.set(th.neb);
   giantBody.material.color.set(th.mid).multiplyScalar(1.6); giantRing.material.color.set(th.neb).multiplyScalar(0.6);
   Music.setTheme(th.music);
 }
-const MAIN_R = 17;
-function buildSector(k, seed) {
-  clearWorld();
-  const R = mulberry32((seed ^ Math.imul(k, 2654435761)) >>> 0);
-  const th = THEMES[(k - 1) % THEMES.length];
-  applyTheme(th);
-  // big worlds: a calm horizon and room to run (the first version used radius 8 / 4.6-7.2)
-  const n = Math.min(4, 2 + Math.floor((k + 1) / 2));
-  makePlanet(V(0, 0, 0), MAIN_R, th, R);
-  const links = [];
-  for (let i = 1; i < n; i++) {
-    for (let tries = 0; tries < 80; tries++) {
-      const parent = bodies[Math.floor(R() * bodies.length)];
-      const r = 10 + R() * 4, gap = 4.5 + R() * 3.5;
-      const d = randDir(R, V()); d.y *= 0.5; d.normalize();
-      const c = parent.c.clone().addScaledVector(d, parent.r + r + gap);
-      if (bodies.every((b) => b === parent || b.c.distanceTo(c) > b.r + r + 7)) { const b = makePlanet(c, r, th, R); links.push([parent, b]); break; }
-    }
+
+/* ================= THE ENDLESS ROUTE ================= */
+/* Planets are planned ahead (position only), then built (surface, props, monsters) when the hero comes close.
+   On each planet the route goes: entry (facing the previous planet, so the black hole) -> middle -> exit pad (facing the next one). */
+const CHAIN = [];
+let routeR = null, routeSeed = 1, built = 0;
+const ROUTE_UP = V(0, 1, 0);
+function themeFor(i) { return THEMES[Math.floor(i / 4) % THEMES.length]; }
+function planPlanet() {
+  const i = CHAIN.length, R = routeR;
+  const r = i === 0 ? 28 : 22 + R() * 8;
+  if (i === 0) { CHAIN.push({ i, c: V(), r, S: 0, dir: V(0, 0, -1), up: V(0, 1, 0), yaw: 0, pitch: 0, gap: 0, th: themeFor(0), body: null }); return; }
+  const p = CHAIN[i - 1];
+  const wide = i % 3 === 0;                  // every third jump is too wide: take the launch pad
+  const gap = wide ? 8 + R() * 3 : 3.0 + R() * 1.4;
+  // winding route: turns left and right, rises and dips a little, always forward
+  const yaw = p.yaw + (R() - 0.5) * 0.9, pitch = clamp(p.pitch * 0.4 + (R() - 0.5) * 0.4, -0.3, 0.3);
+  const head = V(Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), -Math.cos(pitch) * Math.cos(yaw));
+  p.dir.copy(head); p.gap = gap; p.up.copy(ROUTE_UP).addScaledVector(head, -head.y).normalize();
+  const c = p.c.clone().addScaledVector(head, p.r + gap + r);
+  CHAIN.push({ i, c, r, S: p.S + p.r + gap + r, dir: head.clone(), up: p.up.clone(), yaw, pitch, gap: 0, th: themeFor(i), body: null });
+}
+function slerpN(a, c, k, out) {
+  const w = Math.acos(clamp(a.dot(c), -1, 1));
+  if (w < 1e-4) return out.copy(a);
+  const s = Math.sin(w);
+  return out.copy(a).multiplyScalar(Math.sin((1 - k) * w) / s).addScaledVector(c, Math.sin(k * w) / s).normalize();
+}
+/* point of the route on planet b, t from 0 (entry) to 1 (exit pad) */
+function routeN(b, t, out) { return t < 0.5 ? slerpN(b.nIn, b.nMid, t * 2, out) : slerpN(b.nMid, b.nOut, (t - 0.5) * 2, out); }
+/* progress of a surface normal along the route (0 entry .. 1 exit) */
+function routeT(b, n) { const a = Math.acos(clamp(n.dot(b.nIn), -1, 1)), c = Math.acos(clamp(n.dot(b.nOut), -1, 1)); return a / Math.max(1e-3, a + c); }
+/* where the hero lands on planet j: just past its entry point */
+function landingN(j) { const P = CHAIN[j], prev = CHAIN[j - 1]; return prev.dir.clone().negate().addScaledVector(P.up, 0.22).normalize(); }
+function buildPlanet(i) {
+  const P = CHAIN[i], N = CHAIN[i + 1];
+  const R = mulberry32((routeSeed ^ Math.imul(i + 1, 2654435761)) >>> 0);
+  const th = P.th, lowg = th.trait === 'lowgrav';
+  const b = makePlanet(P.c, P.r, th, R); b.ci = i; P.body = b;
+  b.nIn = (i ? CHAIN[i - 1].dir : P.dir).clone().negate();
+  b.nOut = P.dir.clone();
+  const m = V().addVectors(b.nIn, b.nOut); if (m.length() < 0.6) m.addScaledVector(P.up, 0.9); b.nMid = m.normalize();
+  b.comet = !!(G && i > 0 && i % G.M.cometEvery === 0);
+  // exit pad + its dotted flight arc to the next planet
+  b.pad = makeExitPad(b, b.nOut);
+  const pB = V().copy(N.c).addScaledVector(landingN(i + 1), N.r), pA = b.pad.p, span = pA.distanceTo(pB);
+  const ctrl = pA.clone().add(pB).multiplyScalar(0.5).addScaledVector(P.up, span * 0.45 + 3.5);
+  b.pad.flight = { pB, ctrl, span };
+  const NA = 22, arr = new Float32Array(NA * 3);
+  for (let k = 0; k < NA; k++) { bez(pA, ctrl, pB, (k + 0.5) / NA, T2); arr[k * 3] = T2.x; arr[k * 3 + 1] = T2.y; arr[k * 3 + 2] = T2.z; }
+  const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const pts = new THREE.Points(ag, new THREE.PointsMaterial({ map: TEX.sparkle, color: new THREE.Color(PAL.cyan).multiplyScalar(1.4), size: 0.6, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  b.group.add(pts); arcs.push(pts);
+  if (P.gap > 6) addShard(bez(pA, ctrl, pB, 0.5, V()), b, null);   // bonus shard on top of the wide jumps
+  // shards in a weaving line along the route (every fifth floats: jump for it)
+  const nn = V(), n2 = V(), tg = V(), sd = V();
+  const L = P.r * (b.nIn.angleTo(b.nMid) + b.nMid.angleTo(b.nOut)), cnt = Math.floor(L / 5.5), ph = R() * 6, t0 = i === 0 ? 0.3 : 0.1;
+  for (let k = 0; k < cnt; k++) {
+    const t = t0 + (0.9 - t0) * k / Math.max(1, cnt - 1);
+    routeN(b, t, nn); routeN(b, Math.min(1, t + 0.01), n2); tg.subVectors(n2, nn); sd.crossVectors(nn, tg).normalize();
+    const n = nn.clone().addScaledVector(sd, Math.sin(t * 11 + ph) * 2.6 / P.r).normalize();
+    addShard(surf(b, n, k % 5 === 2 ? (lowg ? 4.2 : 2.7) : 1.0), b, n);
   }
-  for (const [a, b] of links) {
-    const L = makeLink(a, b, R);
-    if (R() < 0.6) { const p = bez(L.pA, L.ctrl, L.pB, 0.5, V()); addShard(p, null, null); }   // bonus shard at the top of the arc
-  }
-  if (th.trait === 'moon') moon = makeMoon(bodies[0], th, R);
-  // theme vents, away from the spawn and the launch pads
+  // unstable core
+  if (i > 0 && R() < (th.trait === 'core' ? 0.75 : 0.32)) { routeN(b, 0.62, nn); addCore(b, nn.clone()); }
+  // theme vents near the route
   if (th.trait === 'geyser' || th.trait === 'lava') {
-    for (const b of bodies) {
-      if (b.moon) continue;
-      const want = Math.round(b.r * (th.trait === 'lava' ? 0.22 : 0.16)) + (k > 6 ? 1 : 0);
-      let made = 0, guard = 0;
-      while (made < want && guard++ < 60) {
-        const nn = randDir(R, V());
-        if (b === bodies[0] && nn.y > 0.85) continue;
-        if (b.props.some((q) => q.n.dot(nn) > Math.cos(3.4 / b.r))) continue;
-        addVent(b, nn, th.trait, R); made++;
-        if (th.trait === 'geyser' && R() < 0.75) addShard(surf(b, nn, 7.2), b, nn);   // only a geyser reaches it
-      }
+    const want = Math.round(P.r * (th.trait === 'lava' ? 0.16 : 0.12));
+    for (let k = 0, guard = 0; k < want && guard < 40; guard++) {
+      routeN(b, 0.2 + R() * 0.65, nn);
+      const n = nn.clone().add(randDir(R, V()).multiplyScalar(th.trait === 'lava' ? 0.08 : 0.16)).normalize();
+      if (b.props.some((q) => q.n.dot(n) > Math.cos(3.4 / P.r))) continue;
+      addVent(b, n, th.trait, R); k++;
     }
   }
-  // props: density follows the surface
-  for (const b of bodies) {
-    const cnt = b.moon ? 2 : Math.round(4 + b.r * b.r * 0.045);
-    for (let i = 0; i < cnt; i++) {
-      const nn = randDir(R, V());
-      if (b === bodies[0] && nn.y > 0.8) continue;   // keep the spawn clear
-      if (b.props.some((q) => q.n.dot(nn) > Math.cos(2.4 / b.r))) continue;
-      placeProp(b, nn, R, i === 0 && b !== bodies[0] && !b.moon ? 10 : (b.moon ? Math.floor(R() * 3) : null));
-    }
+  // props, off the route corridor
+  const samples = []; for (let k = 0; k <= 16; k++) samples.push(routeN(b, k / 16, V()));
+  const want2 = Math.round(5 + P.r * P.r * 0.028);
+  for (let k = 0, guard = 0; k < want2 && guard < want2 * 5; guard++) {
+    const n = randDir(R, V());
+    if (samples.some((q) => q.dot(n) > Math.cos(4.2 / P.r))) continue;
+    if (b.props.some((q) => q.n.dot(n) > Math.cos(2.6 / P.r))) continue;
+    placeProp(b, n, R); k++;
   }
-  // shards spread over the surfaces (some floating high: jump for them)
-  const boss = k % G.M.bossEvery === 0;
-  const want = boss ? 8 : Math.min(22, 8 + k * 2);
-  if (moon) for (let i = 0; i < 3; i++) { const nn = randDir(R, V()); addShard(surf(moon, nn, 1.0), moon, nn); }
-  const area = bodies.reduce((s, b) => s + (b.moon ? 0 : b.r * b.r), 0);
-  let made = shards.length, guard = 0;
-  while (made < want && guard++ < 500) {
-    let x = R() * area, b = bodies[0];
-    for (const q of bodies) { if (q.moon) continue; x -= q.r * q.r; if (x <= 0) { b = q; break; } }
-    const nn = randDir(R, V());
-    if (b === bodies[0] && nn.y > 0.95) continue;
-    if (b.props.some((q) => q.n.dot(nn) > Math.cos((q.rad + 1.2) / b.r))) continue;
-    if (shards.some((s) => s.body === b && s.n && s.n.dot(nn) > Math.cos(2.5 / b.r))) continue;
-    const high = R() < (th.trait === 'lowgrav' ? 0.45 : 0.3);
-    addShard(surf(b, nn, high ? (th.trait === 'lowgrav' ? 4.2 : 2.7) : 1.0), b, nn); made++;
-  }
-  G.need = shards.length; G.got = 0;
-  // power capsules (one rides the moon)
-  const types = Object.keys(POWERS);
-  const capN = 1 + (k > 1 ? 1 : 0) + (k > 4 ? 1 : 0);
-  const statics = bodies.filter((b) => !b.moon);
-  for (let i = 0; i < capN; i++) { const b = statics[1 + Math.floor(R() * (statics.length - 1))] || statics[0]; addCap(b, randDir(R, V()), types[Math.floor(R() * types.length)]); }
-  if (moon) addCap(moon, randDir(R, V()), types[Math.floor(R() * types.length)]);
-  G.boss = boss; G.bossDown = !boss; G.sectorT = 0; G.theme = th; G.starDone = false; G.secHit = false;
-  G.gravK = th.trait === 'lowgrav' ? 0.66 : 1;
-  G.time = G.M.time + Math.min(12, (k - 1) * 2);
-  G.spawnT = 2.5; G.meteorT = 7; G.enemyCap = Math.min(12, Math.round((3 + k * 1.5) * (G.mode === 'hard' ? 1.25 : 1)));
-  // initial monsters, away from the spawn
-  for (let i = 0; i < Math.min(G.enemyCap, 3 + k); i++) spawnEnemy(R);
+  // power capsule
+  if (R() < 0.55) { routeN(b, 0.35 + R() * 0.35, nn); const types = Object.keys(POWERS); addCap(b, nn.clone(), types[Math.floor(R() * types.length)]); }
+  // monsters along the way
+  if (i > 0) { const n0 = Math.min(6, 2 + Math.floor(i / 2)); for (let k = 0; k < n0; k++) spawnEnemy(R, b, 0.2 + 0.7 * (k + R() * 0.6) / n0); }
+  return b;
+}
+/* keep 2 planets built ahead of the hero (and the route planned beyond) */
+function ensureAhead(ci) {
+  while (CHAIN.length < ci + 5) planPlanet();
+  while (built <= ci + 2) buildPlanet(built++);
 }
 
-/* ================= THE HERO ================= */
-const H = { pos: V(), n: V(0, 1, 0), vel: V(), f: V(0, 0, 1), body: null, grounded: true, jumps: 1, airT: 0, dashT: 0, dashCD: 0, spinT: 0, spinCD: 0, flight: null, landT: 0, hitT: 0, squash: 0, dead: false, padLock: null, startedJump: false };
+/* ================= THE BLACK HOLE ================= */
+/* It travels along the route through the planet centers and eats them one by one. */
+const BH = { s: 0, speed: 0, pos: V(0, 0, 80), slowT: 0, prox: 0, dir: V(0, 0, -1), up: V(0, 1, 0) };
+function chainPos(s, out, dirOut) {
+  let i = 0; while (i < CHAIN.length - 1 && CHAIN[i + 1].S <= s) i++;
+  const P = CHAIN[i];
+  if (!P) return out.set(0, 0, 0);
+  if (i >= CHAIN.length - 1 || s < P.S) { if (dirOut) dirOut.copy(P.dir); return out.copy(P.c).addScaledVector(P.dir, s - P.S); }
+  const N = CHAIN[i + 1];
+  if (dirOut) dirOut.subVectors(N.c, P.c).normalize();
+  return out.copy(P.c).lerp(N.c, (s - P.S) / (N.S - P.S));
+}
+const bhRoot = new THREE.Group(); scene.add(bhRoot);
+const bhCore = new THREE.Mesh(new THREE.SphereGeometry(BHR, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+bhRoot.add(bhCore);
+const bhTilt = new THREE.Group(); bhRoot.add(bhTilt);
+// accretion disk: swirling bands, white-hot inside, orange then rose outside, one side brighter
+const diskMat = new THREE.ShaderMaterial({
+  uniforms: { uT: { value: 0 }, uI: { value: 1 } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: [
+    'uniform float uT; uniform float uI; varying vec3 vP;',
+    'void main(){',
+    '  float r = length(vP.xy), a = atan(vP.y, vP.x);',
+    '  float k = clamp((r - ' + (BHR * 1.2).toFixed(2) + ') / ' + (BHR * 2.7).toFixed(2) + ', 0.0, 1.0);',
+    '  float lr = log(max(r, 0.1));',
+    '  float s1 = sin(a * 3.0 + lr * 9.0 - uT * 2.4) * 0.5 + 0.5, s2 = sin(a * 7.0 - lr * 15.0 - uT * 3.9) * 0.5 + 0.5;',
+    '  float band = mix(0.45, 1.0, s1 * 0.7 + s2 * 0.3);',
+    '  vec3 c = mix(vec3(1.0, 0.96, 0.86), vec3(1.0, 0.55, 0.2), smoothstep(0.0, 0.35, k));',
+    '  c = mix(c, vec3(0.95, 0.25, 0.55), smoothstep(0.35, 0.9, k));',
+    '  float dop = 0.7 + 0.5 * sin(a);',
+    '  float al = smoothstep(0.0, 0.05, k) * (1.0 - smoothstep(0.5, 1.0, k)) * band * dop;',
+    '  gl_FragColor = vec4(c * al * 0.8 * uI, al * uI);',
+    '}'
+  ].join('\n'),
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false
+});
+const bhDisk = new THREE.Mesh(new THREE.RingGeometry(BHR * 1.2, BHR * 3.9, 160, 2), diskMat); bhTilt.add(bhDisk);
+const photonTex = canvasTex(256, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s / 2, s * 0.3, s / 2, s / 2, s * 0.5);
+  r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.08, 'rgba(255,240,215,.95)'); r.addColorStop(0.22, 'rgba(255,150,80,.35)'); r.addColorStop(1, 'rgba(255,70,90,0)');
+  g.fillStyle = r; g.fillRect(0, 0, s, s);
+});
+const bhRing = new THREE.Sprite(new THREE.SpriteMaterial({ map: photonTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+bhRing.scale.set(BHR / 0.3, BHR / 0.3, 1); bhRoot.add(bhRing);
+const bhGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(1.0, 0.42, 0.25), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+bhGlow.scale.set(BHR * 6, BHR * 6, 1); bhRoot.add(bhGlow);
+/* gravitational lens: a light screen-space warp around the horizon when it is in view */
+const lensPass = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uR: { value: 0.1 }, uAsp: { value: 1 }, uS: { value: 0.9 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 uC; uniform float uR; uniform float uAsp; uniform float uS; varying vec2 vUv;' +
+    'void main(){ vec2 d = vUv - uC; d.x *= uAsp; float r = length(d); vec2 dir = d / max(r, 1e-4);' +
+    ' float pull = uS * uR * uR / max(r, uR) * smoothstep(uR * 2.6, uR * 1.15, r) * smoothstep(uR * 0.9, uR * 1.04, r);' +
+    ' vec2 o = dir * pull; o.x /= uAsp; gl_FragColor = texture2D(tDiffuse, vUv + o); }'
+});
+lensPass.enabled = false;
+composer.insertPass(lensPass, 1);
+let lensForceOff = false;
+/* debris: rocks torn off the planets, spiraling into the hole (one instanced mesh) */
+const DEB_N = 90, DEB = [];
+const debMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ color: 0x3a2a34, emissive: new THREE.Color(0xff6a2a), emissiveIntensity: 0.55, roughness: 0.85, flatShading: true }), DEB_N);
+debMesh.frustumCulled = false; debMesh.castShadow = false; scene.add(debMesh);
+for (let i = 0; i < DEB_N; i++) DEB.push({ live: 0, p: V(), v: V(), s: 1, ax: V(0, 1, 0), a: 0 });
+const DM = new THREE.Matrix4(), DQ = new THREE.Quaternion(), DS = V(), DT = V();
+function spawnDebris(p, v, s) {
+  const q = DEB.find((d) => !d.live); if (!q) return;
+  q.live = 1; q.p.copy(p); q.v.copy(v); q.s = s; q.a = Math.random() * 6; randDir(Math.random, q.ax);
+}
+function updateDebris(dt) {
+  for (const q of DEB) {
+    if (!q.live) continue;
+    DT.subVectors(BH.pos, q.p); const d = Math.max(0.5, DT.length()); DT.divideScalar(d);
+    q.v.addScaledVector(DT, (14 + 2600 / (d * d)) * dt);
+    DS.crossVectors(DT, BH.up).normalize(); q.v.addScaledVector(DS, 60 / Math.sqrt(d) * dt);   // swirl around the hole
+    q.v.multiplyScalar(1 - 0.25 * dt);
+    q.p.addScaledVector(q.v, dt); q.a += dt * 3;
+    if (d < BHR * 0.95 || q.live > 14) q.live = 0; else q.live += dt;
+  }
+  let i = 0;
+  for (const q of DEB) {
+    if (q.live) { DQ.setFromAxisAngle(q.ax, q.a); const d = q.p.distanceTo(BH.pos), sc = q.s * clamp((d - BHR * 0.9) / (BHR * 1.2), 0, 1); DS.set(sc, sc, sc); DM.compose(q.p, DQ, DS); }
+    else DM.makeScale(0, 0, 0);
+    debMesh.setMatrixAt(i++, DM);
+  }
+  debMesh.instanceMatrix.needsUpdate = true;
+}
+/* rocks breaking off the side of a planet that faces the hole */
+function shedDebris(b, rate, dt) {
+  if (Math.random() > rate * dt * PFX_SCALE) return;
+  T1.subVectors(BH.pos, b.c).normalize();
+  const n = T1.clone().add(randDir(Math.random, V()).multiplyScalar(0.55)).normalize();
+  const p = surf(b, n, 0.2, V());
+  spawnDebris(p, n.multiplyScalar(2 + Math.random() * 3), 0.6 + Math.random() * 1.1);
+  if (Math.random() < 0.5) FX.smoke.emit(p.x, p.y, p.z, 0, 0, 0, 0x3a2a3a, 1.2, 0.8, 1.4, 1);
+}
+function updateBlackHole(dt, t) {
+  bhRoot.position.copy(BH.pos);
+  // disk tilted toward the route, so it reads from the planets
+  T1.copy(BH.up).multiplyScalar(1).addScaledVector(BH.dir, 0.4).normalize();
+  bhTilt.quaternion.setFromUnitVectors(ZAX, T1);
+  bhDisk.rotation.z += dt * 0.25;
+  diskMat.uniforms.uT.value = t;
+  // seen from close (the camera can pass right by it), the glow and the disk fade so they never wash out the screen
+  const cd = camera.position.distanceTo(BH.pos), near = clamp((cd - BHR * 2) / (BHR * 4), 0.15, 1);
+  bhGlow.material.opacity = (0.12 + BH.prox * 0.08 + Math.sin(t * 2) * 0.02) * near;
+  diskMat.uniforms.uI.value = 0.35 + 0.65 * near;
+  // the hole lights the scene from behind: warm rim light that grows as it comes closer
+  if (G && (state === 'play' || state === 'dying' || state === 'menu' || state === 'over' || state === 'pause')) {
+    rimLight.color.setRGB(1.0, 0.45 + 0.15 * (1 - BH.prox), 0.3);
+    rimLight.intensity = 0.6 + BH.prox * 1.3;
+    rimLight.position.copy(H.pos).addScaledVector(T2.subVectors(BH.pos, H.pos).normalize(), 20);
+  }
+  updateDebris(dt);
+  // lens: only when the horizon is on screen (and not on the lowest quality)
+  PV.copy(BH.pos).project(camera);
+  const onScreen = PV.z < 1 && Math.abs(PV.x) < 1.6 && Math.abs(PV.y) < 1.6 && quality > 0;
+  lensPass.enabled = onScreen && !lensForceOff;
+  if (onScreen) {
+    const u = lensPass.uniforms;
+    u.uC.value.set(PV.x * 0.5 + 0.5, PV.y * 0.5 + 0.5);
+    T3.copy(BH.pos).addScaledVector(camera.up, BHR).project(camera);
+    u.uR.value = Math.abs(T3.y - PV.y) * 0.5; u.uAsp.value = window.innerWidth / window.innerHeight;
+  }
+}
+
+/* ================= THE HERO (animated CC0 astronauts) ================= */
+const H = { pos: V(), n: V(0, 1, 0), vel: V(), f: V(0, 0, 1), body: null, grounded: true, jumps: 1, airT: 0, dashT: 0, dashCD: 0, spinT: 0, spinCD: 0, boostT: 0, flight: null, landT: 0, hitT: 0, squash: 0, dead: false, padLock: null, startedJump: false };
 const hero = new THREE.Group(); scene.add(hero);
 const heroInner = new THREE.Group(); hero.add(heroInner);
 let heroMixer = null, heroActs = {}, heroCur = null;
@@ -1409,70 +1518,87 @@ const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), new THREE.
 bubble.position.y = 0.8; bubble.visible = false; hero.add(bubble);
 const spinRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 2.1, 40), new THREE.MeshBasicMaterial({ map: TEX.ring, color: new THREE.Color(PAL.rose).multiplyScalar(2), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
 spinRing.rotation.x = -Math.PI / 2; spinRing.position.y = 0.7; hero.add(spinRing);
-const crest = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(PAL.gold).multiplyScalar(1.6), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-crest.scale.set(0.5, 0.5, 1); crest.position.set(0, 1.85, 0); hero.add(crest);
 const landMark = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.56, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
 landMark.renderOrder = 4; landMark.visible = false;
 let speedK = 0; const speedFx = { el: document.getElementById('speedFx'), o: -1 };
 const blob = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
 scene.add(blob, landMark);
-// recolor the hero's palette texture for the chosen suit: greens become the cloak hue, browns the trim hue
+// the game asks for generic moves; each maps to the astronaut's own clips
+const ALIAS = { Running_A: 'Run', Jump_Start: 'Jump', Dodge_Forward: 'Run', Hit_A: 'HitReact', Death_A: 'Death', '2H_Melee_Attack_Spin': 'Punch', Cheer: 'Wave' };
+function charById(id) { return CHARS.find((q) => q.id === id) || CHARS[0]; }
+function charUnlocked(q) { return SV.shards >= q.need; }
+const charLoads = {};
+function loadChar(id) {
+  const ch = charById(id);
+  if (MODELS[ch.file]) return Promise.resolve(ch);
+  if (!charLoads[ch.file]) charLoads[ch.file] = new Promise((res) => {
+    const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
+    gl.load(ASSET + 'models/' + ch.file + '.glb', (g) => { g.scene.traverse((o) => { if (o.geometry) o.geometry.__shared = true; }); MODELS[ch.file] = g.scene; ANIMS[ch.file] = g.animations || []; res(ch); }, undefined, () => res(ch));
+  });
+  return charLoads[ch.file];
+}
+// recolor the space suit (light grey in the atlas) for the chosen suit color; heads, gloves and visor keep theirs
 const heroTexCache = {};
-function heroTexture(src, suit) {
-  if (heroTexCache[suit.id]) return heroTexCache[suit.id];
+function heroTexture(src, ch, suit) {
+  if (!suit.col || !src || !src.image) return src;
+  const key = ch.id + '|' + suit.id;
+  if (heroTexCache[key]) return heroTexCache[key];
   let out = src;
   try {
     const img = src.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height), a = d.data, col = new THREE.Color(), hsl = {};
+    const d = g.getImageData(0, 0, c.width, c.height), a = d.data, col = new THREE.Color(), hsl = {}, tgt = {};
+    new THREE.Color(suit.col).getHSL(tgt);
     for (let i = 0; i < a.length; i += 4) {
-      col.setRGB(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255); col.getHSL(hsl);
-      const hue = hsl.h * 360;
-      let l = hsl.l;
-      if (suit.dark) l *= 0.55; else if (suit.light) l = Math.min(0.85, l * 1.25 + 0.08);
-      if (hue > 70 && hue < 200 && hsl.s > 0.12) col.setHSL(suit.cloak, Math.min(1, hsl.s * 1.15), Math.min(0.66, l * 1.05));
-      else if (hue >= 10 && hue <= 50 && hsl.s > 0.15) col.setHSL(suit.trim, Math.min(1, hsl.s * 1.1), Math.min(0.8, l));
-      a[i] = col.r * 255; a[i + 1] = col.g * 255; a[i + 2] = col.b * 255;
+      col.setRGB(a[i] / 255, a[i + 1] / 255, a[i + 2] / 255, THREE.SRGBColorSpace); col.getHSL(hsl);
+      if (hsl.s < 0.13 && hsl.l > 0.5 && hsl.l < 0.93) {
+        col.setHSL(tgt.h, Math.max(0.42, tgt.s * 0.85), clamp(hsl.l * (0.45 + tgt.l * 0.7), 0.2, 0.8));
+        a[i] = col.r * 255; a[i + 1] = col.g * 255; a[i + 2] = col.b * 255;
+      }
     }
     g.putImageData(d, 0, 0);
     out = new THREE.CanvasTexture(c); out.flipY = src.flipY; out.colorSpace = THREE.SRGBColorSpace; out.magFilter = src.magFilter; out.minFilter = src.minFilter;
   } catch (e) { out = src; }
-  heroTexCache[suit.id] = out;
+  heroTexCache[key] = out;
   return out;
 }
-let heroSuit = null;
-function buildHero(suitId) {
-  const suit = suitById(suitId || SV.suit);
-  heroSuit = suit;
+let heroSuit = null, heroChar = null;
+function buildHero(suitId, charId) {
+  const suit = suitById(suitId || SV.suit), ch = charById(charId || SV.char);
+  heroSuit = suit; heroChar = ch;
   while (heroInner.children.length) heroInner.remove(heroInner.children[0]);
   heroCur = null;
-  const src = MODELS.hero;
+  const src = MODELS[ch.file];
   if (src) {
     const inner = cloneSkinned(src);
-    const box = new THREE.Box3().setFromObject(inner), sz = V(); box.getSize(sz);
-    inner.scale.setScalar(1.55 / Math.max(0.01, sz.y));
+    heroMixer = new THREE.AnimationMixer(inner);
+    heroActs = {};
+    for (const c of ANIMS[ch.file] || []) heroActs[c.name] = heroMixer.clipAction(c);
+    for (const k of ['Jump', 'Jump_Land', 'HitReact', 'Death', 'Punch']) if (heroActs[k]) { heroActs[k].setLoop(THREE.LoopOnce, 1); heroActs[k].clampWhenFinished = true; }
+    for (const k in ALIAS) if (heroActs[ALIAS[k]]) heroActs[k] = heroActs[ALIAS[k]];
+    // measure the posed model (skinned bounds), then fit it to 1.6 units, feet on the ground
+    if (heroActs.Idle) { heroActs.Idle.play(); heroMixer.update(0); heroActs.Idle.stop(); }
+    inner.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(inner, true), sz = V(); box.getSize(sz);
+    const s = 1.6 / Math.max(0.01, sz.y);
+    inner.scale.multiplyScalar(s); inner.position.y -= box.min.y * s;
     inner.traverse((m) => {
       if (!m.isMesh) return;
       m.castShadow = true; m.frustumCulled = false;
       const mat = m.material.clone();
-      if (mat.map) mat.map = heroTexture(mat.map, suit);
-      if (m.name.indexOf('Cape') >= 0) { mat.color = new THREE.Color(suit.cape); mat.emissive = new THREE.Color(suit.capeE); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.9; }
-      else if (m.name.indexOf('Head') >= 0) { mat.color.set(0xffffff); mat.emissive = new THREE.Color(suit.head); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.35; }
-      else { mat.color.set(0xffffff); mat.emissive = new THREE.Color(suit.glow); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.12; }
-      mat.roughness = 0.6; m.material = mat;
+      if (mat.map) mat.map = heroTexture(mat.map, ch, suit);
+      mat.roughness = 0.55; mat.metalness = 0.05;
+      mat.emissive = new THREE.Color(suit.glow); mat.emissiveMap = mat.map; mat.emissiveIntensity = 0.06;
+      m.material = mat;
     });
     heroInner.add(inner);
-    heroMixer = new THREE.AnimationMixer(inner);
-    heroActs = {};
-    for (const c of ANIMS.hero) heroActs[c.name] = heroMixer.clipAction(c);
-    for (const k of ['Jump_Start', 'Jump_Land', 'Dodge_Forward', 'Hit_A', 'Death_A', '2H_Melee_Attack_Spin']) if (heroActs[k]) { heroActs[k].setLoop(THREE.LoopOnce, 1); heroActs[k].clampWhenFinished = true; }
   } else {
-    const mk = (geo, col, em) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, emissive: em || 0, emissiveIntensity: 0.6 })); m.castShadow = true; return m; };
-    const body = mk(new THREE.CapsuleGeometry(0.32, 0.6, 4, 10), 0xd8d0ff, suit.head); body.position.y = 0.65; heroInner.add(body);
-    const cape = mk(new THREE.ConeGeometry(0.42, 0.8, 8, 1, true), suit.cape, suit.capeE); cape.position.set(0, 0.7, -0.12); heroInner.add(cape);
-    heroMixer = null;
+    const mk = (geo, col) => { const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })); m.castShadow = true; return m; };
+    const body = mk(new THREE.CapsuleGeometry(0.34, 0.6, 4, 10), suit.col || 0xe8e8f0); body.position.y = 0.66; heroInner.add(body);
+    const helm = mk(new THREE.SphereGeometry(0.3, 16, 12), 0x202838); helm.position.set(0, 1.25, 0.08); heroInner.add(helm);
+    heroMixer = null; heroActs = {};
   }
-  crest.material.color.set(suit.glow).multiplyScalar(1.6); heroLight.color.set(suit.glow);
+  heroLight.color.set(suit.glow);
 }
 function heroAnim(name, fade) {
   if (!heroMixer) return;
@@ -1483,8 +1609,11 @@ function heroAnim(name, fade) {
 }
 function placeHero(b, n) {
   H.body = b; H.n.copy(n).normalize(); surf(b, H.n, 0, H.pos); H.vel.set(0, 0, 0);
-  H.grounded = true; H.jumps = 1; H.airT = 0; H.dashT = 0; H.spinT = 0; H.flight = null; H.dead = false; H.padLock = null;
-  anyPerp(H.n, H.f); CAM.fwd.copy(H.f);
+  H.grounded = true; H.jumps = 1; H.airT = 0; H.dashT = 0; H.spinT = 0; H.boostT = 0; H.flight = null; H.dead = false; H.padLock = null;
+  // face along the route
+  if (b.nOut) { routeN(b, Math.min(1, routeT(b, H.n) + 0.08), T1); H.f.subVectors(T1, H.n); tangent(H.f, H.n); if (H.f.lengthSq() < 1e-6) anyPerp(H.n, H.f); H.f.normalize(); }
+  else anyPerp(H.n, H.f);
+  CAM.fwd.copy(H.f);
   hero.position.copy(H.pos); orient(hero, H.n, H.f);
 }
 
@@ -1552,7 +1681,7 @@ class Enemy {
   constructor(type, b, n) {
     this.type = type; this.b = b; this.n = n.clone(); this.f = anyPerp(this.n, V()); this.t = 0; this.state = 'spawn'; this.alive = true; this.hp = type === 'turret' ? 2 : 1;
     this.h = 0; this.cy = 0.6; this.p = V(); this.turnT = 0; this.cool = 1.5 + Math.random() * 2; this.flash = 0; this.mixer = null; this.acts = {}; this.cur = null; this.oneShot = 0;
-    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); world.add(this.root);
+    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); b.group.add(this.root);
     const M = buildMonster(type);
     if (M) {
       this.body.add(M.g); this.mixer = M.mixer; this.acts = M.acts;
@@ -1608,7 +1737,7 @@ class Enemy {
   }
   center(out) { return surf(this.b, this.n, this.h + this.cy, out); }
   sync() { surf(this.b, this.n, this.h, this.root.position); orient(this.root, this.n, this.f); }
-  remove() { world.remove(this.root); if (this.mixer) this.mixer.stopAllAction(); }
+  remove() { if (this.root.parent) this.root.parent.remove(this.root); if (this.mixer) this.mixer.stopAllAction(); }
   move(d) { this.n.addScaledVector(this.f, d / this.b.r).normalize(); tangent(this.f, this.n).normalize(); }
   face(target, rate, dt) { T1.copy(target); tangent(T1, this.n); if (T1.lengthSq() < 1e-5) return; T1.normalize(); this.f.lerp(T1, 1 - Math.exp(-rate * dt)); tangent(this.f, this.n).normalize(); }
   hittable() { return this.alive && this.state !== 'spawn'; }
@@ -1627,7 +1756,7 @@ class Enemy {
     burst(c, this.n, ENEMY[this.type].col, 26, 7, 0.5, 0.6); sparkles(c, this.n, 0xffffff, 8, 1); puff(c, this.n, 0x2a1a4a, 5, 0.9);
     ring(surf(this.b, this.n, 0, T2), this.n, ENEMY[this.type].col, 0.4, 3.2, 0.45);
     Audio.play('kill', 0.8); hitStop = Math.max(hitStop, 0.06); addShake(0.25);
-    G.kills++; addScore(ENEMY[this.type].pts, c, '#ff86bd', byStomp ? 'STOMP ' : '');
+    G.kills++; gainBoost(byStomp ? 8 : 5); floatText(c, byStomp ? 'STOMP!' : 'SMASH!', '#ff86bd', 20);
   }
   update(dt) {
     this.t += dt;
@@ -1644,7 +1773,7 @@ class Enemy {
     if (this.flash > 0) this.flash -= dt;
     if (frozen) { this.sync(); return; }
     const sameBody = H.body === this.b && !H.flight;
-    const sp = this.speed * G.M.speed * (1 + Math.min(0.5, (G.sector - 1) * 0.06));
+    const sp = this.speed * G.M.speed * (1 + Math.min(0.5, this.b.ci * 0.04));
     const near = sameBody && this.root.position.distanceTo(H.pos) < 2.6;
     if (this.type === 'urchin') {
       this.turnT -= dt; if (this.turnT <= 0) { this.turnT = 1 + Math.random() * 2; this.turn = (Math.random() - 0.5) * 2.2; }
@@ -1688,31 +1817,31 @@ class Enemy {
   }
 }
 function fireOrb(e) {
-  const m = new THREE.Mesh(EGEO.orb, EMAT.orb); world.add(m);
+  const m = new THREE.Mesh(EGEO.orb, EMAT.orb); e.b.group.add(m);
   const h = new THREE.Sprite(haloMat(PAL.orange)); h.scale.set(1.2, 1.2, 1); m.add(h);
   const f = tangent(T1.subVectors(H.pos, e.root.position), e.n).normalize().clone();
   orbs.push({ m, b: e.b, n: e.n.clone().addScaledVector(f, 0.9 / e.b.r).normalize(), f, t: 0, alive: true });
   Audio.play('dash', 0.4, 1.8); sparkles(e.center(T2), e.n, PAL.orange, 6, 0.4);
 }
-function pickType(R) {
-  const k = G.sector, pool = ['urchin', 'urchin', 'wisp'];
+function pickType(R, k) {
+  const pool = ['urchin', 'urchin', 'wisp'];
   if (k >= 2) pool.push('drone', 'drone');
   if (k >= 3) pool.push('turret');
-  if (k >= 4) pool.push('wisp', 'turret');
+  if (k >= 5) pool.push('wisp', 'turret');
   return pool[Math.floor(R() * pool.length)];
 }
-function spawnEnemy(R) {
-  R = R || G.rnd;
-  const type = pickType(R);
-  for (let tries = 0; tries < 30; tries++) {
-    const b = bodies[Math.floor(R() * bodies.length)], n = randDir(R, V());
-    if (b.moon) continue;
+/* a monster on planet b, near the route at progress t (0 entry .. 1 exit) */
+function spawnEnemy(R, b, t) {
+  R = R || G.rnd; if (!b || !b.nIn) return;
+  const type = pickType(R, b.ci);
+  for (let tries = 0; tries < 20; tries++) {
+    const n = routeN(b, clamp(t + (R() - 0.5) * 0.08, 0.05, 0.95), V()).add(randDir(R, V()).multiplyScalar(3.2 / b.r)).normalize();
     const p = surf(b, n, 0);
-    if (p.distanceTo(H.pos) < 9) continue;
+    if (state === 'play' && p.distanceTo(H.pos) < 8) continue;
     if (vents.some((v) => v.b === b && v.n.dot(n) > Math.cos(2.5 / b.r))) continue;
-    if (b === bodies[0] && n.y > 0.75 && G.sectorT < 2) continue;
-    if (pads.some((q) => q.p.distanceTo(p) < 2.2)) continue;
-    if (type === 'turret' && enemies.filter((e) => e.type === 'turret' && e.b === b).length) continue;
+    if (b.pad && b.pad.p.distanceTo(p) < 3.5) continue;
+    if (b.core && b.core.p.distanceTo(p) < 3.5) continue;
+    if (type === 'turret' && enemies.filter((e) => e.type === 'turret' && e.b === b).length > 1) continue;
     enemies.push(new Enemy(type, b, n)); return;
   }
 }
@@ -1760,18 +1889,23 @@ function makeComet() {
 }
 function bossGlow(hex) { for (const m of B.glowMats) m.emissive.setHex(hex); }
 function startBoss() {
-  const k = Math.floor(G.sector / G.M.bossEvery);
-  const hp = (G.mode === 'hard' ? 4 : 3) + Math.max(0, k - 1);
   const m = makeComet();
-  B = Object.assign(m, { hp, max: hp, state: 'enter', t: 0, pos: V().copy(H.pos).addScaledVector(H.n, 40).add(V(25, 10, -20)), vel: V(), tb: null, tn: V(), hitCD: 0 });
+  B = Object.assign(m, { hp: 1, max: 1, state: 'enter', t: 0, pos: V().copy(H.pos).addScaledVector(H.n, 40).add(V(25, 10, -20)), vel: V(), tb: null, tn: V(), hitCD: 0, dives: 0, home: H.body });
   B.root.position.copy(B.pos);
-  show($('bossBar'), true); updateBossBar();
-  banner('THE COMET', 'STOMP ITS CORE WHEN IT CRASHES', '#ff4d9d');
+  banner('THE COMET', 'STOMP IT WHEN IT CRASHES: BIG LEAP', '#ff4d9d');
   Audio.play('boss', 0.9); Music.level = 2; bossLight.color.set(PAL.rose); bossLight.distance = 14; bossLight.intensity = 20; bossLight.visible = true;
 }
-function updateBossBar() { if (B) $('bossFill').style.width = Math.max(0, B.hp / B.max * 100) + '%'; }
+function updateBossBar() {}
+/* the comet gives up (three dives, or the hero left its planet) and flies off */
+function cometLeave() {
+  if (!B) return;
+  burst(B.pos, H.n, PAL.gold, 24, 8, 0.5, 0.5); puff(B.pos, H.n, 0x4a3a6a, 6, 1.4);
+  scene.remove(B.root); disposeTree(B.root); B = null; bossLight.intensity = 0; bossLight.visible = false;
+  Music.level = 1;
+}
 function updateBoss(dt) {
   if (!B) return;
+  if (state === 'play' && (H.flight || (H.body !== B.home && H.grounded) || B.home.dying > 0) && B.state !== 'stun') { cometLeave(); return; }
   B.t += dt; if (B.hitCD > 0) B.hitCD -= dt;
   const frozen = G.pw.freeze > 0;
   const n = H.n, hb = H.body;
@@ -1786,7 +1920,7 @@ function updateBoss(dt) {
     T1.copy(surf(B.tb, B.tn, 9));
     B.pos.lerp(T1, 1 - Math.exp(-3 * dt));
     if (Math.floor(B.t * 10) % 3 === 0) ring(surf(B.tb, B.tn, 0, T2), B.tn, PAL.red, 3.2, 2.8, 0.25);
-    if (B.t > 1.25) { B.state = 'dive'; B.t = 0; B.from = B.pos.clone(); }
+    if (B.t > 1.25) { B.state = 'dive'; B.t = 0; B.from = B.pos.clone(); B.dives++; }
   } else if (B.state === 'dive') {
     const k = Math.min(1, B.t / 0.32);
     surf(B.tb, B.tn, 1.3, T1); B.pos.copy(B.from).lerp(T1, k * k);
@@ -1806,7 +1940,7 @@ function updateBoss(dt) {
   } else if (B.state === 'recover') {
     surf(B.tb, B.tn, 1.3 + easeOut(Math.min(1, B.t / 0.6)) * 6, T1); B.pos.lerp(T1, 1 - Math.exp(-8 * dt));
     for (const q of B.rocks) q.r.position.copy(q.d).multiplyScalar(lerp(q.r.position.length(), 2.0, Math.min(1, dt * 6)));
-    if (B.t > 0.6) { B.state = 'chase'; B.t = 0; bossGlow(PAL.gold); }
+    if (B.t > 0.6) { B.state = 'chase'; B.t = 0; bossGlow(PAL.gold); if (B.dives >= 3) { toast('The comet flew away'); cometLeave(); return; } }
   }
   B.vel.subVectors(B.pos, B.root.position).divideScalar(Math.max(dt, 0.001));
   B.root.position.copy(B.pos);
@@ -1832,7 +1966,7 @@ function bossHit(byStomp) {
   const p = B.pos.clone();
   burst(p, B.tn, PAL.rose, 34, 9, 0.6, 0.7); sparkles(p, B.tn, 0xffffff, 14, 2);
   Audio.play('bosshit', 1); hitStop = 0.12; addShake(0.6); flash(0.3, '#ff86bd');
-  addScore(400, p, '#ffc93c', byStomp ? 'STOMP ' : '');
+  floatText(p, byStomp ? 'STOMP!' : 'HIT!', '#ffc93c', 24);
   if (B.hp <= 0) { bossDown(); return true; }
   bossRecover(true); return true;
 }
@@ -1842,16 +1976,15 @@ function bossRecover(knock) {
 }
 function bossDown() {
   const p = B.pos.clone(), n = B.tn.clone();
-  for (let i = 0; i < 3; i++) setTimeout(() => { if (state === 'play' || state === 'warp') { burst(p, n, i % 2 ? PAL.rose : PAL.gold, 50, 12, 0.8, 0.9); ring(p, n, PAL.gold, 0.5, 9, 0.7); } }, i * 180);
+  for (let i = 0; i < 3; i++) setTimeout(() => { if (state === 'play') { burst(p, n, i % 2 ? PAL.rose : PAL.gold, 50, 12, 0.8, 0.9); ring(p, n, PAL.gold, 0.5, 9, 0.7); } }, i * 180);
   for (const q of B.rocks) { const w = V(); q.r.getWorldPosition(w); puff(w, n, 0x4a3a6a, 3, 1.4); }
   scene.remove(B.root); disposeTree(B.root); B = null; bossLight.intensity = 0; bossLight.visible = false;
-  show($('bossBar'), false);
-  const pts = 3000 * Math.max(1, Math.floor(G.sector / G.M.bossEvery));
-  G.score += pts; bumpScore(); floatText(p, '+' + fmt(pts), '#ffc93c', 30);
-  banner('COMET DESTROYED', '+' + fmt(pts), '#ffc93c');
-  Audio.play('boss', 1, 1.4); addShake(1); flash(0.6, '#fff2c8'); slowmo = 0.9;
-  G.bossDown = true; G.bosses++; Music.level = 1;
-  if (G.got >= G.need && !gate) openGate();
+  floatText(p, 'COMET SMASHED!', '#ffc93c', 28);
+  banner('COMET SMASHED', 'BIG LEAP  /  THE HOLE FALLS BACK', '#ffc93c');
+  Audio.play('boss', 1, 1.4); addShake(1); flash(0.6, '#fff2c8'); slowmo = 0.6;
+  G.comets++; Music.level = 1; gainBoost(20);
+  BH.s -= 15;
+  setTimeout(() => { if (state === 'play' && !H.flight) leapForward(1); }, 350);
 }
 
 /* ================= METEORS ================= */
@@ -1862,7 +1995,7 @@ function dropMeteor() {
   n.add(off).normalize();
   const m = MODELS.rock_a ? prop('rock_a', 1.2, false, 0x8a5a4a, PAL.orange, 0.8) : new THREE.Mesh(meteorGeo, EMAT.tHead);
   world.add(m);
-  meteors.push({ m, b, n, t: 0, h: 16 });
+  meteors.push({ m, b, n, t: 0, h: 16, f: routeDir(V()).clone() });
   ring(surf(b, n, 0, T2), n, PAL.red, 2.6, 0.8, 1.2);
 }
 function updateMeteors(dt) {
@@ -1871,12 +2004,12 @@ function updateMeteors(dt) {
     if (q.t < 1.2) { if (Math.floor(q.t * 8) % 2 === 0 && Math.random() < 0.3) ring(surf(q.b, q.n, 0, T2), q.n, PAL.red, 2.2, 2.2, 0.2); q.m.visible = false; continue; }
     q.m.visible = true;
     const k = Math.min(1, (q.t - 1.2) / 0.45);
-    surf(q.b, q.n, lerp(q.h, 0.3, k * k), q.m.position); q.m.rotation.x += dt * 6;
+    surf(q.b, q.n, lerp(q.h, 0.3, k * k), q.m.position).addScaledVector(q.f, (1 - k) * 14); q.m.rotation.x += dt * 6;
     FX.soft.emit(q.m.position.x, q.m.position.y, q.m.position.z, q.n.x * 3, q.n.y * 3, q.n.z * 3, Math.random() < 0.5 ? PAL.orange : PAL.gold, 1.1, 0.4, -1.5, 0.5);
     if (k >= 1) {
       const p = surf(q.b, q.n, 0);
       burst(p, q.n, PAL.orange, 30, 8, 0.55, 0.6); puff(p, q.n, 0x3a2a3a, 6, 1.2); ring(p, q.n, PAL.orange, 0.4, 4.5, 0.45);
-      Audio.play('meteor', 0.7); addShake(0.35);
+      Audio.play('meteor', 0.7); addShake(0.35); spawnDebris(p, q.n.clone().multiplyScalar(6), 0.9);
       if (H.body === q.b && !H.flight && H.pos.distanceTo(p) < 2.2 && heightOver(H) < 1.6) hurtHero(p);
       world.remove(q.m); meteors.splice(i, 1);
     }
@@ -1884,86 +2017,179 @@ function updateMeteors(dt) {
 }
 
 /* ================= GAME STATE ================= */
-let state = 'loading';      // loading | menu | play | warp | dying | over | pause | ad
+let state = 'loading';      // loading | menu | play | dying | over | pause | ad
 let G = null;
 let selMode = MODES[load('graviton_mode', 'classic')] ? load('graviton_mode', 'classic') : 'classic';
-const bestKey = (m) => 'graviton_best_' + m;
+const bestKey = (m) => 'graviton_dist_' + m;
 let timeScale = 1, hitStop = 0, shake = 0, slowmo = 0;
 function newGame(mode, seed) {
   const M = MODES[mode];
   G = {
-    mode, M, seed, rnd: mulberry32(seed ^ 0x5bd1e995), score: 0, shown: 0, sector: 1, hearts: M.hearts, maxHearts: M.hearts, time: M.time,
-    combo: 0, comboT: 0, bestCombo: 1, kills: 0, shardsTotal: 0, bosses: 0, stars: 0, starDone: false, secHit: false, pw: { magnet: 0, jetpack: 0, freeze: 0 }, shield: false, revived: false, invuln: 0,
-    need: 0, got: 0, boss: false, bossDown: true, sectorT: 0, spawnT: 0, meteorT: 0, enemyCap: 3, final: false, lowT: 0, cause: '', banked: 0, gravK: 1, theme: THEMES[0]
+    mode, M, seed, rnd: mulberry32(seed ^ 0x5bd1e995), dist: 0, shown: 0, heroS: 0, s0: 0, runT: 0, hearts: M.hearts, maxHearts: M.hearts,
+    boost: 0, kills: 0, shardsTotal: 0, booms: 0, planets: 0, comets: 0, medal: -1, pw: { magnet: 0, jetpack: 0, freeze: 0 }, shield: false, revived: false, invuln: 0,
+    spawnT: 4, meteorT: 9, cometT: 0, lowT: 0, final: false, cause: '', banked: 0, zone: 0, theme: THEMES[0], lastCi: 0, dieT: 0, safe: null
   };
 }
-function mult() { return Math.min(8, 1 + Math.floor(G.combo / 3)); }
-function chain() {
-  G.combo++; G.comboT = 2.6;
-  if (G.combo % 3 === 0 && G.combo <= 21) { Audio.play('combo', 0.6, 1 + mult() * 0.05); }
-  G.bestCombo = Math.max(G.bestCombo, mult());
+/* a fresh galaxy: the route, the first planets, the hole right behind */
+function startRoute(seed) {
+  clearWorld();
+  routeSeed = seed >>> 0; routeR = mulberry32((seed ^ 0x2545f491) >>> 0);
+  ensureAhead(0);
+  const P0 = CHAIN[0];
+  BH.s = P0.S - P0.r - 58; BH.slowT = 0; BH.prox = 0;
+  chainPos(BH.s, BH.pos, BH.dir); BH.up.copy(P0.up);
+  G.theme = themeFor(0); applyTheme(G.theme);
 }
-function addScore(base, p, col, pre) {
-  chain();
-  const pts = base * mult();
-  G.score += pts; bumpScore();
-  floatText(p, (pre || '') + '+' + fmt(pts) + (mult() > 1 ? ' x' + mult() : ''), col || '#fff', mult() > 3 ? 22 : 18);
+/* distance of the hero along the route (same axis as the black hole) */
+function heroS() {
+  const b = H.body; if (!b || !CHAIN[b.ci]) return G.heroS;
+  const P = CHAIN[b.ci];
+  return clamp(P.S + T1.subVectors(H.pos, P.c).dot(P.dir), P.S - P.r - 2, P.S + P.r + P.gap);
+}
+const RD2 = V(), RTMP = V();
+/* direction of the route at the hero's feet (toward the exit pad of the planet) */
+function routeDir(out) {
+  const b = H.body; out = out || RD2;
+  if (!b || !b.nIn) return out.copy(H.f);
+  routeN(b, Math.min(1, routeT(b, H.n) + 0.07), RTMP);
+  out.subVectors(RTMP, H.n); tangent(out, H.n);
+  if (out.lengthSq() < 1e-6) { surf(b, b.nOut, 0, RTMP); out.subVectors(RTMP, H.pos); tangent(out, H.n); }
+  if (out.lengthSq() < 1e-6) out.copy(H.f);
+  return out.normalize();
+}
+function gainBoost(n) {
+  if (!G) return;
+  const was = G.boost >= 100;
+  G.boost = Math.min(100, G.boost + n);
+  if (!was && G.boost >= 100 && state === 'play') { toast(IS_TOUCH ? 'BOOST READY: tap the gold button' : 'BOOST READY: press SHIFT'); Audio.play('power', 0.8, 1.3); }
 }
 function collectShard(s) {
-  s.alive = false; world.remove(s.g);
-  G.got++; G.shardsTotal++;
-  G.time += G.M.bonus; const tp = $('timePlus'); tp.textContent = '+' + G.M.bonus + 's'; tp.classList.remove('go'); void tp.offsetWidth; tp.classList.add('go');
+  s.alive = false; if (s.g.parent) s.g.parent.remove(s.g);
+  G.shardsTotal++;
+  gainBoost(5);
   sparkles(s.g.position, H.n, PAL.gold, 12, 0.6); burst(s.g.position, H.n, PAL.gold, 8, 4, 0.3, 0.35, 2);
-  Audio.play('shard', 0.7, 1 + Math.min(0.5, G.combo * 0.03));
-  addScore(100, s.g.position, '#ffc93c');
-  // the planets charge up as shards come in
-  const k = G.got / Math.max(1, G.need);
-  for (const b of bodies) { b.mat.emissiveIntensity = 0.3 + k * 0.9; b.atmo.material.uniforms.uI.value = 0.7 + k * 0.6; }
-  if (G.got >= G.need && G.bossDown && !gate) openGate();
-  else if (G.got >= G.need && !G.bossDown) toast('Destroy the Comet to open the gate');
+  Audio.play('shard', 0.7, 1 + (G.shardsTotal % 12) * 0.04);
 }
 function takeCap(c) {
-  c.alive = false; world.remove(c.g); disposeTree(c.g);
+  c.alive = false; if (c.g.parent) c.g.parent.remove(c.g); disposeTree(c.g);
   const P = POWERS[c.type];
   if (c.type === 'shield') { G.shield = true; Audio.play('shield', 0.8); }
-  else if (c.type === 'clock') { G.time += 10; Audio.play('power', 0.8, 1.2); }
+  else if (c.type === 'boost') { gainBoost(50); Audio.play('power', 0.8, 1.2); }
   else { G.pw[c.type] = P.dur; Audio.play(c.type === 'freeze' ? 'freeze' : 'power', 0.8); }
+  if (c.type === 'freeze') toast('The black hole is frozen for 5 s');
   ring(H.pos, H.n, P.col, 0.4, 3.6, 0.5); sparkles(c.g.position, H.n, P.col, 20, 1.2); flash(0.18, '#' + new THREE.Color(P.col).getHexString());
   floatText(c.g.position, P.name, '#' + new THREE.Color(P.col).getHexString(), 22);
   renderPowers();
 }
 function hurtHero(src, force) {
   if (H.dead || state !== 'play') return;
-  if (!force && (G.invuln > 0 || G.god)) return;
+  if (!force && (G.invuln > 0 || G.god || H.boostT > 0)) return;
   if (!force && G.shield) {
     G.shield = false; G.invuln = 1.2; Audio.play('shield', 0.9, 0.7);
     burst(T1.copy(H.pos).addScaledVector(H.n, 0.8), H.n, PAL.cyan, 24, 6, 0.4, 0.5); ring(H.pos, H.n, PAL.cyan, 0.5, 4, 0.4);
     renderPowers(); return;
   }
-  G.hearts--; G.invuln = 1.6; H.hitT = 0.35; G.combo = 0; G.secHit = true;
+  G.hearts--; G.invuln = 1.6; H.hitT = 0.35;
   renderHearts(true); flashHurt(); addShake(0.55); hitStop = 0.09;
   Audio.play('hurt', 0.9);
   burst(T1.copy(H.pos).addScaledVector(H.n, 0.8), H.n, PAL.red, 18, 6, 0.4, 0.5);
-  if (src && !H.flight) { T1.subVectors(H.pos, src); tangent(T1, H.n); if (T1.lengthSq() < 1e-4) anyPerp(H.n, T1); T1.normalize(); H.vel.copy(T1).multiplyScalar(8).addScaledVector(H.n, 7); H.grounded = false; }
+  // knocked back, toward the hole: a hit costs ground
+  if (src && !H.flight) {
+    T1.subVectors(H.pos, src); tangent(T1, H.n); if (T1.lengthSq() < 1e-4) anyPerp(H.n, T1); T1.normalize();
+    T2.subVectors(BH.pos, H.pos); tangent(T2, H.n); if (T2.lengthSq() > 1e-4) T1.addScaledVector(T2.normalize(), 0.6).normalize();
+    H.vel.copy(T1).multiplyScalar(8).addScaledVector(H.n, 7); H.grounded = false;
+  }
   heroAnim('Hit_A');
   if (G.hearts <= 0) killHero('hearts');
 }
 function killHero(cause) {
   if (H.dead) return;
-  H.dead = true; G.cause = cause; state = 'dying'; G.dieT = 0;
-  Music.stop(); Audio.play('over', 0.8); slowmo = 0.7;
+  H.dead = true; G.cause = cause; state = 'dying'; G.dieT = 0; H.flight = null;
+  Music.stop(); Rumble.set(cause === 'hole' ? 1 : 0); Audio.play('over', 0.8); slowmo = cause === 'hole' ? 0.4 : 0.7;
   heroAnim('Death_A', 0.1);
-  burst(T1.copy(H.pos).addScaledVector(H.n, 0.8), H.n, PAL.rose, 34, 7, 0.5, 0.7); ring(H.pos, H.n, PAL.rose, 0.5, 5, 0.6);
-  setTimeout(gameOver, 1300);
+  burst(T1.copy(H.pos).addScaledVector(H.n, 0.8), H.n, cause === 'hole' ? PAL.orange : PAL.rose, 34, 7, 0.5, 0.7); ring(H.pos, H.n, PAL.rose, 0.5, 5, 0.6);
+  if (cause === 'hole') { flash(0.4, '#ff9a6a'); addShake(0.8); Audio.play('boss', 0.9, 0.6); }
+  setTimeout(gameOver, cause === 'hole' ? 1700 : 1300);
 }
 function fellOff() {
-  // lost in the void: one heart, back to the last safe spot
+  // lost in the void: one heart, back to the last safe spot (or the next planet if that one is gone)
   Audio.play('fall', 0.8);
-  if (!G.safe) G.safe = { b: bodies[0], n: V(0, 1, 0) };
   const left = G.hearts - 1;
   G.invuln = 0; G.shield = false;
   hurtHero(null, true);
-  if (left > 0) { placeHero(G.safe.b, G.safe.n); G.invuln = 2; ring(H.pos, H.n, PAL.gold, 0.4, 4, 0.5); sparkles(H.pos, H.n, PAL.gold, 20, 1.2); }
+  if (left > 0) {
+    let b = G.safe && bodies.includes(G.safe.b) && !(G.safe.b.dying > 0) ? G.safe.b : null, n = b ? G.safe.n : null;
+    if (!b) { const ci = G.lastCi + 1; ensureAhead(ci); b = CHAIN[ci].body; n = routeN(b, 0.15, V()); }
+    placeHero(b, n); G.invuln = 2; ring(H.pos, H.n, PAL.gold, 0.4, 4, 0.5); sparkles(H.pos, H.n, PAL.gold, 20, 1.2);
+  }
+}
+
+/* ================= SWALLOWED PLANETS, SUPERNOVAS, LEAPS ================= */
+function detachBody(b) {   // everything alive on a doomed planet stops (it goes down with it)
+  for (let k = enemies.length - 1; k >= 0; k--) if (enemies[k].b === b) { if (enemies[k].mixer) enemies[k].mixer.stopAllAction(); enemies.splice(k, 1); }
+  shards = shards.filter((s) => s.body !== b); caps = caps.filter((c) => c.b !== b); cores = cores.filter((c) => c.b !== b); pads = pads.filter((p) => p.body !== b);
+  for (let k = vents.length - 1; k >= 0; k--) if (vents[k].b === b) vents.splice(k, 1);
+  for (let k = orbs.length - 1; k >= 0; k--) if (orbs[k].b === b) { if (orbs[k].m.parent) orbs[k].m.parent.remove(orbs[k].m); orbs.splice(k, 1); }
+  if (B && B.tb === b) cometLeave();
+}
+function startSwallow(b) {
+  if (b.dying > 0 || b.boomAnim > 0) return;
+  b.dying = 1e-4; detachBody(b);
+  for (let k = 0; k < 16; k++) shedDebris(b, 1e9, 1);
+  if (state === 'play' && !H.dead && !H.flight && H.pos.distanceTo(b.c) < b.r + 6) { killHero('hole'); return; }
+  if (state === 'play') { Audio.play('meteor', 0.8, 0.5); addShake(0.35); toast('A planet fell into the black hole'); }
+}
+function explodePlanet(b) {
+  if (b.boomAnim > 0 || b.dying > 0) return;
+  const c = b.c.clone();
+  T3.subVectors(camera.position, c).normalize();
+  for (let k = 0; k < 36; k++) { const n = randDir(Math.random, V()); spawnDebris(V().copy(c).addScaledVector(n, b.r * (0.6 + Math.random() * 0.4)), n.clone().multiplyScalar(14 + Math.random() * 18), 0.8 + Math.random() * 1.4); }
+  const num = Math.ceil(90 * PFX_SCALE);
+  for (let k = 0; k < num; k++) {
+    const n = randDir(Math.random, T1), sp = 14 + Math.random() * 22, p = T2.copy(c).addScaledVector(n, b.r * Math.random());
+    FX.spark.emit(p.x, p.y, p.z, n.x * sp, n.y * sp, n.z * sp, Math.random() < 0.5 ? PAL.orange : PAL.gold, 1.4 + Math.random(), 1.1, -0.8, 0.6);
+  }
+  for (let k = 0; k < 6; k++) FX.flare.emit(c.x, c.y, c.z, 0, 0, 0, k % 2 ? PAL.orange : 0xffffff, b.r * 2.4, 0.7 + k * 0.08, b.r * 2, 0);
+  ring(c, T3, PAL.orange, b.r * 0.6, b.r * 3.2, 0.9); ring(c, T3, PAL.gold, b.r * 0.3, b.r * 2.2, 0.7);
+  flash(0.55, '#ffd0a0'); addShake(1.0); hitStop = 0.1; Audio.play('boss', 1, 0.8); Audio.play('meteor', 1, 0.6);
+  BH.s -= 30; BH.slowT = 4;   // the blast pushes the hole back and slows it down
+  G.booms++;
+  banner('SUPERNOVA', 'THE BLACK HOLE IS PUSHED BACK', '#ff8a2a');
+  detachBody(b); b.boomAnim = 1e-4;
+}
+function armCore(c) {
+  if (c.armed || H.dead) return;
+  c.armed = true; c.b.boomT = 1.15;
+  Audio.play('boss', 0.8, 1.5); flash(0.3, '#ffb070'); addShake(0.4); hitStop = 0.06;
+  ring(c.p, c.n, PAL.orange, 0.5, 6, 0.5); burst(c.p, c.n, PAL.orange, 30, 9, 0.5, 0.6);
+  floatText(c.p, 'CORE BREACH!', '#ffb070', 24);
+  leapForward(1.2);
+}
+/* blasted toward the next planet along a high arc (core breach, smashed comet) */
+function leapForward(slow) {
+  const b = H.body; if (!b || H.dead || !CHAIN[b.ci + 1]) return false;
+  ensureAhead(b.ci + 1);
+  const nb = CHAIN[b.ci + 1].body; if (!nb) return false;
+  const n = landingN(b.ci + 1), pB = surf(nb, n, 0), a = H.pos.clone(), span = a.distanceTo(pB);
+  const ctrl = a.clone().add(pB).multiplyScalar(0.5).addScaledVector(CHAIN[b.ci].up, span * 0.5 + 6);
+  H.flight = { t: 0, dur: (1.0 + span * 0.018) * (slow || 1), a, c: ctrl, b2: pB, body: nb, n, last: a.clone() };
+  H.grounded = false; H.dashT = 0; H.boostT = 0;
+  Audio.play('launch', 0.9, 0.8); heroAnim('Jump_Idle', 0.1); H.squash = -0.8;
+  return true;
+}
+function startBoost() {
+  if (H.dead || H.flight) return;
+  G.boost = 0; H.boostT = BOOST_T; G.invuln = Math.max(G.invuln, 0.2);
+  flash(0.25, '#ffe08a'); addShake(0.25); Audio.play('launch', 0.8, 1.3); Audio.play('power', 0.7, 1.5);
+  ring(H.pos, H.n, PAL.gold, 0.4, 4.2, 0.4); floatText(H.pos, 'BOOST!', '#ffc93c', 26);
+}
+/* the hero reaches a new planet: zone change, comet, camera guide */
+function onReachPlanet(b) {
+  if (!G || b.ci <= G.lastCi) return;
+  G.lastCi = b.ci; G.planets = b.ci; CAM.guideT = 1.4;
+  const z = Math.floor(b.ci / 4);
+  if (z !== G.zone) { G.zone = z; G.theme = themeFor(b.ci); applyTheme(G.theme); banner('ZONE ' + (z + 1), G.theme.name, '#' + new THREE.Color(G.theme.grid).getHexString(), G.theme.tip); }
+  if (b.comet && !B) G.cometT = 2.2;
 }
 
 /* ================= HERO UPDATE ================= */
@@ -1976,15 +2202,18 @@ function heroUpdate(dt) {
   if (H.dead) { H.vel.multiplyScalar(0.9); return; }
   if (H.flight) { updateFlight(dt); return; }
   const [nb, nd] = nearestBody(H.pos);
-  const b = H.grounded ? H.body : nb;
+  if (!nb) return;
+  const b = H.grounded && H.body && !(H.body.dying > 0) ? H.body : nb;
   if (!H.grounded) H.body = nb;
   H.n.subVectors(H.pos, b.c).normalize();
   const n = H.n;
+  const trait = b.th ? b.th.trait : '';
   // camera-relative movement
   const fwd = tangent(T1.copy(CAM.fwd), n); if (fwd.lengthSq() < 1e-6) anyPerp(n, fwd); fwd.normalize();
   const right = T2.crossVectors(fwd, n);
   MV.set(0, 0, 0).addScaledVector(fwd, -IN.y).addScaledVector(right, IN.x);
-  const mag = Math.min(1, MV.length()); if (mag > 0.05) MV.normalize(); else MV.set(0, 0, 0);
+  let mag = Math.min(1, MV.length()); if (mag > 0.05) MV.normalize(); else MV.set(0, 0, 0);
+  if (H.boostT > 0) { H.boostT -= dt; if (mag < 0.3) { MV.copy(routeDir()); mag = 1; } }
   // jump (buffered)
   if (IN.jumpBuf > 0) {
     const jet = G.pw.jetpack > 0;
@@ -1998,11 +2227,12 @@ function heroUpdate(dt) {
     }
   }
   IN.jumpBuf -= dt;
-  // dash
+  // dash (or BOOST when the shard gauge is full)
   if (H.dashCD > 0) H.dashCD -= dt;
   if (IN.dash) {
     IN.dash = false;
-    if (G.M.dash && H.dashCD <= 0) {
+    if (G.boost >= 100) startBoost();
+    else if (G.M.dash && H.dashCD <= 0) {
       const dir = mag > 0.1 ? MV : H.f;
       const rad = H.vel.dot(n);
       H.vel.copy(dir).multiplyScalar(DASH_V).addScaledVector(n, H.grounded ? 0 : Math.max(rad, 1.5));
@@ -2029,13 +2259,16 @@ function heroUpdate(dt) {
   if (H.dashT > 0) H.dashT -= dt;
   else {
     // ice worlds: low grip, you keep sliding (a little faster too)
-    const ice = G.theme && G.theme.trait === 'ice' && H.grounded && !H.body.moon;
-    const target = T3.copy(MV).multiplyScalar(RUN * mag * (H.grounded ? (ice ? 1.12 : 1) : 0.95));
+    const ice = trait === 'ice' && H.grounded;
+    const run = RUN * (H.boostT > 0 ? 2.1 : 1);
+    const target = T3.copy(MV).multiplyScalar(run * mag * (H.grounded ? (ice ? 1.12 : 1) : 0.95));
+    // the black hole drags you back on a crumbling planet
+    if (H.grounded && b.doom > 0.25 && !(H.boostT > 0)) { T4.subVectors(BH.pos, H.pos); tangent(T4, n); if (T4.lengthSq() > 1e-4) target.addScaledVector(T4.normalize(), 4.6 * Math.pow((b.doom - 0.25) / 0.75, 1.4)); }
     TG.lerp(target, 1 - Math.exp(-(H.grounded ? (ice ? 1.7 : 12) : 3.4) * dt));
     if (ice && TG.lengthSq() > 9 && Math.random() < 0.25 * PFX_SCALE) { T4.copy(H.pos).addScaledVector(n, 0.1); FX.soft.emit(T4.x, T4.y, T4.z, n.x, n.y, n.z, 0xd8f6ff, 0.45, 0.4, 0.4, 2); }
   }
   H.vel.copy(TG).addScaledVector(n, rad);
-  if (!H.grounded) H.vel.addScaledVector(n, -GRAV * (G.gravK || 1) * (H.dashT > 0 ? 0.25 : 1) * dt);
+  if (!H.grounded) H.vel.addScaledVector(n, -GRAV * (trait === 'lowgrav' ? 0.66 : 1) * (H.dashT > 0 ? 0.25 : 1) * dt);
   H.pos.addScaledVector(H.vel, dt);
   // prop collisions (simple push-out along the surface)
   for (const q of b.props) {
@@ -2058,16 +2291,12 @@ function heroUpdate(dt) {
   TG.copy(H.vel); tangent(TG, H.n);
   if (TG.lengthSq() > 0.6) { TG.normalize(); H.f.lerp(TG, 1 - Math.exp(-12 * dt)); }
   tangent(H.f, H.n); if (H.f.lengthSq() < 1e-6) anyPerp(H.n, H.f); H.f.normalize();
-  // launch pads
-  if (H.grounded) {
-    for (const p of pads) {
-      const d = p.p.distanceTo(H.pos);
-      if (p === H.padLock) { if (d > 2.2) H.padLock = null; continue; }
-      if (d < 1.05) { launch(p); break; }
-    }
-    if (G.sectorT > 0.5 && !enemies.some((e) => e.alive && e.b === H.body && e.root.position.distanceTo(H.pos) < 4)) { G.safe = G.safe || {}; G.safe.b = H.body; G.safe.n = (G.safe.n || V()).copy(H.n); }
+  // exit pad of this planet
+  if (H.grounded && H.body) {
+    const p = H.body.pad;
+    if (p && pads.includes(p) && p.p.distanceTo(H.pos) < 1.4) launch(p);
+    else if (G.runT > 0.5 && H.body.doom < 0.6 && !enemies.some((e) => e.alive && e.b === H.body && e.root.position.distanceTo(H.pos) < 4)) { G.safe = G.safe || { n: V() }; G.safe.b = H.body; G.safe.n.copy(H.n); }
   }
-  // stomp from above / spin / contact
   contacts();
 }
 function landHero(b, nn) {
@@ -2076,11 +2305,14 @@ function landHero(b, nn) {
   H.vel.addScaledVector(nn, -H.vel.dot(nn));
   H.jumps = 1; H.airT = 0; H.startedJump = false;
   if (air > 0.3) { Audio.play('land', 0.5); puff(H.pos, nn, 0x8a7aba, 5, 0.6); ring(H.pos, nn, PAL.gold, 0.3, 1.8, 0.3); H.squash = 0.6; H.landT = 0.2; }
+  onReachPlanet(b);
 }
 function launch(p) {
-  const d = p.dest;
-  H.flight = { t: 0, dur: p.dur, a: d.from.clone(), c: d.ctrl, b2: d.p.clone(), body: d.body, n: d.n, pad: d.pad, last: d.from.clone() };
-  H.grounded = false; H.dashT = 0;
+  const b = p.body; if (!CHAIN[b.ci + 1]) return;
+  ensureAhead(b.ci + 1);
+  const nb = CHAIN[b.ci + 1].body; if (!nb) return;
+  H.flight = { t: 0, dur: 0.9 + p.flight.span * 0.03, a: p.p.clone(), c: p.flight.ctrl, b2: p.flight.pB.clone(), body: nb, n: landingN(b.ci + 1), last: p.p.clone() };
+  H.grounded = false; H.dashT = 0; H.boostT = 0;
   Audio.play('launch', 0.8); ring(p.p, p.n, PAL.cyan, 0.4, 3.4, 0.4); burst(p.p, p.n, PAL.cyan, 18, 6, 0.35, 0.4);
   heroAnim('Jump_Idle', 0.1); H.squash = -0.7;
 }
@@ -2091,13 +2323,14 @@ function updateFlight(dt) {
   F.last.copy(H.pos);
   bez(F.a, F.c, F.b2, k, H.pos);
   H.vel.subVectors(H.pos, F.last).divideScalar(Math.max(dt, 1e-4));
-  const [nb] = nearestBody(H.pos); H.body = nb; H.n.subVectors(H.pos, nb.c).normalize();
+  const [nb] = nearestBody(H.pos); if (nb) { H.body = nb; H.n.subVectors(H.pos, nb.c).normalize(); }
   TG.copy(H.vel); tangent(TG, H.n); if (TG.lengthSq() > 0.01) H.f.copy(TG.normalize());
-  if (Math.random() < 0.9) FX.soft.emit(H.pos.x, H.pos.y + 0, H.pos.z, 0, 0, 0, Math.random() < 0.5 ? PAL.cyan : PAL.gold, 0.7, 0.4, -1, 0);
-  // shards along the arc
+  if (Math.random() < 0.9) FX.soft.emit(H.pos.x, H.pos.y, H.pos.z, 0, 0, 0, Math.random() < 0.5 ? PAL.cyan : PAL.gold, 0.7, 0.4, -1, 0);
   for (const s of shards) if (s.alive && s.g.position.distanceTo(H.pos) < 1.6) collectShard(s);
   if (F.t >= 1) {
-    H.flight = null; landHero(F.body, F.n.clone()); H.padLock = F.pad;
+    H.flight = null;
+    if (F.body.dying > 0 || F.body.boomAnim > 0) { killHero('hole'); return; }
+    landHero(F.body, F.n.clone());
     H.vel.set(0, 0, 0); H.squash = 0.8;
     ring(H.pos, H.n, PAL.cyan, 0.4, 3, 0.35); Audio.play('land', 0.7, 0.9); addShake(0.12);
   }
@@ -2106,8 +2339,9 @@ const HC = V(), EC = V();
 function spinHits() {
   HC.copy(H.pos).addScaledVector(H.n, 0.8);
   for (const e of enemies) if (e.hittable() && e.center(EC).distanceTo(HC) < SPIN_R + ENEMY[e.type].r * 0.6) { e.damage(1, false); burst(EC, H.n, PAL.rose, 8, 4, 0.3, 0.3); }
-  for (const o of orbs) if (o.alive && o.m.position.distanceTo(HC) < SPIN_R + 0.3) { o.alive = false; burst(o.m.position, o.n, PAL.orange, 10, 4, 0.3, 0.3); addScore(20, o.m.position, '#ff8a2a'); }
+  for (const o of orbs) if (o.alive && o.m.position.distanceTo(HC) < SPIN_R + 0.3) { o.alive = false; burst(o.m.position, o.n, PAL.orange, 10, 4, 0.3, 0.3); }
   if (B && B.state === 'stun' && B.pos.distanceTo(HC) < SPIN_R + 1.7) bossHit(false);
+  for (const c of cores) if (!c.armed && c.b === H.body && c.p.distanceTo(HC) < SPIN_R + 1.3) { armCore(c); break; }
 }
 function contacts() {
   HC.copy(H.pos).addScaledVector(H.n, 0.8);
@@ -2120,16 +2354,18 @@ function contacts() {
     const above = T1.subVectors(HC, EC).dot(H.n);
     if (falling && above > 0.1) {
       e.damage(e.type === 'turret' ? 2 : 1, true);
-      H.vel.addScaledVector(H.n, -H.vel.dot(H.n) + 11); H.jumps = 1; H.squash = -0.6;
+      H.vel.addScaledVector(H.n, -H.vel.dot(H.n) + 11).addScaledVector(routeDir(), 5);   // a stomp gives a little push forward
+      H.jumps = 1; H.squash = -0.6;
       ring(EC, H.n, PAL.gold, 0.4, 2.6, 0.3); Audio.play('jump', 0.6, 1.5);
       continue;
     }
-    if (H.spinT > 0) { e.damage(1, false); continue; }
+    if (H.spinT > 0 || H.boostT > 0) { e.damage(H.boostT > 0 ? 2 : 1, false); continue; }
     if (G.pw.freeze > 0) continue;
     hurtHero(EC);
   }
   for (const o of orbs) if (o.alive && o.m.position.distanceTo(HC) < 0.75) { o.alive = false; burst(o.m.position, o.n, PAL.orange, 12, 4, 0.3, 0.35); if (H.spinT <= 0) hurtHero(o.m.position); }
   if (B && B.state === 'stun' && falling && B.pos.distanceTo(HC) < 2.7) { if (bossHit(true)) { H.vel.addScaledVector(H.n, -H.vel.dot(H.n) + 13); H.jumps = 1; } }
+  for (const c of cores) if (!c.armed && c.b === H.body && falling && c.p.distanceTo(HC) < 1.9) { armCore(c); break; }
   // shards and capsules
   const mag = G.pw.magnet > 0;
   for (const s of shards) {
@@ -2139,17 +2375,6 @@ function contacts() {
     if (d < 1.15) collectShard(s);
   }
   for (const c of caps) if (c.alive && c.g.position.distanceTo(HC) < 1.3) takeCap(c);
-  if (gate && gate.t > 0.6 && gate.p.distanceTo(HC) < 1.9) enterGate();
-}
-function enterGate() {
-  state = 'warp'; G.warpT = 0;
-  removeStar();
-  const left = Math.max(0, G.time), flawless = !G.secHit, bonus = 1000 * G.sector + Math.floor(left) * 25 * (G.mode === 'hard' ? 2 : 1) + (flawless ? 500 * G.sector : 0);
-  G.score += bonus; bumpScore();
-  banner('SECTOR ' + G.sector + ' CLEAR', '+' + fmt(bonus) + '  /  ' + Math.floor(left) + ' S LEFT' + (flawless ? '  /  FLAWLESS' : ''), '#36d6ff');
-  Audio.play('warp', 0.9); heroAnim('Cheer', 0.15);
-  flash(0.4, '#9be8ff');
-  H.vel.set(0, 0, 0);
 }
 
 /* ================= HUD ================= */
@@ -2162,86 +2387,54 @@ function renderPowers() {
   let h = '';
   if (G.shield) h += '<span class="pchip" style="color:#36d6ff">SHIELD</span>';
   for (const k of ['magnet', 'jetpack', 'freeze']) if (G.pw[k] > 0) h += '<span class="pchip" style="color:#' + new THREE.Color(POWERS[k].col).getHexString() + '">' + POWERS[k].name + ' ' + Math.ceil(G.pw[k]) + '</span>';
+  if (H.boostT > 0) h += '<span class="pchip" style="color:#ffc93c">BOOST ' + Math.ceil(H.boostT) + '</span>';
   if (h !== renderPowers.last) { $('powers').innerHTML = h; renderPowers.last = h; }
   $('freezeFx').classList.toggle('on', G.pw.freeze > 0);
 }
-function bumpScore() { const s = $('score'); s.classList.add('bump'); clearTimeout(bumpScore.t); bumpScore.t = setTimeout(() => s.classList.remove('bump'), 110); }
-let lastTxt = '', lastShard = '';
+let lastDist = '', lastGap = '', lastBoost = '';
 function updateHud(dt) {
-  G.shown += (G.score - G.shown) * Math.min(1, dt * 10); if (Math.abs(G.score - G.shown) < 1) G.shown = G.score;
-  $('score').textContent = fmt(G.shown);
-  const c = $('combo');
-  if (mult() >= 2) { c.textContent = 'x' + mult() + ' COMBO'; c.classList.add('on'); c.style.transform = 'scale(' + (1 + Math.min(0.3, mult() * 0.04)) + ')'; } else c.classList.remove('on');
-  const sec = Math.max(0, Math.ceil(G.time));
-  const txt = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-  if (txt !== lastTxt) { $('timeTxt').textContent = txt; lastTxt = txt; }
-  const st = (G.got >= G.need ? (G.bossDown ? 'GATE OPEN' : 'COMET!') : 'SHARDS ' + G.got + '/' + G.need);
-  if (st !== lastShard) { $('shardTxt').textContent = st; lastShard = st; }
-  $('timeFill').style.width = clamp(G.time / 60, 0, 1) * 100 + '%';
-  const low = G.time < 10;
-  $('timeBox').classList.toggle('low', low); $('lowFx').classList.toggle('on', low && state === 'play');
-  if (low && state === 'play') { G.lowT -= dt; if (G.lowT <= 0) { G.lowT = 1; Audio.play('tick', 0.4, 1.4); } }
+  G.shown += (G.dist - G.shown) * Math.min(1, dt * 8); if (Math.abs(G.dist - G.shown) < 0.5) G.shown = G.dist;
+  const dTxt = fmt(G.shown); if (dTxt !== lastDist) { $('distNum').textContent = dTxt; lastDist = dTxt; }
+  const gap = Math.max(0, Math.floor(G.heroS - BH.s - BHR));
+  const gTxt = gap + ' LY'; if (gTxt !== lastGap) { $('bhTxt').textContent = gTxt; lastGap = gTxt; }
+  $('bhFill').style.width = (BH.prox * 100).toFixed(1) + '%';
+  const near = BH.prox > 0.72 && state === 'play';
+  $('bhGauge').classList.toggle('near', near); $('lowFx').classList.toggle('on', near);
+  if (near) { G.lowT -= dt; if (G.lowT <= 0) { G.lowT = lerp(0.9, 0.35, (BH.prox - 0.72) / 0.28); Audio.play('tick', 0.35, 0.8 + BH.prox * 0.6); } }
+  const ready = G.boost >= 100;
+  const bTxt = ready ? 'READY' : Math.floor(G.boost) + '%'; if (bTxt !== lastBoost) { $('boostTxt').textContent = bTxt; lastBoost = bTxt; }
+  $('boostFill').style.width = G.boost + '%'; $('boostGauge').classList.toggle('ready', ready);
   const j = $('aJump'), d = $('aDash'), s = $('aSpin');
-  d.style.setProperty('--p', (360 * (1 - clamp(H.dashCD / DASH_CD, 0, 1))) + 'deg'); d.classList.toggle('cool', H.dashCD > 0);
+  $('pad').classList.toggle('nodash', !G.M.dash && !ready);
+  d.classList.toggle('boost', ready); $('dashLbl').textContent = ready ? 'BOOST' : 'DASH';
+  d.style.setProperty('--p', (ready ? 360 : 360 * (1 - clamp(H.dashCD / DASH_CD, 0, 1))) + 'deg'); d.classList.toggle('cool', !ready && H.dashCD > 0);
   s.style.setProperty('--p', (360 * (1 - clamp(H.spinCD / SPIN_CD, 0, 1))) + 'deg'); s.classList.toggle('cool', H.spinCD > 0);
   j.style.setProperty('--p', (H.grounded || H.jumps > 0 || G.pw.jetpack > 0 ? 360 : 0) + 'deg');
-  s.classList.toggle('ready', !!(B && B.state === 'stun'));
+  const coreNear = cores.some((c) => !c.armed && c.b === H.body && c.p.distanceTo(H.pos) < 6);
+  s.classList.toggle('ready', !!(B && B.state === 'stun') || coreNear);
   renderPowers();
-  // arrow toward the open gate
-  const ga = $('gateArrow');
-  if (gate && state === 'play') {
-    PV.copy(gate.p).addScaledVector(gate.n, 3.5).project(camera);
-    const W = window.innerWidth, Hh = window.innerHeight;
-    let x = PV.x, y = PV.y; const behind = PV.z > 1;
-    if (behind) { x = -x; y = -y; }
-    const on = !behind && Math.abs(x) < 0.85 && Math.abs(y) < 0.8;
+  // arrow toward the exit pad (the way out): above the pad when it is in sight, otherwise next to the hero, pointing the way
+  const ga = $('gateArrow'), pad = H.body && H.body.pad;
+  if (pad && pads.includes(pad) && state === 'play' && !H.flight) {
+    const W = window.innerWidth, Hh = window.innerHeight, bc = H.body.c, br = H.body.r * 0.97;
+    PV.copy(pad.p).addScaledVector(pad.n, 3.5);
+    // is the pad hidden behind the planet? (camera -> pad segment crossing the sphere)
+    T1.subVectors(PV, camera.position); const L = T1.length(); T1.divideScalar(L);
+    const along = clamp(T2.subVectors(bc, camera.position).dot(T1), 0, L), hidden = T2.addScaledVector(T1, -along).length() < br;
+    PV.project(camera);
     let px, py, rot;
-    if (on) { px = (x * 0.5 + 0.5) * W; py = (-y * 0.5 + 0.5) * Hh - 30; rot = 180; }
-    else { const a = Math.atan2(y, x), m = Math.max(Math.abs(Math.cos(a)) / 0.85, Math.abs(Math.sin(a)) / 0.62); px = (Math.cos(a) / m * 0.5 + 0.5) * W; py = (-Math.sin(a) / m * 0.5 + 0.5) * Hh; rot = 90 - a * 180 / Math.PI; }
+    if (!hidden && PV.z < 1 && Math.abs(PV.x) < 0.85 && Math.abs(PV.y) < 0.8) { px = (PV.x * 0.5 + 0.5) * W; py = (-PV.y * 0.5 + 0.5) * Hh - 30; rot = 180; }
+    else {
+      const rd = routeDir(); T3.copy(H.pos).addScaledVector(H.n, 1).project(camera); T4.copy(H.pos).addScaledVector(H.n, 1).addScaledVector(rd, 5).project(camera);
+      let dx = (T4.x - T3.x) * W, dy = (T4.y - T3.y) * Hh; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+      px = (T3.x * 0.5 + 0.5) * W + dx * 74; py = (-T3.y * 0.5 + 0.5) * Hh - dy * 74 - 36; rot = 90 - Math.atan2(dy, dx) * 180 / Math.PI;
+    }
     ga.style.transform = 'translate(' + (px - W / 2).toFixed(0) + 'px,' + (py - Hh / 2).toFixed(0) + 'px) rotate(' + rot.toFixed(0) + 'deg)';
     ga.classList.add('on');
   } else ga.classList.remove('on');
 }
-/* Radar: shards around the hero in the camera frame (top = where the camera looks). Gold = this planet,
-   faded = other planets, cyan = open gate, white = power capsules. Redrawn at ~20 fps. */
-const radarCv = $('radar'), radarCx = radarCv.getContext('2d');
-let radarT = 0;
-(function sizeRadar() { const d = Math.min(2, window.devicePixelRatio || 1); radarCv.width = radarCv.height = Math.round(76 * d); radarCx.setTransform(d, 0, 0, d, 0, 0); })();
-const RR = V(), RF = V(), RD = V();
-function radarDot(p, col, size, alpha) {
-  RD.subVectors(p, H.pos);
-  const up = RD.dot(CAM.up); tangent(RD, CAM.up);
-  const x = RD.dot(RR), y = RD.dot(RF);
-  const d = Math.hypot(x, y), range = 26;
-  let k = Math.min(1, d / range); k = Math.sqrt(k);
-  const a = Math.atan2(y, x), rr = 31 * k;
-  const px = 38 + Math.cos(a) * rr, py = 38 - Math.sin(a) * rr;
-  radarCx.globalAlpha = alpha * (up < -6 ? 0.55 : 1);
-  radarCx.fillStyle = col; radarCx.shadowColor = col; radarCx.shadowBlur = 6;
-  radarCx.beginPath(); radarCx.arc(px, py, size, 0, 6.2832); radarCx.fill();
-}
-function updateRadar(dt) {
-  radarT -= dt; if (radarT > 0) return; radarT = 0.05;
-  const c = radarCx;
-  c.clearRect(0, 0, 76, 76);
-  RF.copy(CAM.fwd); tangent(RF, CAM.up).normalize(); RR.crossVectors(RF, CAM.up);
-  c.globalAlpha = 0.35; c.strokeStyle = '#9b6bff'; c.lineWidth = 1; c.shadowBlur = 0;
-  c.beginPath(); c.arc(38, 38, 15.5, 0, 6.2832); c.stroke(); c.beginPath(); c.arc(38, 38, 31, 0, 6.2832); c.stroke();
-  c.beginPath(); c.moveTo(38, 7); c.lineTo(38, 69); c.moveTo(7, 38); c.lineTo(69, 38); c.stroke();
-  for (const s of shards) if (s.alive) radarDot(s.g.position, '#ffc93c', 2.6, s.body && s.body !== H.body ? 0.45 : 1);
-  for (const q of caps) if (q.alive) radarDot(q.g.position, '#ffffff', 2.2, 0.8);
-  if (star) radarDot(star.g.position, '#fff6c0', 3.4 + Math.sin(simT * 9) * 0.9, 1);
-  if (gate) radarDot(gate.p, '#36d6ff', 4, 1);
-  if (B) radarDot(B.pos, '#ff4d9d', 3.6, 0.9);
-  // the hero: an arrow pointing where they run
-  c.globalAlpha = 1; c.shadowBlur = 8; c.shadowColor = '#fff'; c.fillStyle = '#fff';
-  const hx = H.f.dot(RR), hy = H.f.dot(RF), ha = Math.atan2(hy, hx);
-  c.save(); c.translate(38, 38); c.rotate(-ha + Math.PI / 2);
-  c.beginPath(); c.moveTo(0, -5); c.lineTo(3.8, 4); c.lineTo(0, 2); c.lineTo(-3.8, 4); c.closePath(); c.fill(); c.restore();
-  c.shadowBlur = 0; c.globalAlpha = 1;
-}
 
-/* floating score texts, projected from the world */
+/* floating texts, projected from the world */
 const floats = [];
 for (let i = 0; i < 14; i++) { const d = document.createElement('div'); d.className = 'ft'; d.style.opacity = 0; $('floats').appendChild(d); floats.push({ d, t: 0, life: 0, p: V(), n: V() }); }
 function floatText(p, txt, col, size) {
@@ -2275,23 +2468,25 @@ function addShake(a) { shake = Math.max(shake, RM ? a * 0.25 : a); }
 
 /* ================= CAMERA ================= */
 /* COMFORT (default): the view tilts slowly with a soft dead zone, never swings on its own while you run,
-   and only realigns behind the hero after a short pause or during a launch. DYNAMIC: livelier follow. */
+   and only realigns along the route after a short pause, a landing or a launch. DYNAMIC: livelier follow. */
 let camMode = load('graviton_cam', 'comfort') === 'dynamic' ? 'dynamic' : 'comfort';
-const CAM = { fwd: V(0, 0, -1), up: V(0, 1, 0), pos: V(0, 20, 30), look: V(), d: 11, h: 5.6, menuA: 0, idle: 0, fov: 55 };
+const CAM = { fwd: V(0, 0, -1), up: V(0, 1, 0), pos: V(0, 20, 30), look: V(), d: 11, h: 5.6, menuA: 0, idle: 0, fov: 55, guideT: 0 };
 function frameCamera() {
   const asp = window.innerWidth / window.innerHeight;
   CAM.fov = asp < 0.8 ? 56 : 50;
   camera.aspect = asp; camera.fov = CAM.fov; camera.updateProjectionMatrix();
   CAM.d = asp < 0.8 ? 11.5 : 10.5; CAM.h = asp < 0.8 ? 6.0 : 5.2;
 }
-const CU = V();
 function updateCamera(dt) {
   sky.position.copy(camera.position);
   if (state === 'menu' || state === 'loading') {
-    // hero standing on top of the planet, framed in the upper part of the screen (the menu panel sits below)
-    CAM.menuA += dt * 0.08;
-    T1.set(Math.sin(CAM.menuA) * 11, MAIN_R + 2.6 + Math.sin(CAM.menuA * 0.7) * 0.3, Math.cos(CAM.menuA) * 11);
-    camera.position.lerp(T1, 1 - Math.exp(-2 * dt)); camera.up.set(0, 1, 0); camera.lookAt(0, MAIN_R - 0.4, 0);
+    // title: the hero in front, the black hole looming behind, slow sway
+    CAM.menuA += dt * 0.25;
+    const side = T2.crossVectors(H.f, H.n).normalize();
+    T1.copy(H.pos).addScaledVector(H.f, 11).addScaledVector(H.n, 3.4).addScaledVector(side, Math.sin(CAM.menuA) * 1.1);
+    camera.position.lerp(T1, 1 - Math.exp(-2 * dt)); camera.up.copy(H.n);
+    T3.copy(H.pos).addScaledVector(H.n, 0.8).lerp(BH.pos, 0.13).addScaledVector(H.n, -2.2);
+    camera.lookAt(T3);
     return;
   }
   const comfort = camMode === 'comfort';
@@ -2303,19 +2498,28 @@ function updateCamera(dt) {
   CAM.up.lerp(n, 1 - Math.exp(-upRate * dt)).normalize();
   const up = CAM.up;
   tangent(CAM.fwd, up); if (CAM.fwd.lengthSq() < 1e-6) CAM.fwd.copy(tangent(T1.copy(H.f), up)); CAM.fwd.normalize();
-  // forward direction
   const sp = T1.copy(H.vel); tangent(sp, n); const spd = sp.length();
   const moving = Math.abs(IN.x) + Math.abs(IN.y) > 0.1;
   CAM.idle = moving ? 0 : CAM.idle + dt;
+  if (state === 'dying' && G.cause === 'hole') {
+    // last look: the hero being pulled into the hole
+    T2.subVectors(H.pos, BH.pos).normalize();
+    T1.copy(H.pos).addScaledVector(T2, 14).addScaledVector(up, 5);
+    CAM.pos.lerp(T1, 1 - Math.exp(-2.5 * dt)); CAM.look.lerp(BH.pos, 1 - Math.exp(-3 * dt));
+    camera.position.copy(CAM.pos); camera.up.copy(up); camera.lookAt(CAM.look);
+    return;
+  }
   if (H.flight) CAM.fwd.lerp(tangent(T2.copy(H.f), up).normalize(), 1 - Math.exp(-2.2 * dt)).normalize();
+  else if (CAM.guideT > 0 && state === 'play') { CAM.guideT -= dt; CAM.fwd.lerp(tangent(T2.copy(routeDir()), up).normalize(), 1 - Math.exp(-2.6 * dt)).normalize(); }
   else if (comfort) {
-    if (CAM.idle > 1.3 && H.grounded && state === 'play') CAM.fwd.lerp(tangent(T2.copy(H.f), up).normalize(), 1 - Math.exp(-0.9 * dt)).normalize();
+    if (CAM.idle > 1.3 && H.grounded && state === 'play') CAM.fwd.lerp(tangent(T2.copy(routeDir()), up).normalize(), 1 - Math.exp(-0.9 * dt)).normalize();
   } else if (spd > 2 && state === 'play' && H.f.dot(CAM.fwd) > -0.35) CAM.fwd.lerp(H.f, 1 - Math.exp(-1.2 * dt * Math.min(1, spd / RUN))).normalize();
-  const warp = state === 'warp' ? Math.min(1, G.warpT / 1.2) : 0;
-  const dist = CAM.d + warp * 6 + (state === 'dying' ? -2 : 0), hh = CAM.h + warp * 4;
+  const dist = CAM.d + (state === 'dying' ? -2 : 0), hh = CAM.h;
   T2.copy(H.pos).addScaledVector(up, hh).addScaledVector(CAM.fwd, -dist);
   // never clip into a planet
-  for (const b of bodies) { const d = T2.distanceTo(b.c) - b.r; if (d < 2.2) T2.addScaledVector(T3.subVectors(T2, b.c).normalize(), 2.2 - d); }
+  for (const b of bodies) { if (b.dying > 0 || b.boomAnim > 0) continue; const d = T2.distanceTo(b.c) - b.r; if (d < 2.2) T2.addScaledVector(T3.subVectors(T2, b.c).normalize(), 2.2 - d); }
+  // ...nor into the black hole when it is right behind the hero (it would hide everything)
+  { const d = T2.distanceTo(BH.pos), lim = BHR + 5; if (d < lim) T2.addScaledVector(T3.subVectors(T2, BH.pos).normalize(), lim - d); }
   CAM.pos.lerp(T2, 1 - Math.exp(-(H.flight ? 4.5 : comfort ? 5 : 6.5) * dt));
   CAM.look.lerp(T3.copy(H.pos).addScaledVector(up, 1.5).addScaledVector(CAM.fwd, 2.4), 1 - Math.exp(-(comfort ? 6 : 9) * dt));
   camera.position.copy(CAM.pos);
@@ -2326,7 +2530,7 @@ function updateCamera(dt) {
   }
   camera.up.copy(up); camera.lookAt(CAM.look);
   sky.position.copy(camera.position);
-  const fovT = CAM.fov + ((H.dashT > 0 || H.flight) ? (comfort ? 2 : 5) : 0);
+  const fovT = CAM.fov + ((H.dashT > 0 || H.flight || H.boostT > 0) ? (comfort ? 2 : 5) : 0);
   if (Math.abs(camera.fov - fovT) > 0.05) { camera.fov += (fovT - camera.fov) * (1 - Math.exp(-4 * dt)); camera.updateProjectionMatrix(); }
 }
 function smoothstep01(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
@@ -2341,28 +2545,48 @@ function setScreen(name) {
   show($('hud'), name === 'play' || name === 'pause'); show($('pad'), name === 'play');
   document.body.classList.toggle('menuOn', name === 'menu');
   if (name !== 'play') { stick.id = null; show($('stick'), false); IN.x = 0; IN.y = 0; }
+  if (name !== 'play') { show($('lowFx'), false); }
 }
 function wipe() { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
-let menuSuit = 0;
+let menuSuit = 0, menuChar = 0;
 function renderMenu() {
   document.querySelectorAll('.mode').forEach((b) => b.classList.toggle('sel', b.dataset.m === selMode));
-  $('bestLine').textContent = 'BEST ' + MODES[selMode].label + '  ' + fmt(SV.best[selMode] || 0);
-  renderSuit(); renderAccount();
-  if (CHAL) { $('chal').textContent = 'CHALLENGE: beat ' + fmt(CHAL.beat) + ' pts in the same galaxy (' + MODES[CHAL.mode].label + ')'; show($('chal'), true); }
+  $('bestLine').textContent = 'BEST ' + MODES[selMode].label + '  ' + fmt(SV.best[selMode] || 0) + ' LY';
+  renderChar(); renderSuit(); renderAccount();
+  if (CHAL) { $('chal').textContent = 'CHALLENGE: run farther than ' + fmt(CHAL.beat) + ' LY in the same galaxy (' + MODES[CHAL.mode].label + ')'; show($('chal'), true); }
+}
+function renderChar() {
+  const q = CHARS[menuChar], open = charUnlocked(q);
+  $('charName').textContent = q.name;
+  $('charRow').style.setProperty('--sc', q.col);
+  $('charRow').classList.toggle('locked', !open);
+  $('charInfo').textContent = open ? (SV.char === q.id ? 'ASTRONAUT ' + (menuChar + 1) + '/' + CHARS.length : 'TAP PLAY TO PICK') : 'LOCKED  ' + fmt(SV.shards) + ' / ' + fmt(q.need) + ' SHARDS';
 }
 function renderSuit() {
   const q = SUITS[menuSuit], open = suitUnlocked(q);
-  $('suitName').textContent = q.name;
-  $('suitRow').style.setProperty('--sc', '#' + new THREE.Color(q.capeE).getHexString());
+  $('suitName').textContent = q.name + ' SUIT';
+  $('suitRow').style.setProperty('--sc', '#' + new THREE.Color(q.col || 0xf5f0ff).getHexString());
   $('suitRow').classList.toggle('locked', !open);
   $('suitInfo').textContent = open ? (SV.suit === q.id ? 'EQUIPPED' : 'TAP PLAY TO WEAR IT') : 'LOCKED  ' + fmt(SV.shards) + ' / ' + fmt(q.need) + ' SHARDS';
+}
+function menuHero() {   // rebuild the preview (locked astronauts and suits can be previewed)
+  const ch = CHARS[menuChar], su = SUITS[menuSuit];
+  loadChar(ch.id).then(() => { if (state !== 'menu' || CHARS[menuChar] !== ch || SUITS[menuSuit] !== su) return; buildHero(su.id, ch.id); heroAnim('Run', 0); });
+}
+function pickChar(dir) {
+  menuChar = (menuChar + dir + CHARS.length) % CHARS.length;
+  const q = CHARS[menuChar];
+  if (charUnlocked(q) && SV.char !== q.id) { SV.char = q.id; persist(); }
+  menuHero();
+  if (!charUnlocked(q)) toast('Collect ' + fmt(q.need - SV.shards) + ' more shards to unlock the ' + q.name);
+  Audio.play('tick', 0.5, charUnlocked(q) ? 1.3 : 0.8);
+  renderChar();
 }
 function pickSuit(dir) {
   menuSuit = (menuSuit + dir + SUITS.length) % SUITS.length;
   const q = SUITS[menuSuit];
   if (suitUnlocked(q) && SV.suit !== q.id) { SV.suit = q.id; persist(); }
-  buildHero(q.id);   // locked suits can be previewed
-  heroAnim('Idle', 0);
+  menuHero();
   if (!suitUnlocked(q)) toast('Collect ' + fmt(q.need - SV.shards) + ' more shards to unlock ' + q.name);
   Audio.play('tick', 0.5, suitUnlocked(q) ? 1.3 : 0.8);
   renderSuit();
@@ -2372,55 +2596,55 @@ function renderAccount() {
   const show2 = cloud.inFrame && (state === 'menu' || state === 'loading');
   el.classList.toggle('on', show2);
   if (!show2) return;
-  $('acctTxt').textContent = cloud.signedIn ? 'Suits saved on your account' + (cloud.username ? ' (' + cloud.username + ')' : '') : 'Sign in to keep your suits on every device';
+  $('acctTxt').textContent = cloud.signedIn ? 'Astronauts and suits saved on your account' + (cloud.username ? ' (' + cloud.username + ')' : '') : 'Sign in to keep your astronauts on every device';
   $('bLogin').style.display = cloud.signedIn ? 'none' : '';
 }
 function onSaveAdopted() {
-  menuSuit = Math.max(0, SUITS.findIndex((q) => q.id === SV.suit));
-  if (state === 'menu') { buildHero(SV.suit); heroAnim('Idle', 0); renderMenu(); }
+  menuSuit = Math.max(0, SUITS.findIndex((q) => q.id === SV.suit)); menuChar = Math.max(0, CHARS.findIndex((q) => q.id === SV.char));
+  if (state === 'menu') { menuHero(); renderMenu(); }
 }
 function toMenu() {
-  state = 'menu'; Music.stop();
-  menuSuit = Math.max(0, SUITS.findIndex((q) => q.id === SV.suit));
-  if (heroSuit && heroSuit.id !== SV.suit) buildHero(SV.suit);
+  state = 'menu'; Music.stop(); Rumble.set(0);
+  menuSuit = Math.max(0, SUITS.findIndex((q) => q.id === SV.suit)); menuChar = Math.max(0, CHARS.findIndex((q) => q.id === SV.char));
   setScreen('menu'); renderMenu();
-  show($('bossBar'), false); show($('lowFx'), false);
-  newGame(selMode, (Math.random() * 1e9) >>> 0); G.sector = 2;
-  buildSector(2, G.seed);
-  placeHero(bodies[0], V(0, 1, 0)); H.f.set(0, 0, 1);
-  heroAnim('Idle');
+  newGame(selMode, (Math.random() * 1e9) >>> 0);
+  startRoute(G.seed);
+  // the title scene: the hero on a planet already cracking, the hole right behind
+  const b = CHAIN[0].body;
+  placeHero(b, routeN(b, 0.28, V()));
+  const P0 = CHAIN[0]; BH.s = P0.S - P0.r - BHR * 0.4 - 75 * 0.5; chainPos(BH.s, BH.pos, BH.dir); BH.prox = 0.55;
+  heroInner.rotation.set(0, 0, 0); hero.visible = true;
+  if (!heroChar || heroChar.id !== SV.char || !heroSuit || heroSuit.id !== SV.suit || !MODELS[heroChar.file]) menuHero();
+  heroAnim('Run');
 }
 function startRun(mode, seed) {
   Audio.init();
   wipe();
-  if (!heroSuit || heroSuit.id !== SV.suit) setTimeout(() => buildHero(SV.suit), 300);
+  const ch = charById(SV.char);
+  loadChar(ch.id).then(() => { if (!heroChar || heroChar.id !== SV.char || !heroSuit || heroSuit.id !== SV.suit) buildHero(SV.suit, SV.char); });
   setTimeout(() => {
     newGame(mode, seed);
     G.chal = CHAL && seed === CHAL.seed && mode === CHAL.mode ? CHAL : null;
-    startSector(1);
+    startRoute(seed);
+    const b = CHAIN[0].body;
+    placeHero(b, routeN(b, 0.18, V()));
+    heroInner.rotation.set(0, 0, 0); hero.visible = true;
+    G.s0 = heroS(); G.heroS = G.s0; G.safe = { b, n: H.n.clone() };
+    G.invuln = 1.5; CAM.up.copy(H.n); CAM.idle = 0; CAM.guideT = 0;
+    camera.position.copy(H.pos).addScaledVector(H.n, CAM.h + 8).addScaledVector(CAM.fwd, -CAM.d - 6); CAM.pos.copy(camera.position); CAM.look.copy(H.pos);
+    heroAnim('Idle', 0);
     state = 'play'; setScreen('play'); renderHearts(); renderPowers();
-    $('pad').classList.toggle('nodash', !G.M.dash);
     Music.level = 0; Music.start();
-    // the controls hint comes after the sector banner, so they never overlap
+    banner('RUN!', 'THE BLACK HOLE IS RIGHT BEHIND YOU', '#ff8a2a', 'FOLLOW THE ARROW TO THE CYAN PAD');
+    // the controls hint comes after the banner, so they never overlap
     clearTimeout(startRun.hintT); clearTimeout(startRun.hintT2);
     startRun.hintT = setTimeout(() => { if (state === 'play') show($('hint'), true); }, 2300);
     startRun.hintT2 = setTimeout(() => show($('hint'), false), 7000);
   }, 320);
 }
-function startSector(k) {
-  G.sector = k;
-  buildSector(k, G.seed);
-  placeHero(bodies[0], V(0, 1, 0)); G.safe = { b: bodies[0], n: V(0, 1, 0) };
-  G.invuln = 1.5; G.pw.freeze = 0;
-  CAM.up.copy(H.n); CAM.idle = 0;
-  camera.position.copy(H.pos).addScaledVector(H.n, CAM.h + 8).addScaledVector(CAM.fwd, -CAM.d - 6); CAM.pos.copy(camera.position); CAM.look.copy(H.pos);
-  heroAnim('Idle', 0);
-  banner('SECTOR ' + k, G.theme.name, G.boss ? '#ff4d9d' : '#' + new THREE.Color(G.theme.grid).getHexString(), G.boss ? 'THE COMET IS COMING' : G.theme.tip);
-  Music.level = Math.min(1, Math.floor((k - 1) / 2));
-}
 function gameOver() {
-  state = 'over';
-  const score = Math.floor(G.score);
+  state = 'over'; Rumble.set(0);
+  const score = Math.floor(G.dist);
   if (!G.revived) {
     $('bRevive').style.display = '';
     let n = 8; $('adTimer').textContent = 'Continue offer ends in ' + n + ' s';
@@ -2428,16 +2652,19 @@ function gameOver() {
     gameOver.iv = setInterval(() => { n--; if (state !== 'over') { clearInterval(gameOver.iv); return; } if (n <= 0) { clearInterval(gameOver.iv); $('bRevive').style.display = 'none'; $('adTimer').textContent = ''; finalizeRun(); } else $('adTimer').textContent = 'Continue offer ends in ' + n + ' s'; }, 1000);
   } else { $('bRevive').style.display = 'none'; $('adTimer').textContent = ''; finalizeRun(); }
   const best = +load(bestKey(G.mode), 0);
-  $('overTitle').textContent = G.cause === 'time' ? 'STAR COLLAPSED' : 'LOST IN SPACE';
-  $('overSub').textContent = MODES[G.mode].label + '  /  SECTOR ' + G.sector + (G.chal ? '  /  TARGET ' + fmt(G.chal.beat) : '');
-  $('stSector').textContent = G.sector - 1; $('stShards').textContent = G.shardsTotal; $('stCombo').textContent = 'x' + G.bestCombo; $('stBest').textContent = fmt(Math.max(best, score));
+  $('overTitle').textContent = G.cause === 'hole' ? 'SWALLOWED' : 'LOST IN SPACE';
+  $('overSub').textContent = MODES[G.mode].label + '  /  ' + G.planets + ' PLANET' + (G.planets === 1 ? '' : 'S') + (G.chal ? '  /  TARGET ' + fmt(G.chal.beat) + ' LY' : '');
+  $('stPlanets').textContent = G.planets; $('stNova').textContent = G.booms; $('stShards').textContent = G.shardsTotal; $('stBest').textContent = fmt(Math.max(best, score));
+  const md = G.medal >= 0 ? MEDALS[G.medal] : null, nx = MEDALS[G.medal + 1];
+  const om = $('overMedal');
+  om.innerHTML = (md ? '<b style="color:' + md.col + '">' + md.name + ' MEDAL</b>' : '') + (nx ? '<span>' + (md ? '  /  ' : '') + 'Next: ' + nx.name + ' at ' + fmt(nx.d) + ' LY</span>' : '<span>  /  Every medal won</span>');
   show($('overRec'), score > best && score > 0);
   bankShards();
   renderDust();
-  $('shareMsg').textContent = G.chal ? (score > G.chal.beat ? 'Challenge beaten!' : 'Challenge failed by ' + fmt(G.chal.beat - score) + ' pts') : '';
+  $('shareMsg').textContent = G.chal ? (score > G.chal.beat ? 'Challenge beaten!' : 'Challenge failed by ' + fmt(G.chal.beat - score) + ' LY') : '';
   setScreen('over');
   const el = $('overScore'); const t0 = performance.now();
-  (function roll() { const k = Math.min(1, (performance.now() - t0) / 900); el.textContent = fmt(score * easeOut(k)); if (k < 1 && state === 'over') requestAnimationFrame(roll); })();
+  (function roll() { const k = Math.min(1, (performance.now() - t0) / 900); el.textContent = fmt(score * easeOut(k)) + ' LY'; if (k < 1 && state === 'over') requestAnimationFrame(roll); })();
   document.querySelectorAll('.stat').forEach((s, i) => { s.classList.remove('in'); setTimeout(() => s.classList.add('in'), 250 + i * 110); });
 }
 /* shards are banked as soon as the run stops (even if the player closes the page during the revive offer) */
@@ -2451,49 +2678,59 @@ function bankShards() {
 function renderDust() {
   const run = G.shardsTotal, before = SV.shards - (G.banked || 0), total = before + run;
   $('dustTxt').textContent = '+' + fmt(run) + ' SHARDS  /  ' + fmt(total) + ' TOTAL';
-  const fresh = SUITS.filter((q) => q.need > before && q.need <= total);
-  const nx = SUITS.find((q) => q.need > total);
-  const prev = SUITS.slice().reverse().find((q) => q.need <= total) || SUITS[0];
+  const all = SUITS.map((q) => ({ name: q.name + ' SUIT', need: q.need })).concat(CHARS.map((q) => ({ name: q.name, need: q.need }))).filter((q) => q.need > 0).sort((a, b) => a.need - b.need);
+  const fresh = all.filter((q) => q.need > before && q.need <= total);
+  const nx = all.find((q) => q.need > total);
+  const prev = all.slice().reverse().find((q) => q.need <= total) || { need: 0 };
   const el = $('dustNext');
-  if (fresh.length) { el.textContent = 'NEW SUIT UNLOCKED: ' + fresh.map((q) => q.name).join(', ') + '  /  WEAR IT FROM THE MENU'; el.classList.add('new'); }
-  else { el.textContent = nx ? 'Next suit: ' + nx.name + ' at ' + fmt(nx.need) + ' shards' : 'Every suit unlocked. Legend.'; el.classList.remove('new'); }
+  if (fresh.length) { el.textContent = 'UNLOCKED: ' + fresh.map((q) => q.name).join(', ') + '  /  PICK IT IN THE MENU'; el.classList.add('new'); }
+  else { el.textContent = nx ? 'Next unlock: ' + nx.name + ' at ' + fmt(nx.need) + ' shards' : 'Everything unlocked. Legend.'; el.classList.remove('new'); }
   const pct = nx ? (total - prev.need) / Math.max(1, nx.need - prev.need) : 1;
   $('dustFill').style.width = '0%'; setTimeout(() => { $('dustFill').style.width = (clamp(pct, 0, 1) * 100).toFixed(1) + '%'; }, 350);
 }
 function finalizeRun() {
   if (G.final) return; G.final = true;
-  const score = Math.floor(G.score);
+  const score = Math.floor(G.dist);
   if (score > +load(bestKey(G.mode), 0)) save(bestKey(G.mode), score);
   SV.best[G.mode] = Math.max(SV.best[G.mode] || 0, score);
   bankShards(); SV.runs++;
   persist();
-  try { window.parent && window.parent.postMessage({ type: SCORE_TYPE, game: GAME_ID, mode: G.mode, score: score, scoreLabel: score.toLocaleString('en-US') + ' pts' }, '*'); } catch (e) {}
+  try { window.parent && window.parent.postMessage({ type: SCORE_TYPE, game: GAME_ID, mode: G.mode, score: score, scoreLabel: score.toLocaleString('en-US') + ' ly' }, '*'); } catch (e) {}
 }
 function revive() {
   clearInterval(gameOver.iv);
-  showAd('revive', 'Back in orbit with +20 s and ' + (G.mode === 'hard' ? 1 : 2) + ' hearts', () => {
-    G.revived = true; H.dead = false;
+  showAd('revive', 'The black hole falls back 2 planets', () => {
+    G.revived = true; H.dead = false; G.cause = '';
     G.hearts = G.mode === 'hard' ? 1 : Math.min(G.maxHearts, 2); renderHearts(true);
-    G.time = Math.max(0, G.time) + 20; G.invuln = 3;
-    for (const e of enemies) if (e.alive && e.root.position.distanceTo(H.pos) < 6) e.die(false);
-    if (B && B.state !== 'stun') { B.state = 'chase'; B.t = -2; }
-    if (heightOver(H) > 3 || !H.body) placeHero(G.safe ? G.safe.b : bodies[0], G.safe ? G.safe.n : V(0, 1, 0));
+    G.invuln = 3;
+    // back on the front planet if ours is gone
+    let b = H.body && bodies.includes(H.body) && !(H.body.dying > 0) && !(H.body.boomAnim > 0) ? H.body : null;
+    if (!b || H.pos.distanceTo(BH.pos) < BHR + 6) {
+      let ci = Math.max(G.lastCi, 0); ensureAhead(ci + 1);
+      b = CHAIN[ci].body && !(CHAIN[ci].body.dying > 0) && !(CHAIN[ci].body.boomAnim > 0) ? CHAIN[ci].body : CHAIN[ci + 1].body;
+      placeHero(b, routeN(b, 0.25, V()));
+    } else if (heightOver(H) > 3) placeHero(b, H.n.clone());
     else { H.grounded = false; H.vel.set(0, 0, 0); }
+    onReachPlanet(b);
+    G.heroS = heroS(); BH.s = Math.min(BH.s, G.heroS - 120); BH.slowT = 3; chainPos(BH.s, BH.pos, BH.dir);
+    for (const q of bodies) if (q.ci < b.ci) { q.doom = 0; }
+    for (const e of enemies) if (e.alive && e.root.position.distanceTo(H.pos) < 6) e.die(false);
+    heroInner.rotation.set(0, 0, 0); hero.visible = true;
     heroAnim('Idle', 0.2);
     ring(H.pos, H.n, PAL.gold, 0.4, 6, 0.6); sparkles(H.pos, H.n, PAL.gold, 30, 1.4);
     state = 'play'; setScreen('play'); Music.start();
-    banner('BACK IN ORBIT', '+20 S', '#ffc93c');
+    banner('BACK IN THE RACE', 'THE HOLE FELL BACK', '#ffc93c');
   }, () => { state = 'over'; setScreen('over'); $('bRevive').style.display = 'none'; $('adTimer').textContent = ''; finalizeRun(); });
 }
 async function shareChallenge() {
   const mode = G.mode === 'daily' ? 'classic' : G.mode;
-  const url = gameUrl() + '?gv_seed=' + G.seed + '&gv_beat=' + Math.floor(G.score) + '&gv_mode=' + mode;
-  const text = 'I scored ' + fmt(G.score) + ' pts and reached sector ' + G.sector + ' in GRAVITON. Same galaxy, beat me:';
+  const url = gameUrl() + '?gv_seed=' + G.seed + '&gv_beat=' + Math.floor(G.dist) + '&gv_mode=' + mode;
+  const text = 'I ran ' + fmt(G.dist) + ' light-years ahead of a black hole in GRAVITON. Same galaxy, beat me:';
   try { if (navigator.share) { await navigator.share({ title: 'GRAVITON', text, url }); $('shareMsg').textContent = 'Shared!'; return; } } catch (e) { /* cancelled */ }
   try { await navigator.clipboard.writeText(text + ' ' + url); $('shareMsg').textContent = 'Link copied. Paste it to a friend!'; }
   catch (e) { $('shareMsg').textContent = url; }
 }
-function pauseGame() { if (state !== 'play') return; state = 'pause'; Music.stop(); setScreen('pause'); }
+function pauseGame() { if (state !== 'play') return; state = 'pause'; Music.stop(); Rumble.set(0); setScreen('pause'); }
 function resumeGame() { if (state !== 'pause') return; state = 'play'; setScreen('play'); Music.start(); }
 
 /* ================= INPUT ================= */
@@ -2558,9 +2795,11 @@ $('bPause').addEventListener('click', pauseGame);
 $('bResume').addEventListener('click', resumeGame);
 $('bRestart').addEventListener('click', () => { finalizeRunIfPlayed(); startRun(G.mode, G.mode === 'daily' ? G.seed : (Math.random() * 1e9) >>> 0); });
 $('bQuit').addEventListener('click', () => { finalizeRunIfPlayed(); wipe(); setTimeout(toMenu, 300); });
-function finalizeRunIfPlayed() { if (G && G.score > 0) finalizeRun(); }
+function finalizeRunIfPlayed() { if (G && G.dist > 0) finalizeRun(); }
 $('bSound').addEventListener('click', () => { Audio.init(); Audio.setMuted(!Audio.muted); });
 $('suitPrev').addEventListener('click', () => { Audio.init(); pickSuit(-1); });
+$('charPrev').addEventListener('click', () => { Audio.init(); pickChar(-1); });
+$('charNext').addEventListener('click', () => { Audio.init(); pickChar(1); });
 $('suitNext').addEventListener('click', () => { Audio.init(); pickSuit(1); });
 $('bLogin').addEventListener('click', () => { if (cloud.inFrame) post({ type: 'RH_LOGIN_REQUEST', game: GAME_ID }); });
 document.querySelectorAll('.camBtn').forEach((b) => b.addEventListener('click', () => { Audio.init(); Audio.play('tick', 0.5); setCamMode(camMode === 'comfort' ? 'dynamic' : 'comfort'); toast(camMode === 'comfort' ? 'Comfort camera: calm, steady view' : 'Dynamic camera: follows your runs'); }));
@@ -2569,74 +2808,130 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 // leaving during the revive offer ends the run for good: send the score and save
 window.addEventListener('pagehide', () => { if (G && state === 'over' && !G.final) finalizeRun(); });
 refreshSoundIcon();
-if (!IS_TOUCH) $('hint').textContent = 'WASD / ARROWS RUN  /  SPACE JUMP x2  /  SHIFT DASH  /  E SPIN';
-else $('hint').textContent = 'LEFT THUMB: RUN. LAND ON MONSTERS TO STOMP THEM. THE RADAR SHOWS THE SHARDS.';
+if (!IS_TOUCH) $('hint').textContent = 'WASD / ARROWS RUN  /  SPACE JUMP x2  /  SHIFT DASH OR BOOST  /  E SPIN';
+else $('hint').textContent = 'LEFT THUMB: RUN. FOLLOW THE ARROW TO THE CYAN PAD. SPIN THE ORANGE CORES.';
 
 /* ================= UPDATE ================= */
 function updatePlay(dt) {
-  G.sectorT += dt;
-  if (G.boss && !B && !G.bossDown && G.sectorT > 3.2) startBoss();
+  G.runT += dt;
   if (G.invuln > 0) G.invuln -= dt;
-  if (G.comboT > 0) { G.comboT -= dt; if (G.comboT <= 0) G.combo = 0; }
   for (const k in G.pw) if (G.pw[k] > 0) G.pw[k] = Math.max(0, G.pw[k] - dt);
-  if (G.pw.freeze <= 0 && !H.flight) G.time -= dt;
-  if (G.time <= 0) { G.time = 0; killHero('time'); return; }
-  if (!G.starDone && !star && G.sectorT > 9 && !B && !gate) G.starDone = spawnStar();
-  // reinforcements away from the hero
+  // distance run (the score) and medals
+  G.heroS = heroS();
+  G.dist = Math.max(G.dist, G.heroS - G.s0);
+  while (G.medal + 1 < MEDALS.length && G.dist >= MEDALS[G.medal + 1].d) {
+    G.medal++; const m = MEDALS[G.medal];
+    banner(m.name + ' MEDAL', fmt(m.d) + ' LIGHT-YEARS', m.col); Audio.play('combo', 0.8, 1.2); flash(0.2, m.col);
+  }
+  // the black hole: slow at first, faster and faster; it never falls much more than a planet and a half behind
+  let v = Math.min(G.M.bhMax, G.M.bh0 + G.M.bhA * G.runT);
+  const lag = G.heroS - BH.s;
+  if (lag > 95) v += (lag - 95) * 0.5;
+  if (BH.slowT > 0) { BH.slowT -= dt; v *= 0.35; }
+  if (G.pw.freeze > 0) v = 0;
+  BH.speed = v; BH.s += v * dt;
+  chainPos(BH.s, BH.pos, BH.dir); BH.up.copy(ROUTE_UP).addScaledVector(BH.dir, -BH.dir.y).normalize();
+  BH.prox = clamp(1 - (lag - BHR) / 110, 0, 1);
+  Rumble.set(BH.prox);
+  Music.level = BH.prox > 0.7 ? 2 : BH.prox > 0.35 ? 1 : 0;
+  if (!H.dead && H.pos.distanceTo(BH.pos) < BHR + 2.5) { killHero('hole'); return; }
+  // route upkeep: plan and build ahead, drop what is far behind
+  const ci = H.body ? H.body.ci : G.lastCi;
+  ensureAhead(Math.max(ci, G.lastCi));
+  for (const b of bodies.slice()) if (b.ci < G.lastCi - 1 && !(b.dying > 0) && !(b.boomAnim > 0)) removeBody(b);
+  // reinforcements ahead of the hero, meteors, the comet
   G.spawnT -= dt;
-  if (G.spawnT <= 0) { G.spawnT = Math.max(3, 7 - G.sector * 0.4) / G.M.speed; if (enemies.filter((e) => e.alive).length < G.enemyCap) spawnEnemy(); }
-  if (G.sector >= 2 && !G.boss) { G.meteorT -= dt; if (G.meteorT <= 0) { G.meteorT = Math.max(3.5, 8 - G.sector * 0.5) / G.M.speed; if (!H.flight) dropMeteor(); } }
+  if (G.spawnT <= 0) {
+    G.spawnT = Math.max(3.5, 7 - G.lastCi * 0.25) / G.M.speed;
+    const b = H.body;
+    if (b && b.nIn && !(b.dying > 0) && !H.flight && enemies.filter((e) => e.alive && e.b === b).length < 4 + Math.min(4, Math.floor(b.ci / 3))) spawnEnemy(G.rnd, b, clamp(routeT(b, H.n) + 0.18 + G.rnd() * 0.25, 0.1, 0.92));
+  }
+  if (G.lastCi >= 2) { G.meteorT -= dt; if (G.meteorT <= 0) { G.meteorT = Math.max(3.5, 8 - G.lastCi * 0.3) / G.M.speed; if (!H.flight) dropMeteor(); } }
+  if (G.cometT > 0) { G.cometT -= dt; if (G.cometT <= 0 && !B && H.body && H.body.comet && !H.flight) startBoss(); }
+}
+/* planets: cracks and debris as the hole comes, swallowed when it arrives, supernova after a core breach */
+function updateBodies(dt) {
+  for (const b of bodies.slice()) {
+    if (b.boomAnim > 0) {
+      b.boomAnim += dt; const k = Math.min(1, b.boomAnim / 0.45), s = Math.max(0.001, 1 - easeOut(k));
+      b.group.position.copy(b.c).multiplyScalar(1 - s); b.group.scale.setScalar(s);
+      if (k >= 1) removeBody(b);
+      continue;
+    }
+    if (b.dying > 0) {
+      b.dying += dt; const k = Math.min(1, b.dying / 1.7), e = k * k, s = Math.max(0.001, 1 - e * 0.96);
+      T1.copy(b.c).lerp(BH.pos, e);
+      b.group.position.copy(T1).addScaledVector(b.c, -s); b.group.scale.setScalar(s);
+      b.mat.userData.U.uDoom.value = 1; b.mat.userData.U.uCen.value.copy(T1); b.mat.userData.U.uBH.value.copy(BH.pos);
+      if (Math.random() < 0.8 * PFX_SCALE) { const n = randDir(Math.random, V()), p = V().copy(T1).addScaledVector(n, b.r * s); spawnDebris(p, n.multiplyScalar(3), 0.6 + Math.random()); }
+      if (k >= 1) { removeBody(b); FX.flare.emit(BH.pos.x, BH.pos.y, BH.pos.z, 0, 0, 0, PAL.orange, BHR * 3, 0.6, BHR * 2, 0); }
+      continue;
+    }
+    const P = CHAIN[b.ci]; if (!P) continue;
+    const at = P.S - P.r - BHR * 0.4;
+    b.doom = clamp(1 - (at - BH.s) / 75, 0, 1);
+    const U = b.mat.userData.U; U.uDoom.value = b.doom; U.uBH.value.copy(BH.pos);
+    if (b.doom > 0.15) shedDebris(b, 2 + b.doom * 22, dt);
+    if (state === 'play' && BH.s >= at) { startSwallow(b); continue; }
+    if (b.boomT > 0 && state === 'play') { b.boomT -= dt; if (b.core) { b.core.core.scale.setScalar(1 + (1.15 - b.boomT) * 0.9); b.core.halo.scale.setScalar(3.8 + (1.15 - b.boomT) * 6); } if (b.boomT <= 0) explodePlanet(b); }
+  }
 }
 function updateWorld(dt, t) {
   for (const e of enemies) e.update(dt);
   for (let i = enemies.length - 1; i >= 0; i--) if (enemies[i].dead) { enemies[i].remove(); enemies.splice(i, 1); }
   for (let i = orbs.length - 1; i >= 0; i--) {
     const o = orbs[i]; o.t += dt;
-    if (!o.alive || o.t > 3.6) { world.remove(o.m); orbs.splice(i, 1); continue; }
+    if (!o.alive || o.t > 3.6) { if (o.m.parent) o.m.parent.remove(o.m); orbs.splice(i, 1); continue; }
     if (!(G.pw.freeze > 0)) { o.n.addScaledVector(o.f, 5.2 * G.M.speed * dt / o.b.r).normalize(); tangent(o.f, o.n).normalize(); }
     surf(o.b, o.n, 0.75, o.m.position);
     if (Math.random() < 0.5) FX.soft.emit(o.m.position.x, o.m.position.y, o.m.position.z, 0, 0, 0, PAL.orange, 0.5, 0.3, -1, 0);
   }
-  updateMeteors(dt); updateStar(dt, t); beamMat.uniforms.uT.value = t;
-  if (state === 'play' || state === 'warp' || state === 'dying') updateBoss(dt);
+  updateMeteors(dt);
+  if (state === 'play' || state === 'dying') updateBoss(dt);
+  updateBodies(dt);
+  padBeamMat.uniforms.uT.value = t; coreBeamMat.uniforms.uT.value = t;
   // shards bob and spin, magnet pulls them in
   for (const s of shards) {
     if (!s.alive) continue;
     s.t += dt; s.m.rotation.y += dt * 2.4;
     if (s.pull && state === 'play') { HC.copy(H.pos).addScaledVector(H.n, 0.8); s.g.position.lerp(HC, 1 - Math.exp(-6 * dt)); }
     else s.m.position.y = Math.sin(s.t * 2.5) * 0.12;
-    if (s.beam) { const k = clamp((s.g.position.distanceTo(H.pos) - 3) / 7, 0, 1); s.beam.visible = k > 0.03 && !s.pull; s.beam.scale.y = 6 * k; }
     if (Math.random() < 0.03 * PFX_SCALE) FX.sparkle.emit(s.g.position.x, s.g.position.y, s.g.position.z, 0, 0, 0, 0xfff0a0, 0.2, 0.6, 0, 0);
   }
   for (const c of caps) { if (!c.alive) continue; c.t += dt; c.m.rotation.y += dt * 2; c.m.rotation.x += dt; c.rg.rotation.x = t * 1.5; c.rg.rotation.y = t; c.m.position.y = Math.sin(c.t * 3) * 0.15; }
-  for (const p of pads) { p.glow.rotation.z += dt * 1.5; const s = 1 + Math.sin(t * 4) * 0.08; p.glow.scale.set(s, s, s); p.arrow.position.y = 1.2 + Math.sin(t * 3) * 0.15; p.arrow.rotation.y += dt * 2; }
+  for (const c of cores) {
+    c.t += dt; c.core.rotation.y += dt * (c.armed ? 9 : 1.4); c.core.rotation.x += dt * 0.7;
+    if (!c.armed) { const p = 1 + Math.sin(c.t * 4) * 0.08; c.core.scale.setScalar(p); c.halo.material.opacity = 0.55 + Math.sin(c.t * 4) * 0.15; }
+    if (Math.random() < (c.armed ? 1 : 0.25) * PFX_SCALE) { T1.copy(c.p); FX.soft.emit(T1.x, T1.y, T1.z, c.n.x * 2 + (Math.random() - 0.5), c.n.y * 2 + (Math.random() - 0.5), c.n.z * 2 + (Math.random() - 0.5), Math.random() < 0.5 ? PAL.orange : PAL.gold, 0.7, 0.5, -0.6, 0.6); }
+  }
+  for (const p of pads) { p.glow.rotation.z += dt * 1.5; const s = 1 + Math.sin(t * 4) * 0.08; p.glow.scale.set(s, s, s); p.arrow.position.y = 1.4 + Math.sin(t * 3) * 0.15; p.arrow.rotation.y += dt * 2; }
   for (const a of arcs) a.material.opacity = 0.45 + Math.sin(t * 3) * 0.15;
   for (const b of bodies) { if (b.belt) b.belt.rotation.z += dt * 0.15; }
-  if (gate) {
-    gate.t += dt; const k = Math.min(1, gate.t / 0.6); gate.g.scale.setScalar(easeOutBack(k));
-    gate.disc.rotation.z -= dt * 2; gate.ringM.rotation.z += dt * 0.6; gate.beam.material.opacity = 0.18 + Math.sin(t * 5) * 0.06;
-    if (Math.random() < 0.5 * PFX_SCALE) { T1.copy(gate.p).addScaledVector(gate.n, Math.random() * 3); FX.sparkle.emit(T1.x, T1.y, T1.z, gate.n.x * 3, gate.n.y * 3, gate.n.z * 3, PAL.cyan, 0.35, 1, 0, 0); }
-    gateLight.intensity = 14 + Math.sin(t * 6) * 3;
-  }
   // ambient star dust drifting around the system
-  if (Math.random() < 0.35 * PFX_SCALE) { const c = H.pos; FX.soft.emit(c.x + (Math.random() - 0.5) * 30, c.y + (Math.random() - 0.5) * 30, c.z + (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, Math.random() < 0.5 ? G.theme ? G.theme.neb : PAL.rose : 0xb8b0ff, 0.35 + Math.random() * 0.4, 3, 0, 0); }
+  if (Math.random() < 0.35 * PFX_SCALE) { const c = H.pos; FX.soft.emit(c.x + (Math.random() - 0.5) * 30, c.y + (Math.random() - 0.5) * 30, c.z + (Math.random() - 0.5) * 30, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, Math.random() < 0.5 ? (G.theme ? G.theme.neb : PAL.rose) : 0xb8b0ff, 0.35 + Math.random() * 0.4, 3, 0, 0); }
 }
 function updateHeroVisual(dt, t) {
   hero.position.copy(H.pos);
   Q1.copy(hero.quaternion); orient(hero, H.n, H.f); const tq = hero.quaternion.clone(); hero.quaternion.copy(Q1).slerp(tq, 1 - Math.exp(-16 * dt));
-  // squash and stretch
+  // squash and stretch (pulled long and thin by the hole when it gets you)
   H.squash = lerp(H.squash, 0, 1 - Math.exp(-10 * dt));
-  const s = H.squash; heroInner.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
+  const s = H.squash;
+  if (state === 'dying' && G && G.cause === 'hole') {
+    const k = Math.min(1, G.dieT / 1.4);
+    heroInner.scale.set(1 - k * 0.7, 1 + k * 1.6, 1 - k * 0.7); heroInner.rotation.y += dt * (4 + k * 14);
+  } else {
+    heroInner.scale.set(1 + s * 0.25, 1 - s * 0.35, 1 + s * 0.25);
+    heroInner.rotation.y = H.spinT > 0 ? (1 - H.spinT / SPIN_T) * Math.PI * 2 : 0;   // the spin attack is a full turn
+  }
   if (heroMixer) {
-    if (state === 'menu') heroAnim('Idle');
-    else if (!H.dead && state !== 'warp') {
+    if (state === 'menu') heroAnim('Run');
+    else if (!H.dead) {
       const spd = T1.copy(H.vel); tangent(spd, H.n); const v = spd.length();
       if (H.hitT > 0) H.hitT -= dt;
       if (H.spinT > 0 || H.hitT > 0) { /* one-shot playing */ }
-      else if (H.dashT > 0) heroAnim('Dodge_Forward', 0.05);
       else if (H.flight || !H.grounded) { if (!(H.startedJump && H.airT < 0.3 && heroCur === heroActs.Jump_Start)) heroAnim('Jump_Idle', 0.15); }
       else if (H.landT > 0) { H.landT -= dt; heroAnim('Jump_Land', 0.05); }
-      else if (v > 1.2) { heroAnim('Running_A', 0.15); if (heroActs.Running_A) heroActs.Running_A.timeScale = 0.6 + v / RUN * 0.7; }
+      else if (v > 1.2 || H.dashT > 0) { heroAnim('Running_A', 0.15); if (heroActs.Running_A) heroActs.Running_A.timeScale = H.boostT > 0 ? 1.9 : H.dashT > 0 ? 1.6 : 0.6 + v / RUN * 0.6; }
       else heroAnim('Idle', 0.2);
     }
     heroMixer.update(dt);
@@ -2645,12 +2940,11 @@ function updateHeroVisual(dt, t) {
   spinRing.material.opacity = H.spinT > 0 ? H.spinT / SPIN_T * 0.9 : 0; spinRing.rotation.z += dt * 18;
   if (H.spinT > 0 && Math.random() < 0.8) { T1.copy(H.pos).addScaledVector(H.n, 0.7); const a = Math.random() * 6.28; anyPerp(H.n, T2).applyAxisAngle(H.n, a); FX.spark.emit(T1.x + T2.x * 1.6, T1.y + T2.y * 1.6, T1.z + T2.z * 1.6, T2.x * 3, T2.y * 3, T2.z * 3, PAL.rose, 0.35, 0.25, -1, 1); }
   bubble.visible = !!(G && G.shield); if (bubble.visible) bubble.scale.setScalar(1 + Math.sin(t * 5) * 0.04);
-  hero.visible = !(G && G.invuln > 0 && state === 'play' && Math.floor(t * 14) % 2 === 0);
-  crest.material.opacity = 0.7 + Math.sin(t * 4) * 0.2;
-  // trail while dashing or flying fast
-  if ((H.dashT > 0 || (!H.grounded && T1.copy(H.vel).length() > 10)) && Math.random() < 0.9) { T1.copy(H.pos).addScaledVector(H.n, 0.8); FX.soft.emit(T1.x, T1.y, T1.z, 0, 0, 0, H.dashT > 0 ? PAL.cyan : (heroSuit ? heroSuit.trail : PAL.gold), 0.9, 0.35, -2, 0); }
+  hero.visible = !(G && G.invuln > 0 && state === 'play' && Math.floor(t * 14) % 2 === 0) && !(state === 'dying' && G && G.cause === 'hole' && G.dieT > 1.35);
+  // trail while dashing, boosting or flying fast
+  if ((H.dashT > 0 || H.boostT > 0 || (!H.grounded && T1.copy(H.vel).length() > 10)) && Math.random() < 0.9) { T1.copy(H.pos).addScaledVector(H.n, 0.8); FX.soft.emit(T1.x, T1.y, T1.z, 0, 0, 0, H.boostT > 0 ? PAL.gold : H.dashT > 0 ? PAL.cyan : (heroSuit ? heroSuit.trail : PAL.gold), H.boostT > 0 ? 1.2 : 0.9, 0.35, -2, 0); }
   // blob shadow on the ground below
-  const b = H.body || bodies[0]; if (b) { const nn = T2.subVectors(H.pos, b.c).normalize(); surf(b, nn, 0.06, blob.position); blob.quaternion.setFromUnitVectors(T3.set(0, 0, 1), nn); const hgt = Math.max(0, heightOver(H)); const bs = Math.max(0.2, 1 - hgt * 0.12); blob.scale.set(bs, bs, bs); blob.material.opacity = 0.35 * bs; }
+  const b = H.body || bodies[0]; if (b) { const nn = T2.subVectors(H.pos, b.c).normalize(); surf(b, nn, 0.06, blob.position); blob.quaternion.setFromUnitVectors(T3.set(0, 0, 1), nn); const hgt = Math.max(0, heightOver(H)); const bs = Math.max(0.2, 1 - hgt * 0.12); blob.scale.set(bs, bs, bs); blob.material.opacity = 0.35 * bs * (H.dead ? 0 : 1); }
   // landing marker while airborne: turns rose and grows when the hero will land on a monster (stomp)
   const air = !!(b && state === 'play' && !H.grounded && !H.flight);
   let hot = false;
@@ -2662,13 +2956,13 @@ function updateHeroVisual(dt, t) {
   }
   landMark.material.opacity = lerp(landMark.material.opacity, air ? (hot ? 0.95 : 0.6) : 0, 1 - Math.exp(-14 * dt)); landMark.visible = landMark.material.opacity > 0.02;
   // speed lines
-  const sp = state === 'play' ? (H.dashT > 0 ? 0.7 : H.flight ? 0.55 : (!H.grounded && T1.copy(H.vel).length() > 12) ? 0.4 : 0) * (RM ? 0.35 : 1) : 0;
+  const sp = state === 'play' ? (H.boostT > 0 ? 0.8 : H.dashT > 0 ? 0.7 : H.flight ? 0.55 : (!H.grounded && T1.copy(H.vel).length() > 12) ? 0.4 : 0) * (RM ? 0.35 : 1) : 0;
   speedK = lerp(speedK, sp, 1 - Math.exp(-10 * dt));
   const so = speedK < 0.02 ? 0 : +speedK.toFixed(2); if (so !== speedFx.o) { speedFx.o = so; speedFx.el.style.opacity = so; speedFx.el.classList.toggle('on', so > 0); }
   heroLight.position.copy(H.pos).addScaledVector(H.n, 1.6);
   // light rig follows the hero so shadows stay crisp
   sun.target.position.copy(H.pos); sun.position.copy(H.pos).addScaledVector(SUN_DIR, 20);
-  rimLight.position.copy(H.pos).addScaledVector(SUN_DIR, -20).addScaledVector(H.n, 6); rimLight.target = hero;
+  rimLight.target = hero;
   sunDisk.position.copy(camera.position).addScaledVector(SUN_DIR, 220); sunDisk.lookAt(camera.position);
 }
 
@@ -2692,24 +2986,17 @@ function simulate(rdt) {
   const dt = rdt * timeScale;
   skyMat.uniforms.uT.value = t;
   PLANET_U.uTime.value = t;
-  const live = state === 'play' || state === 'warp' || state === 'menu' || state === 'dying';
-  if (G && live && bodies.length) updateMoon(dt);
   if (state === 'play') { updatePlay(dt); if (state === 'play') heroUpdate(dt); }
   PLANET_U.uHero.value.copy(H.pos);
-  if (state === 'warp') {
-    G.warpT += dt; H.pos.addScaledVector(H.n, dt * (2 + G.warpT * 8));
-    if (Math.random() < 0.8) sparkles(H.pos, H.n, PAL.cyan, 2, 1);
-    if (G.warpT > 1.1 && !G.wiped) { G.wiped = true; wipe(); }
-    if (G.warpT > 1.45) { G.wiped = false; startSector(G.sector + 1); state = 'play'; }
-  }
-  if (state === 'dying') { G.dieT += dt; }
-  const running = state === 'play' || state === 'warp' || state === 'menu' || state === 'dying';
+  if (state === 'dying') { G.dieT += dt; if (G.cause === 'hole') H.pos.lerp(BH.pos, 1 - Math.exp(-1.3 * dt)); }
+  const running = state === 'play' || state === 'menu' || state === 'dying';
   if (G && running && bodies.length) {
     updateWorld(dt, t);
     updateVents(dt);
     updateHeroVisual(dt, t);
-    if (state === 'play' || state === 'dying' || state === 'warp') { updateHud(dt); updatePropFade(rdt); updateRadar(rdt); }
+    if (state === 'play' || state === 'dying') { updateHud(dt); updatePropFade(rdt); }
   }
+  if (G) updateBlackHole(dt, t);
   for (const k in FX) FX[k].update(dt);
   updateRings(dt);
   updateFloats(rdt);
@@ -2736,53 +3023,54 @@ window.addEventListener('resize', resize);
 resize();
 newGame(selMode, 1);
 requestAnimationFrame(frame);
-loadAll().then(() => {
+loadAll().then(() => loadChar(SV.char)).then(() => {
   buildHero();
   toMenu();
-  // compile the light combinations used later (boss light, gate light) now, so they never cause a hitch in play
-  // warm-up in the background (parallel compile when the browser supports it): the boss model, and the
-  // shaders with the accent light on, so the Comet and the gate never cause a hitch
+  // warm-up in the background (parallel compile when the browser supports it): the comet model, and the
+  // shaders with the accent light on, so the Comet never causes a hitch
   try {
     const warm = makeComet(); warm.root.position.set(0, -400, 0);
     renderer.compileAsync(scene, camera).then(() => { fxLight.visible = true; return renderer.compileAsync(scene, camera); })
-      .catch(() => {}).then(() => { fxLight.visible = !!(B || gate); scene.remove(warm.root); disposeTree(warm.root); });
+      .catch(() => {}).then(() => { fxLight.visible = !!B; scene.remove(warm.root); disposeTree(warm.root); });
   } catch (e) {}
   const L = $('loading'); L.style.opacity = 0; L.style.pointerEvents = 'none'; setTimeout(() => L.remove(), 450);
 });
 if (TEST) {
   window.GV_TEST = {
-    dbg: () => ({ pos: H.pos.toArray().map((v) => +v.toFixed(2)), n: H.n.toArray().map((v) => +v.toFixed(2)), body: bodies.indexOf(H.body), hero: !!MODELS.hero, kids: heroInner.children.length, vis: hero.visible, hp: hero.position.toArray().map((v) => +v.toFixed(1)), cam: camera.position.toArray().map((v) => +v.toFixed(1)), sc: heroInner.children[0] ? heroInner.children[0].scale.x : 0 }),
-    state: () => ({ state, sector: G.sector, score: G.score, hearts: G.hearts, time: G.time, got: G.got, need: G.need, enemies: enemies.length, bodies: bodies.length, pads: pads.length, gate: !!gate, boss: B ? [B.state, B.hp] : null, grounded: H.grounded, flight: !!H.flight, fps: perfLog.slice(), quality, h: heightOver(H) }),
-    collectAll: () => { for (const s of shards) if (s.alive) collectShard(s); },
-    toGate: () => { if (gate) { placeHero(gate.b, gate.n); } },
-    sector: (k) => { startSector(k); },
-    boss: () => { if (!B) startBoss(); },
-    stunBoss: () => { if (B) { B.state = 'stun'; B.t = 0; B.tb = H.body; B.tn.copy(H.n).applyAxisAngle(anyPerp(H.n, V()), 0.25).normalize(); } },
-    hitBoss: () => { if (B) { if (!B.tb) { B.tb = H.body; B.tn.copy(H.n); } B.state = 'stun'; B.hitCD = 0; bossHit(true); } },
+    state: () => ({ state, dist: Math.floor(G.dist), heroS: +G.heroS.toFixed(1), bhS: +BH.s.toFixed(1), gap: +(G.heroS - BH.s).toFixed(1), prox: +BH.prox.toFixed(2), bhSpeed: +BH.speed.toFixed(2), ci: H.body ? H.body.ci : -1, lastCi: G.lastCi,
+      hearts: G.hearts, boost: G.boost, booms: G.booms, enemies: enemies.length, bodies: bodies.map((b) => b.ci + (b.dying > 0 ? 'x' : '') + (b.core ? 'c' : '')).join(','), shards: shards.length, cores: cores.length, grounded: H.grounded, flight: !!H.flight, boss: B ? B.state : null, fps: perfLog.slice(-6), quality, hero: heroChar ? heroChar.id : null, model: !!(heroChar && MODELS[heroChar.file]) }),
     kill: () => { G.god = false; G.invuln = 0; G.shield = false; G.hearts = 1; hurtHero(null); },
-    time: (s) => { G.time = s; },
     god: (on) => { G.god = on; },
-    spawn: (t) => { const n = H.n.clone().applyAxisAngle(anyPerp(H.n, V()), 0.35).normalize(); const e = new Enemy(t, H.body, n); enemies.push(e); return enemies.length; },
-    pad: () => { if (pads.length) launch(pads.find((p) => p.body === H.body) || pads[0]); },
-    power: (p) => { if (p === 'shield') G.shield = true; else if (p === 'clock') G.time += 10; else G.pw[p] = POWERS[p].dur; },
     input: (x, y) => { IN.x = x; IN.y = y; }, jump: doJump, dash: doDash, spin: doSpin,
     ff: (sec) => { for (let i = 0; i < sec * 30; i++) simulate(1 / 30); },
-    info: () => { renderer.info.autoReset = false; renderer.info.reset(); composer.render(); const r = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, progs: renderer.info.programs.length, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; renderer.info.autoReset = true; return r; },
-    render: () => composer.render(),
-    theme: () => G.theme.trait,
-    vents: () => vents.map((v) => ({ kind: v.kind, phase: v.phase, body: bodies.indexOf(v.b) })),
-    toVent: (i) => { const v = vents[i || 0]; if (v) { placeHero(v.b, v.n); v.phase = 'warn'; v.t = 0; } },
-    moon: () => (moon ? { c: moon.c.toArray().map((x) => +x.toFixed(2)), onMoon: H.body === moon, heroDist: +H.pos.distanceTo(moon.c).toFixed(2), r: moon.r } : null),
-    toMoon: () => { if (moon) placeHero(moon, V(0, 1, 0).applyAxisAngle(V(1, 0, 0), 0.3).normalize()); },
-    save: () => JSON.parse(JSON.stringify(SV)),
+    pad: () => { const p = H.body && H.body.pad; if (p) launch(p); },
+    toPad: () => { const b = H.body; if (b) placeHero(b, routeN(b, 0.93, V())); },
+    toCore: () => { const c = cores.find((q) => q.b === H.body) || cores[0]; if (c) { placeHero(c.b, c.n.clone().applyAxisAngle(anyPerp(c.n, V()), 0.04).normalize()); return true; } return false; },
+    bhNear: (gap) => { BH.s = G.heroS - (gap == null ? 30 : gap); },
+    boost: () => { G.boost = 100; },
+    comet: () => { if (!B) startBoss(); },
+    stunBoss: () => { if (B) { B.state = 'stun'; B.t = 0; B.tb = H.body; B.tn.copy(H.n).applyAxisAngle(anyPerp(H.n, V()), 0.25).normalize(); } },
+    hitBoss: () => { if (B) { if (!B.tb) { B.tb = H.body; B.tn.copy(H.n); } B.state = 'stun'; B.hitCD = 0; bossHit(true); } },
+    power: (p) => { if (p === 'shield') G.shield = true; else if (p === 'boost') gainBoost(50); else G.pw[p] = POWERS[p].dur; },
     lockQuality: (q) => { qualityLocked = true; setQuality(q); },
-    lite: (nor, det) => { for (const b of bodies) { b.mat.userData.U.uHasNor.value = nor; b.mat.userData.U.uHasDet.value = det; } },
-    suit: (id) => { SV.suit = id; buildHero(id); },
+    char: (id) => loadChar(id).then(() => { SV.char = id; buildHero(SV.suit, id); }),
+    suit: (id) => { SV.suit = id; buildHero(id, SV.char); },
     cam: (m) => setCamMode(m),
-    star: () => { G.starDone = spawnStar(); return !!star; },
-    starInfo: () => (star ? { t: +star.t.toFixed(2), d: +star.g.position.distanceTo(H.pos).toFixed(2) } : null),
-    catchStar: () => { if (star) { star.n.copy(H.n); star.g.position.copy(H.pos); } },
-    stars: () => G.stars,
+    info: () => { renderer.info.autoReset = false; renderer.info.reset(); composer.render(); const r = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }; renderer.info.autoReset = true; return r; },
+    auto: (sec, jumpEvery) => {   // autopilot along the route (test only): returns the run log
+      const log = []; let k = 0;
+      for (let i = 0; i < sec * 30 && state === 'play'; i++) {
+        if (H.body && !H.flight) { const rd = routeDir(V()); const f = tangent(V().copy(CAM.fwd), H.n).normalize(), r = V().crossVectors(f, H.n); IN.x = rd.dot(r); IN.y = -rd.dot(f); }
+        if (jumpEvery && ++k % jumpEvery === 0) doJump();
+        simulate(1 / 30);
+        if (i % 150 === 0) log.push([Math.round(i / 30), Math.floor(G.dist), Math.round(G.heroS - BH.s), +BH.speed.toFixed(1), G.lastCi, G.hearts, G.booms].join('/'));
+      }
+      IN.x = 0; IN.y = 0; return { log, state, cause: G.cause, dist: Math.floor(G.dist) };
+    },
+    heroDbg: () => { const bx = new THREE.Box3().setFromObject(heroInner, true), sz = V(); bx.getSize(sz); const loc = sz.clone(); return { size: sz.toArray().map((v) => +v.toFixed(2)), inner: heroInner.scale.toArray(), child: heroInner.children[0] ? heroInner.children[0].scale.toArray().map((v) => +v.toFixed(4)) : null, n: H.n.toArray().map((v) => +v.toFixed(2)), f: H.f.toArray().map((v) => +v.toFixed(2)), camDotF: +T1.subVectors(camera.position, H.pos).normalize().dot(H.f).toFixed(2) }; },
+    render: () => composer.render(),
+    save: () => JSON.parse(JSON.stringify(SV)),
+    bhParts: (o) => { for (const k in o) { const m = { core: bhCore, disk: bhDisk, ring: bhRing, glow: bhGlow, tilt: bhTilt, sun: sunDisk }[k]; if (m) m.visible = o[k]; if (k === 'lens') { lensPass.enabled = o[k]; lensForceOff = !o[k]; } } },
     look: () => { PV.copy(H.pos).addScaledVector(H.n, 0.8).project(camera); return [+PV.x.toFixed(2), +PV.y.toFixed(2), +PV.z.toFixed(3)]; }
   };
 }
