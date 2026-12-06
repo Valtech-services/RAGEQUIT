@@ -473,6 +473,20 @@ export const posts = [
       metaDescription: "A tips guide for SYNCRUSH, the free neon number puzzle: read the core colors, plan your route, hit the PAR for combos and survive OVERLOAD grids.",
     },
   },
+  {
+    slug: 'shardstorm-tips',
+    game: 'shardstorm',
+    category: 'guides',
+    title: "SHARDSTORM Tips: Survive Longer, Chain Shards and Beat Every Boss",
+    date: '2026-12-06',
+    author: 'Ragequit Arcade',
+    excerpt: "SHARDSTORM rewards pilots who keep moving. Learn how to use the wrap-around edges, when to save WARP and NOVA, which upgrade cards to pick first, how to keep an x8 combo alive and how to beat the DREADNOUGHT, the ROCK WYRM and the TWIN SENTINELS.",
+    image: '/blog/shardstorm-tips.jpg',
+    seo: {
+      title: "SHARDSTORM Tips: Survive Longer and Beat Every Boss | Ragequit Arcade",
+      metaDescription: "A tips guide for SHARDSTORM, the free neon space shooter: use the wrap-around edges, time WARP and NOVA, pick the best upgrades and beat all three bosses.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.
