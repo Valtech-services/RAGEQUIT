@@ -136,4 +136,21 @@ export const testGames = [
       { label: 'Prompt logo du jeu (Gemini, 1:1, palette propre au jeu)', text: 'Game logo wordmark reading exactly "IRONHOLD" in massive, heavy, slightly italic capital letters on one line, forged from thick riveted gunmetal steel plates with glowing molten forge orange cracks and edges as if just pulled from the furnace, the letter O replaced by a hexagonal fortress shield with a glowing cyan crystal core at its center, a few hot orange sparks and embers flying off the letters, deep shadow outline, centered on a plain pure black background, crisp game logo style, high contrast, no other text, no mascot, square 1:1 1024x1024. Palette: molten forge orange and gunmetal steel grey, with a small cyan accent for the core.' },
     ],
   },
+  {
+    id: 'smokejump',
+    addedAt: '2026-12-06', // date d'entrée en test (onglet Jeux à tester)
+    title: 'SMOKEJUMP',
+    description: 'Pompier parachutiste néon : saute de cime en cime au-dessus d\'une forêt en feu et atterris sur les arbres qui brûlent pour les éteindre.',
+    thumbnail: '/thumbnails/smokejump.jpg',
+    category: 'arcade',
+    orientation: 'portrait',
+    file: '/games/smokejump.html',
+    notes: 'Canvas 2D, héros, arbres, ennemis et boss PYROCLASM dessinés en code ; particules et sons Kenney CC0 (aucun panneau Credits). Tap = saut (maintenir = plus haut, puis parachute), double saut, SPLASH (bombe d\'eau, 25 % du réservoir), DELUGE (super : pluie + score x2). Score SMOKEJUMP_SCORE = points (distance + arbres sauvés x combo + ennemis + boss), scoreLabel « N pts », modes classic (3 cœurs), hard (2 cœurs, plus rapide), daily (forêt du jour). Pub revive une fois par partie (context revive : remonte dans le ciel, réservoir plein, feux autour éteints). Défi ami : ?sj_seed=&sj_beat=&sj_mode=.',
+    pr: 200,
+    extras: [
+      { label: 'Prompt miniature 1:1 (Gemini, 1024x1024)', text: 'Side-view neon night scene of a burning forest of round flat-topped trees whose canopies glow molten orange with roaring flames and thick smoke, a small heroic firefighter in a yellow helmet, cyan visor and dark turnout coat with lime reflective stripes, a glowing cyan water tank on his back, floating under a bright orange parachute and spraying a glowing cyan water bomb toward the fire, white steam bursting from a freshly doused tree glowing teal, a sea of lava flames at the bottom, purple night sky with stars and a crescent moon, floating cyan water droplets, strong bloom, vibrant mobile game art, centered composition, square 1:1, no text, no letters, no numbers, no logo.' },
+      { label: 'Prompt image de blog 16:9 (Gemini, 1376x768)', text: 'Wide cinematic side view of a vast burning neon forest at night, rows of round flat-topped trees ablaze in molten orange and gold, rivers of lava flames rolling below, a giant horned skull of molten rock wreathed in fire looming in the purple sky and hurling meteors, a small firefighter with a yellow helmet, cyan visor and glowing cyan water tank leaping between treetops under an orange parachute, cyan water bombs arcing through the air, a violet storm cloud pouring glowing rain on the right side, trees doused into teal glowing canopies with white steam, embers and sparks everywhere, strong bloom, epic 2D arcade game art, 16:9 wide composition, no text, no letters, no numbers, no logo.' },
+      { label: 'Prompt logo du jeu (Gemini, 1:1, palette propre au jeu)', text: 'Game logo wordmark reading exactly \"SMOKEJUMP\" in bold, slightly italic, chunky capital letters on one line, the letters SMOKE made of icy aqua blue water with frosty white highlights and drips, the letters JUMP made of deep crimson red glowing embers with a few small flames licking their top edges, a small round parachute canopy above the letter J, white steam curling where water meets fire in the middle, thick dark outline and soft glow, centered on a plain pure black background, crisp game logo style, high contrast, no other text, no mascot, square 1:1 1024x1024. Palette: icy aqua blue and deep crimson red, with white steam accents.' },
+    ],
+  },
 ]

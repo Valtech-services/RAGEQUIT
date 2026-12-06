@@ -13,4 +13,4 @@ Règle complète : `CLAUDE.md`, paragraphe « Feu vert de Laurent ». Une ligne 
 | 2026-11-24 | code | Tu peux coder le prochain jeu (source : mémoire) | 2026-11-24 (mémoire Claude) | utilisée (jeu HIVEBREAK, PR #101) |
 | 2026-12-03 | code | fais le prochain jeu même si j'en ai plus que 5 (source : mémoire) | 2026-12-03 vers 2h (mémoire Claude) | utilisée (jeu HEXCHROMA, PR #166) |
 | 2026-12-05 | code | tu le code demain même s'il y a plus de 5 jeux ok ? (jeu visé : IRONHOLD, idée Endless Siege, prioritaire ; remplace « Tu as le feu vert demain pour faire le prochain jeu » du 2026-12-04 09:20) | 2026-12-05 01:10 | utilisée (jeu IRONHOLD, PR #187) |
-| 2026-12-06 | code | demain fait le prochain jeu même s'il y en a plus de 5 déjà en tests. | 2026-12-05 23:40 | à utiliser |
+| 2026-12-06 | code | demain fait le prochain jeu même s'il y en a plus de 5 déjà en tests. | 2026-12-05 23:40 | utilisée (jeu SMOKEJUMP, PR #200) |
