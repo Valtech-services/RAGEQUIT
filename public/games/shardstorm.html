@@ -112,11 +112,9 @@ button { font-family: var(--font); }
 .row2 { display: flex; gap: 10px; }
 .row2 .btn { flex: 1; }
 
-#logo { white-space: nowrap; font-size: clamp(30px, 10.4vw, 74px); padding-right: .12em; font-weight: 900; font-style: italic; letter-spacing: 2px; line-height: .95; margin: 0 0 6px; }
-#logo .l { display: inline-block; animation: letter 2.4s ease-in-out infinite; }
-#logo .a { color: #ffd27a; text-shadow: 0 0 18px rgba(255,176,32,.9), 0 0 40px rgba(255,122,26,.6), 0 4px 0 #6a2a00; }
-#logo .c { color: #ff5a7a; text-shadow: 0 0 18px rgba(255,45,85,.9), 0 0 40px rgba(255,45,85,.5), 0 4px 0 #5a0018; }
-@keyframes letter { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(-2deg); } }
+#logo { margin: 0 0 6px; line-height: 0; }
+#logo img { display: block; width: min(94%, 460px); height: auto; margin: 0 auto; filter: drop-shadow(0 0 16px rgba(255,120,40,.35)); animation: logoFloat 3s ease-in-out infinite; -webkit-user-drag: none; }
+@keyframes logoFloat { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.02); } }
 #tagline { font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: var(--teal); text-shadow: 0 0 10px rgba(46,242,200,.7); margin-bottom: 14px; }
 #bestLine { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #d9caff; margin-top: 12px; font-variant-numeric: tabular-nums; }
 #title { justify-content: space-between; padding-top: calc(64px + var(--safe-top));
@@ -175,12 +173,12 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 #adCount { font-size: 64px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
 
 #loading { background: var(--void); }
-#loadLogo { font-size: 40px; font-weight: 900; font-style: italic; color: #ffd27a; text-shadow: 0 0 20px rgba(255,176,32,.8); letter-spacing: 2px; }
+#loadLogo { display: block; width: min(76vw, 320px); height: auto; margin: 0 auto; }
 #loadTrack { width: min(70vw, 260px); height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); margin: 18px auto 8px; overflow: hidden; }
 #loadFill { height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--crimson)); box-shadow: 0 0 12px var(--amber); transition: width .15s ease; }
 #loadTxt { font-size: 11px; font-weight: 800; letter-spacing: 3px; color: rgba(255,244,230,.6); }
 @media (prefers-reduced-motion: reduce) {
-  #logo .l, .btn.pulse, #novaBtn.ready, .act.hint { animation: none; }
+  #logo img, .btn.pulse, #novaBtn.ready, .act.hint { animation: none; }
 }
 </style>
 </head>
@@ -209,13 +207,13 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 <div id="banner"><div id="bannerT">SECTOR 1</div><div id="bannerS"></div></div>
 
 <div class="ov on" id="loading"><div class="panel">
-  <div id="loadLogo">SHARDSTORM</div>
+  <img id="loadLogo" src="./shardstorm/logo.webp" alt="SHARDSTORM" width="874" height="321" draggable="false" />
   <div id="loadTrack"><div id="loadFill"></div></div>
   <div id="loadTxt">LOADING</div>
 </div></div>
 
 <div class="ov" id="title">
-  <div id="titleTop"><div id="logo"></div><div id="tagline">SMASH ROCKS · CHAIN SHARDS · SURVIVE</div></div>
+  <div id="titleTop"><div id="logo"><img src="./shardstorm/logo.webp" alt="SHARDSTORM" width="874" height="321" draggable="false" /></div><div id="tagline">SMASH ROCKS · CHAIN SHARDS · SURVIVE</div></div>
   <div class="panel" id="titleMenu">
   <div id="chalBox"></div>
   <button class="btn pulse" id="playBtn">PLAY</button>
@@ -1869,10 +1867,6 @@ function grantReroll() {
   post({ type: 'RH_TRACK', event: 'ad_rewarded_complete', game_id: GAME_ID, props: { context: 'reroll' } });
   G.rerolled = true; drawCards(G.cards); renderCards(); setState('upgrade'); SND.play('power', 0.6, 1.3);
 }
-function buildLogo() {
-  const word = 'SHARDSTORM';
-  $('logo').innerHTML = word.split('').map((c, i) => '<span class="l ' + (i < 5 ? 'a' : 'c') + '" style="animation-delay:' + (i * 0.09) + 's">' + c + '</span>').join('');
-}
 function refreshTitle() {
   $('bestLine').textContent = 'BEST  ·  CLASSIC ' + fmt(bestOf('classic')) + '  ·  HARD ' + fmt(bestOf('hard')) + '  ·  DAILY ' + fmt(bestOf('daily'));
   if (challenge) {
@@ -2114,7 +2108,7 @@ function frame(now) {
 
 /* ================= BOOT ================= */
 async function boot() {
-  resize(); buildLogo(); setSound(SND.on);
+  resize(); setSound(SND.on);
   SND.init();
   const jobs = IMG_NAMES.map((n) => () => loadImg(n)).concat(SND.names.map((n) => () => SND.load(n)));
   let done = 0;
