@@ -1,0 +1,213 @@
+<!doctype html><html><body style="margin:0;background:#3a2c26">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const P = new URLSearchParams(location.search);
+const F = +(P.get('f') || 96), DIRS = 8, FR = 6, AY = 0.66, HW = 1.45, EL = 50 * Math.PI / 180;
+const TYPES = (P.get('types') || 'grunt').split(',');
+const ONLY = P.get('only'); // preview: one dir (south-west), all frames
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(F * 2, F * 2);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xe4ecff, 0x3a2a24, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-3, 6, 4); scene.add(key);
+const rim = new THREE.DirectionalLight(0xff9a50, 1.1); rim.position.set(3, 2.5, -4); scene.add(rim);
+const fill = new THREE.DirectionalLight(0x9fc8ff, 0.5); fill.position.set(4, 3, 3); scene.add(fill);
+const cam = new THREE.OrthographicCamera(-HW, HW, 2 * HW * AY, -2 * HW * (1 - AY), 0.1, 50);
+cam.position.set(0, Math.sin(EL) * 20, Math.cos(EL) * 20); cam.lookAt(0, 0, 0);
+
+// ---------- materials & helpers ----------
+const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.35, flatShading: true }, o));
+const STEEL = M(0xd3d8e0), STEEL2 = M(0x9aa1ad), DARK = M(0x2b2f37, { roughness: 0.7 }), BLACK = M(0x15171c, { roughness: 0.8 });
+const EYE = M(0xff2a2a, { emissive: 0xff1a1a, emissiveIntensity: 2.2, roughness: 0.3 });
+const acc = (c) => M(c, { roughness: 0.4, metalness: 0.25 });
+const glow = (c, k = 1.6) => M(c, { emissive: c, emissiveIntensity: k, roughness: 0.3 });
+function mesh(geo, mat, x = 0, y = 0, z = 0, p) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); (p || null) && p.add(m); return m; }
+const box = (w, h, d, mat, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), mat, x, y, z, p);
+const cyl = (r1, r2, h, mat, x, y, z, p, seg = 10) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat, x, y, z, p);
+const ball = (r, mat, x, y, z, p, det = 1) => mesh(new THREE.IcosahedronGeometry(r, det), mat, x, y, z, p);
+const grp = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p && p.add(g); return g; };
+// segment from a to b (vectors) as a box of thickness t
+function seg(a, b, t, mat, p) {
+  const d = new THREE.Vector3().subVectors(b, a), L = d.length();
+  const m = new THREE.Mesh(new THREE.BoxGeometry(t, L, t), mat);
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); p.add(m); return m;
+}
+// tracked chassis: treads with moving cleats
+function treads(p, w, len, h, phase, x0) {
+  for (const s of [-1, 1]) {
+    const tg = grp(p, s * x0, 0, 0);
+    box(w, h, len, DARK, 0, h / 2 + 0.02, 0, tg);
+    for (const z of [-len * 0.36, 0, len * 0.36]) { const wh = cyl(h * 0.36, h * 0.36, w * 1.08, STEEL2, 0, h * 0.52, z, tg); wh.rotation.z = Math.PI / 2; }
+    const n = 7;
+    for (let i = 0; i < n; i++) { const z = ((i / n + phase / (Math.PI * 2)) % 1) * len - len / 2; box(w * 1.06, 0.05, len / n * 0.4, BLACK, 0, h + 0.03, z, tg); box(w * 1.06, 0.05, len / n * 0.4, BLACK, 0, 0.03, -z, tg); }
+  }
+}
+// spider legs: n per side, alternating gait
+function legs(p, n, hipR, reach, hipY, thick, phase, mat, footMat) {
+  for (const s of [-1, 1]) for (let i = 0; i < n; i++) {
+    const zf = n === 1 ? 0 : (i / (n - 1) - 0.5) * 1.3;
+    const alt = (i + (s > 0 ? 1 : 0)) % 2 ? 0 : Math.PI;
+    const sw = Math.sin(phase + alt) * 0.22, lift = Math.max(0, Math.cos(phase + alt)) * 0.18;
+    const hip = new THREE.Vector3(s * hipR, hipY, zf * hipR * 0.9);
+    const ang = zf * 0.9 + sw;
+    const knee = new THREE.Vector3(s * (hipR + reach * 0.55), hipY + 0.2 + lift, (zf * hipR * 0.9) + Math.sin(ang) * reach * 0.5);
+    const foot = new THREE.Vector3(s * (hipR + reach), lift * 0.6, (zf * hipR * 1.1) + Math.sin(ang) * reach * 0.9);
+    seg(hip, knee, thick * 1.2, mat, p); seg(knee, foot, thick, mat, p);
+    ball(thick * 0.75, footMat || DARK, knee.x, knee.y, knee.z, p, 0);
+  }
+}
+function eyes(p, n, sp, y, z, r) { for (let i = 0; i < n; i++) ball(r, EYE, (i - (n - 1) / 2) * sp, y, z, p, 0); }
+
+// ---------- enemy models (unit scale: footprint radius ~1, forward = +Z) ----------
+const B = {
+  grunt(ph) { const g = grp(), a = acc(0xa8f03a), bob = Math.sin(ph * 2) * 0.02;
+    treads(g, 0.32, 1.25, 0.42, ph, 0.58);
+    const b = grp(g, 0, bob, 0);
+    box(0.86, 0.5, 0.95, STEEL, 0, 0.68, 0, b); box(0.9, 0.08, 0.98, a, 0, 0.95, 0, b); box(0.6, 0.22, 0.06, a, 0, 0.66, 0.49, b);
+    const h = grp(b, 0, 1.18, 0.05); box(0.58, 0.36, 0.5, STEEL2, 0, 0, 0, h); box(0.46, 0.1, 0.05, EYE, 0, 0.02, 0.26, h);
+    cyl(0.02, 0.02, 0.4, DARK, 0.2, 0.36, -0.1, h, 5); ball(0.06, glow(0xa8f03a), 0.2, 0.58, -0.1, h, 0);
+    return g; },
+  runner(ph) { const g = grp(), a = acc(0x33e6ff);
+    const b = grp(g, 0, 0.52 + Math.abs(Math.sin(ph)) * 0.05, 0);
+    const body = ball(0.5, STEEL, 0, 0, 0, b, 1); body.scale.set(0.9, 0.55, 1.15);
+    box(0.24, 0.06, 0.9, a, 0, 0.27, -0.02, b);
+    const hd = ball(0.26, STEEL2, 0, 0.04, 0.55, b, 0); eyes(b, 2, 0.16, 0.1, 0.74, 0.07);
+    legs(g, 2, 0.4, 0.62, 0.52, 0.08, ph * 1.5, STEEL2, a);
+    return g; },
+  brute(ph) { const g = grp(), a = acc(0xff7a1a);
+    treads(g, 0.4, 1.45, 0.5, ph, 0.72);
+    const b = grp(g, 0, Math.sin(ph * 2) * 0.02, 0);
+    box(1.15, 0.62, 1.2, STEEL, 0, 0.82, 0, b);
+    for (const s of [-1, 1]) { const sh = box(0.38, 0.3, 0.8, a, s * 0.72, 1.12, -0.05, b); sh.rotation.z = s * -0.3; }
+    const pl = box(1.2, 0.36, 0.2, a, 0, 0.6, 0.66, b); pl.rotation.x = -0.4;
+    box(0.7, 0.3, 0.5, STEEL2, 0, 1.25, 0.15, b); box(0.5, 0.08, 0.05, EYE, 0, 1.27, 0.41, b);
+    return g; },
+  wraith(ph) { const g = grp(), a = acc(0xa66bff), b = grp(g, 0, 0.7 + Math.sin(ph) * 0.06, 0);
+    const c = ball(0.42, STEEL, 0, 0, 0, b, 1); c.scale.set(1, 0.6, 1.1);
+    box(0.5, 0.08, 0.06, EYE, 0, -0.02, 0.45, b);
+    for (let i = 0; i < 4; i++) { const an = Math.PI / 4 + i * Math.PI / 2, x = Math.cos(an) * 0.72, z = Math.sin(an) * 0.72;
+      seg(new THREE.Vector3(0, 0, 0), new THREE.Vector3(x, 0.08, z), 0.08, STEEL2, b);
+      const rg = grp(b, x, 0.14, z); cyl(0.07, 0.07, 0.12, DARK, 0, 0, 0, rg, 6);
+      const r = cyl(0.34, 0.34, 0.02, glow(0xa66bff, 0.6), 0, 0.08, 0, rg, 12); r.material.transparent = true; r.material.opacity = 0.55;
+      const bl = box(0.66, 0.02, 0.07, a, 0, 0.09, 0, rg); bl.rotation.y = ph * 2 + i; }
+    return g; },
+  splitter(ph) { const g = grp(), a = acc(0xff4fd8), b = grp(g, 0, 0.5 + Math.abs(Math.sin(ph)) * 0.04, 0);
+    const ab = ball(0.48, STEEL, 0, 0.08, -0.4, b, 1); ab.scale.set(1, 0.8, 1.1);
+    for (let i = 0; i < 3; i++) box(0.9 - i * 0.12, 0.05, 0.08, glow(0xff4fd8, 1.2), 0, 0.38 - i * 0.02, -0.65 + i * 0.25, b);
+    const th = ball(0.32, STEEL2, 0, 0.02, 0.22, b, 0); th.scale.set(1, 0.7, 1);
+    eyes(b, 3, 0.12, 0.08, 0.5, 0.06);
+    legs(g, 3, 0.3, 0.6, 0.5, 0.075, ph, STEEL2, a);
+    return g; },
+  mite(ph) { const g = grp(), a = acc(0xff4fd8), b = grp(g, 0, 0.45 + Math.abs(Math.sin(ph * 1.4)) * 0.06, 0);
+    const c = ball(0.48, a, 0, 0, 0, b, 0); c.scale.set(1, 0.7, 1.1);
+    eyes(b, 2, 0.2, 0.08, 0.48, 0.1);
+    legs(g, 2, 0.35, 0.6, 0.45, 0.1, ph * 1.4, STEEL2);
+    return g; },
+  shielder(ph) { const g = grp(), a = acc(0x4fb3ff);
+    treads(g, 0.32, 1.25, 0.42, ph, 0.58);
+    const b = grp(g, 0, 0, 0);
+    box(0.86, 0.55, 0.95, STEEL, 0, 0.7, 0, b); box(0.4, 0.08, 0.05, EYE, 0, 0.82, 0.49, b);
+    cyl(0.08, 0.1, 0.45, STEEL2, 0, 1.15, -0.05, b, 8);
+    const ring = mesh(new THREE.TorusGeometry(0.42, 0.06, 6, 18), glow(0x4fb3ff, 1.4), 0, 1.42, -0.05, b); ring.rotation.x = Math.PI / 2;
+    ball(0.14, glow(0x9fd8ff, 2), 0, 1.42, -0.05, b, 0);
+    const sh = cyl(0.62, 0.62, 0.08, a, 0, 0.72, 0.62, b, 16); sh.rotation.x = Math.PI / 2; sh.scale.set(1, 1, 0.75);
+    return g; },
+  medic(ph) { const g = grp(), a = acc(0x5dffb0);
+    treads(g, 0.32, 1.2, 0.42, ph, 0.56);
+    const b = grp(g, 0, Math.sin(ph * 2) * 0.02, 0);
+    box(0.84, 0.5, 0.9, STEEL, 0, 0.68, 0, b);
+    for (const s of [-1, 1]) { box(0.04, 0.3, 0.1, a, s * 0.43, 0.7, 0, b); box(0.04, 0.1, 0.3, a, s * 0.43, 0.7, 0, b); }
+    const d = mesh(new THREE.SphereGeometry(0.36, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M(0x8fffd0, { transparent: true, opacity: 0.75, emissive: 0x2a9f70, emissiveIntensity: 0.6, roughness: 0.1 }), 0, 0.93, 0, b);
+    ball(0.12, glow(0x5dffb0, 2), 0, 1.05, 0, b, 0);
+    box(0.4, 0.08, 0.05, EYE, 0, 0.75, 0.46, b);
+    return g; },
+  charger(ph) { const g = grp(), a = acc(0xffd23f);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = cyl(0.24, 0.24, 0.2, DARK, sx * 0.55, 0.24, sz * 0.42, g, 10); w.rotation.z = Math.PI / 2; const hub = box(0.21, 0.32, 0.06, STEEL2, sx * 0.55, 0.24, sz * 0.42, g); hub.rotation.x = ph * 2; }
+    const b = grp(g, 0, Math.sin(ph * 3) * 0.02, 0);
+    const bd = box(0.85, 0.42, 1.1, a, 0, 0.55, 0, b); bd.rotation.x = 0.08;
+    box(0.7, 0.22, 0.6, STEEL, 0, 0.84, -0.15, b);
+    for (const s of [-1, 1]) { const h = cyl(0.0, 0.1, 0.55, STEEL, s * 0.28, 0.72, 0.75, b, 6); h.rotation.x = Math.PI / 2 - 0.5; h.rotation.z = s * 0.35; }
+    box(0.5, 0.07, 0.05, EYE, 0, 0.66, 0.56, b);
+    return g; },
+  burrower(ph) { const g = grp(), a = acc(0xd09060), b = grp(g, 0, 0.42, 0);
+    const bd = cyl(0.42, 0.48, 1.0, STEEL, 0, 0, -0.1, b, 8); bd.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) { const r = cyl(0.5, 0.5, 0.08, a, 0, 0, -0.45 + i * 0.3, b, 8); r.rotation.x = Math.PI / 2; }
+    const dg = grp(b, 0, 0, 0.55); dg.rotation.z = ph * 2;
+    const dr = cyl(0.0, 0.4, 0.6, STEEL2, 0, 0, 0.2, dg, 6); dr.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) { const f = box(0.06, 0.06, 0.55, DARK, 0, 0, 0.2, dg); f.rotation.z = i * 1.05; f.position.x = Math.cos(i * 2.1) * 0.14; f.position.y = Math.sin(i * 2.1) * 0.14; }
+    eyes(b, 2, 0.4, 0.3, 0.3, 0.06);
+    legs(g, 3, 0.38, 0.4, 0.4, 0.09, ph, DARK);
+    return g; },
+  phantom(ph) { const g = grp(), a = acc(0xdfe6ff), gm = M(0xe6ecff, { transparent: true, opacity: 0.8, emissive: 0x6070a0, emissiveIntensity: 0.5 });
+    const b = grp(g, 0, 0.45 + Math.sin(ph) * 0.06, 0);
+    const c = ball(0.5, gm, 0, 0.25, 0, b, 1); c.scale.set(0.9, 1.1, 0.9);
+    for (let i = 0; i < 5; i++) { const an = i / 5 * Math.PI * 2 + ph * 0.3; const f = box(0.1, 0.5, 0.25, gm, Math.cos(an) * 0.38, -0.25 + Math.sin(ph + i) * 0.04, Math.sin(an) * 0.38, b); f.rotation.y = -an; f.rotation.z = 0.3; }
+    box(0.5, 0.1, 0.05, EYE, 0, 0.36, 0.44, b);
+    return g; },
+  bat(ph) { const g = grp(), a = acc(0xff5d8f), b = grp(g, 0, 0.75 + Math.sin(ph * 2) * 0.06, 0);
+    const c = ball(0.3, STEEL, 0, 0, 0, b, 0); c.scale.set(0.9, 0.8, 1.2);
+    eyes(b, 2, 0.14, 0.06, 0.32, 0.07);
+    const fl = Math.sin(ph * 2) * 0.7;
+    for (const s of [-1, 1]) { const w = grp(b, s * 0.2, 0.05, 0); w.rotation.z = s * fl;
+      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.9, 0.25); sh.lineTo(0.75, -0.1); sh.lineTo(0.5, 0.05); sh.lineTo(0.3, -0.25); sh.lineTo(0, -0.2);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), M(0xff5d8f, { side: THREE.DoubleSide, emissive: 0x801030, emissiveIntensity: 0.5 })); m.rotation.x = -Math.PI / 2; m.scale.x = s; w.add(m); }
+    return g; },
+  jugg(ph) { const g = grp(), a = acc(0xe8283c), a2 = M(0x8a1424);
+    const st = Math.sin(ph), lift = (k) => Math.max(0, Math.sin(ph + k)) * 0.18;
+    const hips = grp(g, 0, 0.95 + Math.abs(Math.cos(ph)) * 0.04, 0);
+    for (const s of [-1, 1]) { const k = s > 0 ? 0 : Math.PI; const sw = Math.sin(ph + k) * 0.45;
+      const hip = new THREE.Vector3(s * 0.38, 0.95, 0), knee = new THREE.Vector3(s * 0.46, 0.5 + lift(k), Math.sin(sw) * 0.3 + 0.12), foot = new THREE.Vector3(s * 0.46, 0.08 + lift(k) * 0.8, Math.sin(sw) * 0.55);
+      seg(hip, knee, 0.24, a, g); seg(knee, foot, 0.2, STEEL2, g); box(0.34, 0.12, 0.5, DARK, foot.x, foot.y, foot.z + 0.06, g); ball(0.14, STEEL, knee.x, knee.y, knee.z, g, 0); }
+    const t = grp(hips, 0, 0.5, 0); t.rotation.y = st * 0.08;
+    box(1.0, 0.7, 0.75, a, 0, 0, 0, t); box(0.7, 0.42, 0.1, STEEL, 0, 0.02, 0.38, t);
+    box(0.5, 0.12, 0.08, EYE, 0, 0.18, 0.43, t);
+    for (const s of [-1, 1]) { const sh = grp(t, s * 0.66, 0.22, 0); box(0.38, 0.38, 0.5, a2, 0, 0, 0, sh);
+      for (let i = 0; i < 3; i++) { const sp = cyl(0, 0.07, 0.25, M(0xffc63d, { metalness: 0.6 }), 0, 0.28, -0.12 + i * 0.12, sh, 5); }
+      const arm = grp(sh, 0, -0.2, 0); arm.rotation.x = -st * s * 0.35; box(0.24, 0.55, 0.26, STEEL2, 0, -0.3, 0, arm);
+      const gun = cyl(0.11, 0.11, 0.6, DARK, 0, -0.55, 0.22, arm, 8); gun.rotation.x = Math.PI / 2; ball(0.06, glow(0xff5a20, 2), 0, -0.55, 0.53, arm, 0); }
+    return g; },
+  queen(ph) { const g = grp(), a = acc(0xff5d8f), b = grp(g, 0, 0.72 + Math.abs(Math.sin(ph)) * 0.04, 0);
+    const ab = ball(0.62, STEEL, 0, 0.12, -0.55, b, 1); ab.scale.set(1, 0.8, 1.15);
+    for (let i = 0; i < 4; i++) { const s = ball(0.13, glow(0xff5d8f, 1.4 + 0.6 * Math.sin(ph * 2 + i)), (i % 2 ? 1 : -1) * 0.34, 0.45, -0.75 + Math.floor(i / 2) * 0.35, b, 0); }
+    const th = ball(0.38, a, 0, 0.12, 0.15, b, 0); th.scale.set(1, 0.75, 1.1);
+    const hd = ball(0.24, STEEL2, 0, 0.2, 0.55, b, 0); eyes(b, 4, 0.1, 0.24, 0.74, 0.05);
+    for (let i = 0; i < 5; i++) cyl(0, 0.05, 0.22, M(0xffc63d, { metalness: 0.6 }), (i - 2) * 0.09, 0.48, 0.5, b, 4);
+    for (const s of [-1, 1]) { const w = grp(b, s * 0.2, 0.45, 0.05); w.rotation.y = s * 0.5; w.rotation.z = s * (0.25 + Math.sin(ph * 4) * 0.08);
+      const wm = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.1), M(0xffc0dc, { transparent: true, opacity: 0.45, side: THREE.DoubleSide, emissive: 0xff5d8f, emissiveIntensity: 0.3 })); wm.rotation.x = -Math.PI / 2 + 0.2; wm.position.set(s * 0.2, 0, -0.45); w.add(wm); }
+    legs(g, 3, 0.32, 0.7, 0.68, 0.1, ph, STEEL2, a);
+    return g; },
+  colossus(ph) { const g = grp(), a = acc(0xff8c3a), rock = M(0x6a625c, { roughness: 0.9, metalness: 0.05 }), lava = glow(0xff7a1a, 1.8);
+    const b = grp(g, 0, 0.78 + Math.abs(Math.sin(ph)) * 0.04, 0);
+    const bd = box(1.25, 0.75, 1.35, rock, 0, 0.25, 0, b);
+    for (let i = 0; i < 3; i++) box(1.28, 0.05, 0.06, lava, 0, 0.35 - i * 0.18, 0.3 - i * 0.35, b);
+    const top = box(0.9, 0.3, 0.9, a, 0, 0.75, -0.1, b); top.rotation.y = 0.2;
+    for (let i = 0; i < 4; i++) { const r = ball(0.18 + (i % 2) * 0.06, rock, -0.4 + i * 0.27, 0.95, -0.25 + (i % 2) * 0.3, b, 0); }
+    box(0.6, 0.12, 0.06, EYE, 0, 0.42, 0.69, b);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const k = (sx * sz > 0 ? 0 : Math.PI); const lift = Math.max(0, Math.sin(ph + k)) * 0.16, sw = Math.sin(ph + k) * 0.22;
+      const hip = new THREE.Vector3(sx * 0.6, 0.85, sz * 0.5), foot = new THREE.Vector3(sx * 0.78, 0.1 + lift, sz * 0.62 + sw);
+      seg(hip, foot, 0.32, rock, g); box(0.42, 0.16, 0.42, DARK, foot.x, foot.y, foot.z, g); }
+    return g; }
+};
+// ---------- render atlas ----------
+const cols = ONLY ? FR : DIRS * FR;
+const atlas = document.createElement('canvas'); atlas.width = cols * F; atlas.height = TYPES.length * F;
+const ax = atlas.getContext('2d');
+renderer.setSize(F * 2, F * 2);
+for (let row = 0; row < TYPES.length; row++) {
+  for (let d = 0; d < (ONLY ? 1 : DIRS); d++) for (let f = 0; f < FR; f++) {
+    const ph = f / FR * Math.PI * 2;
+    const m = B[TYPES[row]](ph);
+    if (TYPES[row] === 'colossus') m.scale.setScalar(0.86);
+    const a = ONLY ? 3 * Math.PI / 4 : d * Math.PI / 4; // screen heading: 0 = right, PI/2 = down
+    m.rotation.y = Math.atan2(Math.cos(a), Math.sin(a));
+    scene.add(m); renderer.render(scene, cam); scene.remove(m);
+    m.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    ax.drawImage(renderer.domElement, ((ONLY ? 0 : d * FR) + f) * F, row * F, F, F);
+  }
+}
+document.body.appendChild(atlas);
+window.PNG = atlas.toDataURL('image/png'); window.DONE = true;
+</script></body></html>
