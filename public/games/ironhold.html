@@ -326,6 +326,23 @@ table.gt th { color: #7f8bb8; font-weight: 900; letter-spacing: .06em; }
 .lg-a { background: radial-gradient(circle, #b05cff 0 30%, transparent 32%), radial-gradient(ellipse 50% 22% at 50% 82%, rgba(0,0,0,.6), transparent); border: 1px dashed #b05cff; }
 #overCry { margin-top: 8px; font-size: 14px; font-weight: 900; letter-spacing: .08em; color: var(--ion); text-shadow: 0 0 10px rgba(51,230,255,.5); }
 #overCry b { font-size: 18px; }
+/* ---------- Portrait (mobile, tablet) : the wave bar sits on top, under the HUD (Laurent, 2026-12-11)
+   so nothing is left at the bottom where the iOS Safari floating bar covers the page ---------- */
+.dtop .dpane { height: 46px; padding: 4px 4px 6px 10px; gap: 6px; border-radius: 14px; position: relative; }
+.dtop #waveInfo { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 3px; align-content: center; }
+.dtop #waveTxt { grid-column: 1; grid-row: 1; font-size: 10px; letter-spacing: .12em; white-space: nowrap; }
+.dtop #bossHint { grid-column: 2; grid-row: 1; font-size: 9px; letter-spacing: .08em; min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; align-self: center; }
+.dtop #nextIcons { grid-column: 1 / -1; grid-row: 2; height: 18px; gap: 5px; }
+.dtop #nextIcons img { width: 18px; height: 18px; }
+.dtop #nextIcons span { font-size: 10px; }
+.dtop #waveBar { position: absolute; left: 12px; right: 12px; bottom: 2px; height: 3px; }
+.dtop #bCall { height: 38px; min-width: 92px; border-radius: 12px; padding: 0 10px; }
+.dtop #bCall .a { font-size: 13px; }
+.dtop #bCall .b { font-size: 11px; }
+.dtop #bSpeed { flex: 0 0 40px; height: 38px; border-radius: 12px; font-size: 14px; }
+.dtop #titans { top: calc(var(--band, 44px) + 2px); }
+.dtop #fxLine { top: calc(var(--band, 48px) + 4px); }
+.dtop #bossBar { top: calc(var(--band, 44px) + 1px); }
 @media (max-height: 640px) {
   .dpane { height: 58px; }
   #bCall { height: 46px; } #bSpeed { height: 46px; }
@@ -1576,6 +1593,9 @@ function prune(arr) { let j = 0; for (let i = 0; i < arr.length; i++) if (arr[i]
 function px(x) { return OX + x * CS; }
 function py(y) { return OY + y * CS; }
 const DOCK_H = 128;
+// iPhone (any iOS browser, not installed as an app): the bottom browser bar floats over the page
+const IOS_PHONE = /iPhone|iPod/.test(navigator.userAgent) && !(window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+let POP_TOP = 0, BOT_FREE = 4;
 function layout() {
   W = window.innerWidth; H = window.innerHeight;
   DPR = Math.min(2, window.devicePixelRatio || 1) * (Q.level === 0 ? 0.75 : 1);
@@ -1596,6 +1616,7 @@ function layout() {
     const top = Math.max(hr.bottom, 44, tr.height ? tr.bottom + 2 : 0) + 2;
     const dk = $('dock');
     if (W > H * 1.05) { // landscape: board on the left, dock on its right, both centred
+      document.body.classList.remove('dtop'); POP_TOP = 0; BOT_FREE = 4;
       const freeBottom = Math.max(H * 0.04, 12), dw = Math.min(400, W * 0.42);
       const ah = Math.max(120, H - top - freeBottom);
       CS = Math.max(14, Math.floor(Math.min((W - dw - 40) / (COLS + 0.55), ah / (ROWS + 0.9))));
@@ -1606,16 +1627,22 @@ function layout() {
       dk.style.top = dockTop + 'px'; dk.style.left = (OX + bw + gap) + 'px'; dk.style.right = 'auto'; dk.style.width = dw + 'px'; dk.style.padding = '0';
       $('toast').style.top = Math.max(top, dockTop - 52) + 'px';
     } else {
-      // the board takes the whole width (Laurent, 2026-12-08): HUD band on top, gates, board, the wave bar right under it
-      const DH = 66, gate = 0.55, under = 0.2, freeBottom = Math.max(10, H * 0.02);
-      CS = Math.max(14, Math.floor(Math.min((W - 4) / COLS, (H - top - DH - freeBottom - 6) / (ROWS + gate + under))));
+      // the board takes the whole width (Laurent, 2026-12-08). Since 2026-12-11 the wave bar (next enemies,
+      // START / CALL NOW, speed) sits on top, right under the HUD, and the bottom is left free: on iPhone the
+      // Safari floating bar covers the last ~75px of the page, so nothing tappable may live there.
+      document.body.classList.add('dtop');
+      const DH = 46, gate = 0.5, under = 0.1;
+      const dockTop = Math.round(hr.bottom + 2), band = dockTop + DH + 2;
+      document.documentElement.style.setProperty('--band', band + 'px');
+      const btop = band + (tr.height ? 38 : 0);
+      BOT_FREE = IOS_PHONE ? 76 : Math.max(10, H * 0.02);
+      CS = Math.max(14, Math.floor(Math.min((W - 4) / COLS, (H - btop - BOT_FREE) / (ROWS + gate + under))));
       OX = Math.round((W - CS * COLS) / 2);
-      const used = CS * (ROWS + gate + under) + DH + 6;
-      const extra = Math.max(0, H - top - freeBottom - used);
-      OY = Math.round(top + extra * 0.35 + CS * gate);
-      const dockTop = Math.round(OY + CS * (ROWS + under) + 4);
+      const extra = Math.max(0, H - btop - BOT_FREE - CS * (ROWS + gate + under));
+      OY = Math.round(btop + extra * 0.3 + CS * gate);
       dk.style.top = dockTop + 'px'; dk.style.left = ''; dk.style.right = ''; dk.style.width = ''; dk.style.padding = '';
-      $('toast').style.top = Math.max(top, dockTop - 46) + 'px';
+      POP_TOP = band + 2;
+      $('toast').style.top = (OY + 6) + 'px';
     }
   }
   bgCanvas = null; boardCanvas = null;
@@ -1655,20 +1682,6 @@ function grain(x, name, alpha, scale, ox, oy, X, Y, w, h) {
   x.translate(ox, oy); x.scale(scale, scale); x.fillStyle = p; x.fillRect((X - ox) / scale, (Y - oy) / scale, w / scale, h / scale);
   x.restore();
 }
-// jagged molten crack: dark groove, hot line, and its glow on the glow layer
-function crackPts(R, x0, y0, n, len) {
-  const pts = [[x0, y0]]; let a = R() * Math.PI * 2, X = x0, Y = y0;
-  for (let i = 0; i < n; i++) { a += (R() - 0.5) * 1.5; const L = len * (0.5 + R() * 0.7); X += Math.cos(a) * L; Y += Math.sin(a) * L; pts.push([X, Y]); }
-  return pts;
-}
-function strokePts(x, pts, w, col) { x.lineWidth = w; x.strokeStyle = col; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.stroke(); }
-function drawCrack(x, g, pts, F, w) {
-  x.lineJoin = 'miter'; x.lineCap = 'round';
-  strokePts(x, pts, w * 2.6, 'rgba(0,0,0,.55)');
-  strokePts(x, pts, w * 1.5, hexA(F[1], 0.85));
-  strokePts(x, pts, w * 0.6, F[2]);
-  if (g) { g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowColor = F[1]; g.shadowBlur = w * 7; strokePts(g, pts, w * 2.2, hexA(F[1], 0.7)); g.shadowBlur = 0; }
-}
 function blob(x, X, Y, r, R, n) {
   x.beginPath();
   for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, rr = r * (0.82 + 0.3 * R()); const px2 = X + Math.cos(a) * rr, py2 = Y + Math.sin(a) * rr * 0.86; if (i) x.lineTo(px2, py2); else x.moveTo(px2, py2); }
@@ -1691,14 +1704,7 @@ function renderBg() {
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, B.bg[0]); g.addColorStop(1, B.bg[1]);
   x.fillStyle = g; x.fillRect(0, 0, W, H);
   grain(x, 'stone', 0.5, 1.6, 0, 0, 0, 0, W, H);
-  // molten fissures across the rock around the board
-  const R = rng(77 + Math.round(W) * 3 + Math.round(H));
-  x.globalAlpha = 0.55;
-  for (let i = 0; i < 7; i++) {
-    const pts = crackPts(R, R() * W, R() * H, 4, Math.max(18, W * 0.045));
-    x.save(); x.shadowColor = F[1]; x.shadowBlur = 8; drawCrack(x, null, pts, F, 1.2); x.restore();
-  }
-  x.globalAlpha = 1;
+  // no molten fissures (Laurent, 2026-12-11: the coloured lines clashed with the decor)
   let rg = x.createRadialGradient(W * 0.5, H * 0.5, 0, W * 0.5, H * 0.5, H * 0.75);
   rg.addColorStop(0, hexA(F[1], 0.07)); rg.addColorStop(0.6, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,.55)');
   x.fillStyle = rg; x.fillRect(0, 0, W, H);
@@ -1738,13 +1744,6 @@ function renderBoard() {
     x.fillStyle = 'rgba(255,255,255,.13)'; x.fillRect(X + gp, Y + gp, s - gp * 2, 1.4); x.fillRect(X + gp, Y + gp, 1.2, s - gp * 2);
     x.fillStyle = 'rgba(0,0,0,.42)'; x.fillRect(X + gp, Y + s - gp - 2, s - gp * 2, 2); x.fillRect(X + s - gp - 1.6, Y + gp, 1.6, s - gp * 2);
     if (v > 0.55) { x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1; x.beginPath(); x.moveTo(X + s * (0.2 + v * 0.3), Y + gp); x.lineTo(X + s * 0.45, Y + s * 0.4); x.lineTo(X + s * (0.9 - v * 0.2), Y + s * 0.55); x.stroke(); }
-  }
-  // molten cracks across the floor (under the track and the sockets)
-  const nCr = Math.round(COLS * ROWS / 3.8);
-  for (let i = 0; i < nCr; i++) {
-    const pts = crackPts(R, OX + R() * BW, OY + R() * BH, 3 + Math.floor(R() * 4), s * 0.34).map((p) => [clamp(p[0], OX + 2, OX + BW - 2), clamp(p[1], OY + 2, OY + BH - 2)]);
-    drawCrack(x, g, pts, F, Math.max(0.9, s * 0.03));
-    if (R() < 0.45) { const k = pts[1 + Math.floor(R() * (pts.length - 1))]; drawCrack(x, g, crackPts(R, k[0], k[1], 2, s * 0.25), F, Math.max(0.7, s * 0.022)); }
   }
   // free cells: molten pools on the edges, vents and rock piles elsewhere
   const free = [];
@@ -2510,11 +2509,11 @@ function placePop() {
   if (!POP || !SEL) return;
   const el = $('pop'), p = SEL.kind === 'pad' ? SEL.pad : SEL.tower.pad;
   const X = px(p.x + 0.5), Y = py(p.y + 0.5);
-  const w = el.offsetWidth, h = el.offsetHeight, top0 = $('hud').getBoundingClientRect().bottom + 2;
+  const w = el.offsetWidth, h = el.offsetHeight, top0 = Math.max(POP_TOP, $('hud').getBoundingClientRect().bottom + 2), bot = H - Math.max(4, BOT_FREE);
   let y = Y > (OY + CS * ROWS * 0.5) ? Y - CS * 0.7 - h : Y + CS * 0.62;
-  if (y + h > H - 4) y = Y - CS * 0.7 - h;
-  if (y < top0) y = Math.min(H - h - 4, Y + CS * 0.62);
-  y = clamp(y, top0, Math.max(top0, H - h - 4));
+  if (y + h > bot) y = Y - CS * 0.7 - h;
+  if (y < top0) y = Math.min(bot - h, Y + CS * 0.62);
+  y = clamp(y, top0, Math.max(top0, bot - h));
   const x = clamp(X - w / 2, 4, W - w - 4);
   el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
 }
