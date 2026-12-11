@@ -487,6 +487,20 @@ export const posts = [
       metaDescription: "A tips guide for SHARDSTORM, the free neon space shooter: use the wrap-around edges, time WARP and NOVA, pick the best upgrades and beat all three bosses.",
     },
   },
+  {
+    slug: 'ironhold-tips',
+    game: 'ironhold',
+    category: 'guides',
+    title: "IRONHOLD Tips: Build Smarter Defenses, Beat the Bosses and Hold More Waves",
+    date: '2026-12-11',
+    author: 'Ragequit Arcade',
+    excerpt: "IRONHOLD rewards players who plan ahead. Learn where to place your first towers, when to upgrade instead of building, which evolutions to choose, how to call waves early safely, how to beat the JUGGERNAUT, the HIVE QUEEN and the COLOSSUS, and how to use the LAB to climb the ENDLESS leaderboards.",
+    image: '/blog/ironhold-tips.jpg',
+    seo: {
+      title: "IRONHOLD Tips: Hold More Waves and Beat Every Boss | Ragequit Arcade",
+      metaDescription: "A tips guide for IRONHOLD, the free tower defense game: place your first towers, choose evolutions, call waves early, beat the 3 bosses and use the LAB.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.
