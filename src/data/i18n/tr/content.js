@@ -16,5 +16,6 @@ import c14 from './content-14.js'
 import c15 from './content-15.js'
 import c16 from './content-16.js'
 import c17 from './content-17.js'
+import c18 from './content-18.js'
 
-export default { ...c1, ...c2, ...c3, ...c4, ...c5, ...c6, ...c7, ...c8, ...c9, ...c10, ...c11, ...c12, ...c13, ...c14, ...c15, ...c16, ...c17 }
+export default { ...c1, ...c2, ...c3, ...c4, ...c5, ...c6, ...c7, ...c8, ...c9, ...c10, ...c11, ...c12, ...c13, ...c14, ...c15, ...c16, ...c17, ...c18 }
