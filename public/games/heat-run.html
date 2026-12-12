@@ -69,6 +69,16 @@ button { font-family: var(--font); color: inherit; }
 #wreckTxt { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 900; text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; }
 #wreckTxt svg { width: 16px; height: 16px; filter: drop-shadow(0 1px 1px #000); }
 #busted { position: absolute; left: 50%; top: 36%; transform: translate(-50%,-50%); font-family: var(--disp); font-size: 30px; letter-spacing: 2px; color: #fff; text-shadow: var(--stroke); opacity: 0; transition: opacity .15s; text-align: center; }
+#robBox { position: absolute; left: 50%; bottom: calc(190px + var(--safe-bottom)); transform: translateX(-50%) scale(.9); opacity: 0; transition: opacity .2s, transform .2s; text-align: center; padding: 8px 14px 9px; border-radius: 4px; background: var(--panel); min-width: 200px; }
+#robBox.on { opacity: 1; transform: translateX(-50%) scale(1); }
+#robName { font-family: var(--disp); font-size: 16px; letter-spacing: 1px; color: #fff; }
+#robWrap { height: 8px; margin: 6px 0 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+#robFill { height: 100%; background: linear-gradient(90deg, #3f9b3f, #72cc72); transform-origin: left; transform: scaleX(0); }
+#robHint { font-family: var(--script); font-size: 18px; color: var(--gold); line-height: 1; }
+#robArrow { position: absolute; left: 0; top: 0; width: 48px; height: 48px; opacity: 0; transition: opacity .2s; --c: #72cc72; }
+#robArrow.on { opacity: 1; }
+#robArrow svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+#robArrowT { position: absolute; left: 50%; top: 46px; transform: translateX(-50%); font-family: var(--disp); font-size: 13px; color: #72cc72; text-shadow: var(--stroke-s); white-space: nowrap; }
 #busted b { display: block; height: 7px; margin: 6px auto 0; width: 170px; border-radius: 2px; background: linear-gradient(90deg, var(--cop), var(--cherry)); transform-origin: left; box-shadow: 0 0 0 2px #000; }
 
 /* joystick (bottom left) and action buttons (bottom right), clear of the browser bar */
@@ -235,6 +245,8 @@ button { font-family: var(--font); color: inherit; }
     <div id="wreckTxt"><svg viewBox="0 0 24 24"><path d="M5 15l1.6-4.6A2 2 0 0 1 8.5 9h7a2 2 0 0 1 1.9 1.4L19 15v4h-2.2v-1.6H7.2V19H5z" fill="#fff"/><rect x="9" y="5" width="2.6" height="3" rx=".6" fill="#e8333f"/><rect x="12.4" y="5" width="2.6" height="3" rx=".6" fill="#4a90e8"/></svg><span id="wreckN">0</span></div>
   </div>
   <div id="busted">BUSTED<b id="bustedBar"></b></div>
+  <div id="robBox"><div id="robName">ROBBING</div><div id="robWrap"><div id="robFill"></div></div><div id="robHint">stay on the marker</div></div>
+  <div id="robArrow"><svg id="robArrowI" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="rgba(8,10,16,.8)" stroke="var(--c)" stroke-width="3"/><path d="M16 15l18 9-18 9 4-9z" fill="var(--c)"/></svg><span id="robArrowT">$150</span></div>
   <div id="joy" class="idle"><div id="joyBase"><i></i><i></i><i></i><i></i></div><div id="joyKnob"></div></div>
   <div id="hint">PUSH THE STICK TO DRIVE</div>
   <button class="act" id="driftBtn" aria-label="Drift"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17c4 0 5-10 14-10"/><path d="M15 4l4 3-3 4"/></svg><span>DRIFT</span></button>
@@ -699,7 +711,8 @@ function addBoxGeo(A, cx, cz, w, d, h, y0, facade, roof) {
   const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, y1 = y0 + h;
   const fc = new THREE.Color(facade), rc = new THREE.Color(roof);
   const quad = (a, b, c, d2, n, uvs, col) => {
-    [a, b, c, a, c, d2].forEach((p, i) => { A.pos.push(p[0], p[1], p[2]); A.nor.push(n[0], n[1], n[2]); const u = uvs[[0, 1, 2, 0, 2, 3][i]]; A.uv.push(u[0], u[1]); A.col.push(col.r, col.g, col.b); });
+    // counter-clockwise seen from outside, so the walls and roofs face out (they were culled before)
+    [a, c, b, a, d2, c].forEach((p, i) => { A.pos.push(p[0], p[1], p[2]); A.nor.push(n[0], n[1], n[2]); const u = uvs[[0, 2, 1, 0, 3, 2][i]]; A.uv.push(u[0], u[1]); A.col.push(col.r, col.g, col.b); });
   };
   const fw = 4, fh = 3.3; // one window every 4 m, one floor every 3.3 m
   quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], [[0, 0], [w / fw, 0], [w / fw, h / fh], [0, h / fh]], fc);
@@ -737,7 +750,8 @@ function buildBlock(bi, bj, type, R) {
   if (type === 'R') {
     g(COL.lawn);
     for (let a = -1; a <= 1; a += 2) for (let b = -1; b <= 1; b += 2) {
-      const x = cx + a * 10.5, z = cz + b * 10.5, m = HOUSE_NAMES[Math.floor(R() * HOUSE_NAMES.length)], s = 9.5;
+      const m = HOUSE_NAMES[Math.floor(R() * HOUSE_NAMES.length)], hb = PROPS[m] && PROPS[m].box, foot = hb ? Math.max(hb.max.x - hb.min.x, hb.max.z - hb.min.z) : 1;
+      const s = Math.min(9.5, 13 / foot), x = cx + a * 10.5, z = cz + b * 10.5;
       const rot = R() < 0.5 ? faceTo(a, 0) : faceTo(0, b);
       place(m, x, 0.14, z, rot, s); propCol(m, x, z, rot, s, 0.85);
       // trees in the yard corners
@@ -781,8 +795,8 @@ function buildBlock(bi, bj, type, R) {
     addRect(cx - inner, cz - 1.6, cx + inner, cz + 1.6, 0.16, COL.path);
     addRect(cx - 1.6, cz - inner, cx + 1.6, cz + inner, 0.16, COL.path);
     place('pavement-fountain', cx, 0.14, cz, 0, 10); circCol(cx, cz, 2.8);
-    for (let k = 0; k < 16; k++) {
-      let x, z; do { x = cx + (R() * 2 - 1) * (inner - 2); z = cz + (R() * 2 - 1) * (inner - 2); } while (Math.abs(x - cx) < 4.5 || Math.abs(z - cz) < 4.5);
+    for (let k = 0; k < 11; k++) {
+      let x, z; do { x = cx + (R() * 2 - 1) * (inner - 2); z = cz + (R() * 2 - 1) * (inner - 2); } while (Math.abs(x - cx) < 4.5 || Math.abs(z - cz) < 4.5 || (Math.abs(Math.abs(x - cx) - 9) < 4.5 && Math.abs(Math.abs(z - cz) - 9) < 4.5));
       const tm = R() < 0.6 ? 'tree-large' : 'tree-small';
       brk([place(tm, x, 0.14, z, R() * TAU, 10 + R() * 4)], circCol(x, z, 0.9), 'tree');
     }
@@ -930,7 +944,7 @@ function buildLandmarks() {
     g.position.set(HQ.x, 0.14, HQ.z); scene.add(g);
   }
 }
-const NOSHADOW = new Set(['arrow', 'manhole', 'pit', 'helipad', 'bin', 'bench', 'busglass']); // flat or tiny: no shadow pass
+const NOSHADOW = new Set(['arrow', 'manhole', 'pit', 'helipad', 'bin', 'bench', 'busglass', 'sandpit', 'lily', 'drive', 'flowerbed', 'reeds']); // flat or tiny: no shadow pass
 function finalizeWorld() {
   // instanced props per chunk
   Object.keys(PLACE).forEach((model) => {
@@ -960,6 +974,105 @@ function finalizeWorld() {
   });
 }
 
+
+
+/* ---------- stores to rob (GTA style: stop on the marker, hold 3 s, grab the cash, the alarm brings more cops) ---------- */
+const STORE_T = {
+  market: { name: 'SUPERMARKET', reward: 150, col: '#3f9b3f', icon: 'cart' },
+  jewel: { name: 'JEWELRY', reward: 350, col: '#8a4dd6', icon: 'gem' },
+  bank: { name: 'BANK', reward: 600, col: '#d9a520', icon: 'cash' },
+};
+const STORES = [], ROB_TIME = 3, ROB_COOL = 90;
+function pickStores(R, sideDirs) {
+  const cand = [];
+  for (let bj = 0; bj < NB; bj++) for (let bi = 0; bi < NB; bi++) { const t = LAYOUT[bj][bi]; if (t === 'S' || t === 'D') cand.push([bi, bj, t]); }
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const t = cand[i]; cand[i] = cand[j]; cand[j] = t; }
+  let nS = 0, nD = 0;
+  cand.forEach(([bi, bj, t]) => {
+    if (STORES.length >= 12) return;
+    if (STORES.some((st) => Math.abs(st.bi - bi) + Math.abs(st.bj - bj) < 2)) return; // spread them out
+    const si = Math.floor(R() * 4), [nx, nz] = sideDirs[si], h = BS / 2, cx = blockC(bi), cz = blockC(bj);
+    const type = t === 'D' ? (nD++ % 2 ? 'jewel' : 'bank') : (nS++ % 3 === 2 ? 'jewel' : 'market');
+    STORES.push({ bi, bj, si, type, x: cx + nx * (h - 1.1), z: cz + nz * (h - 1.1), nx, nz, cool: 0 });
+  });
+  if (BANK) STORES.push({ bi: -1, bj: -1, si: 0, type: 'bank', x: BANK.x, z: BANK.front - 0.2, nx: 0, nz: -1, cool: 0, main: true });
+}
+function storeLabel(T, closed) {
+  return canvasTex(512, 160, (g) => {
+    const c = closed ? '#6b7280' : T.col;
+    g.fillStyle = 'rgba(8,10,16,.82)'; g.beginPath(); g.roundRect(4, 20, 504, 120, 18); g.fill();
+    g.fillStyle = c; g.beginPath(); g.roundRect(4, 20, 120, 120, 18); g.fill(); g.fillRect(100, 20, 24, 120);
+    // icon
+    g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineJoin = 'round'; g.lineCap = 'round';
+    if (T.icon === 'gem') { g.beginPath(); g.moveTo(34, 64); g.lineTo(50, 46); g.lineTo(78, 46); g.lineTo(94, 64); g.lineTo(64, 106); g.closePath(); g.fill(); }
+    else if (T.icon === 'cart') { g.beginPath(); g.moveTo(28, 48); g.lineTo(40, 48); g.lineTo(50, 92); g.lineTo(88, 92); g.lineTo(96, 60); g.lineTo(44, 60); g.stroke(); g.beginPath(); g.arc(54, 108, 7, 0, TAU); g.arc(84, 108, 7, 0, TAU); g.fill(); }
+    else { g.font = '900 88px HRDisplay, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 64, 86); }
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = '#fff'; g.font = '44px HRDisplay, Arial Black, sans-serif'; g.fillText(closed ? 'CLOSED' : T.name, 144, 64);
+    g.fillStyle = closed ? '#9aa2b2' : '#72cc72'; g.font = '38px HRDisplay, Arial Black, sans-serif'; g.fillText(closed ? 'ALARM ON' : '$' + T.reward, 144, 110);
+  });
+}
+function buildStores() {
+  const ringG = new THREE.RingGeometry(2.3, 2.9, 40).rotateX(-Math.PI / 2), discG = new THREE.CircleGeometry(2.3, 40).rotateX(-Math.PI / 2);
+  const tex = {}; Object.keys(STORE_T).forEach((k) => { tex[k] = { open: storeLabel(STORE_T[k], false), closed: storeLabel(STORE_T[k], true) }; });
+  STORES.forEach((st) => {
+    const T = STORE_T[st.type];
+    st.ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }));
+    st.fill = new THREE.Mesh(discG, new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false }));
+    st.ring.position.set(st.x, 0.2, st.z); st.fill.position.set(st.x, 0.21, st.z); st.fill.scale.setScalar(0.001);
+    st.ring.renderOrder = st.fill.renderOrder = 3;
+    st.sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex[st.type].open, transparent: true, depthWrite: false, depthTest: false }));
+    st.sign.scale.set(11.5, 3.6, 1); st.sign.position.set(st.x - st.nx * 3, 9, st.z - st.nz * 3); st.sign.renderOrder = 4;
+    st.tex = tex[st.type];
+    scene.add(st.ring); scene.add(st.fill); scene.add(st.sign);
+  });
+}
+function setStoreOpen(st, open) { st.sign.material.map = open ? st.tex.open : st.tex.closed; st.sign.material.needsUpdate = true; st.ring.visible = open; st.fill.visible = open; }
+function resetStores() { STORES.forEach((st) => { st.cool = st.main ? 120 : 0; if (st.sign) setStoreOpen(st, !st.main); }); }
+function updateStores(dt, t) {
+  let near = null, best = 1e9;
+  for (let i = 0; i < STORES.length; i++) {
+    const st = STORES[i];
+    if (st.cool > 0) { st.cool -= dt; if (st.cool <= 0) { st.cool = 0; setStoreOpen(st, true); } continue; }
+    st.ring.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.05);
+    const d = Math.hypot(st.x - player.x, st.z - player.z);
+    if (d < best) { best = d; near = st; }
+  }
+  G.nearStore = near;
+  if (G.attract) return;
+  const on = near && best < 3.1 && Math.abs(player.speed) < 5;
+  if (on) {
+    if (G.robStore !== near) { G.robStore = near; G.robT = 0; }
+    G.robT += dt; near.fill.scale.setScalar(Math.max(0.001, G.robT / ROB_TIME));
+    if (rnd() < 0.3) emit(near.x, 0.6, near.z, 1, STORE_T[near.type].col, { speed: 2, up: 3, life: 0.5, size: 0.6 });
+    if (G.robT >= ROB_TIME) robbed(near);
+  } else if (G.robStore) { G.robStore.fill.scale.setScalar(0.001); G.robStore = null; G.robT = 0; }
+}
+function robbed(st) {
+  const T = STORE_T[st.type], reward = st.main ? 900 : T.reward;
+  G.cash += reward; G.st.heists++; st.cool = ROB_COOL; setStoreOpen(st, false); G.robStore = null; G.robT = 0;
+  banner('+$' + reward, (st.main ? 'National Bank' : T.name.charAt(0) + T.name.slice(1).toLowerCase()) + ' robbed', '#72cc72');
+  emit(st.x, 1.2, st.z, 26, '#72cc72', { speed: 7, up: 8, life: 0.8, size: 0.8 }); dropCash(st.x, st.z, 6, true);
+  SND.play('combo', 0.7, 1.1); SND.play('power', 0.5, 1.3); vibrate(40);
+  // the alarm: they know where you are and send more units for a while
+  G.heat = 'chase'; G.unseen = 0; G.lkx = player.x; G.lkz = player.z; G.alarm = Math.min(6, (G.alarm || 0) + 2); G.alarmT = 35; G.spawnT = 0.2;
+  renderStars(false);
+}
+// arrow at the screen edge toward the nearest open store when it is off screen
+const _sp = new THREE.Vector3();
+function updateStoreArrow() {
+  const el = $('robArrow'), st = G && !G.attract && state === 'play' ? G.nearStore : null;
+  if (!st) { el.classList.remove('on'); return; }
+  _sp.set(st.x, 2, st.z).project(camera);
+  let x = _sp.x, y = _sp.y; if (_sp.z > 1) { x = -x; y = -y; }
+  if (Math.abs(x) < 0.92 && Math.abs(y) < 0.86 && _sp.z <= 1) { el.classList.remove('on'); return; }
+  const W = window.innerWidth, H = window.innerHeight, a = Math.atan2(-y * H, x * W), m = Math.max(Math.abs(x * W / (W / 2 - 40)), Math.abs(y * H / (H / 2 - 70)));
+  const px = W / 2 + x * W / 2 / m, py = H / 2 - y * H / 2 / m;
+  el.style.transform = 'translate(' + Math.round(px - 24) + 'px,' + Math.round(py - 24) + 'px)';
+  $('robArrowI').style.transform = 'rotate(' + a + 'rad)';
+  const T = STORE_T[st.type]; $('robArrowT').textContent = '$' + (st.main ? 900 : T.reward); el.style.setProperty('--c', T.col);
+  el.classList.add('on');
+}
 
 /* ---------- breakable street furniture: lamps, traffic lights, bus stops, trees, benches, bins, hedges, stalls ---------- */
 const BRK = [], BROKEN = [];
@@ -1042,6 +1155,25 @@ function makeCodeProps() {
   codeProp('busstop', [geoBox(3.4, 0.14, 1.6, 0, 2.5, 0), geoBox(0.1, 2.5, 0.1, -1.6, 1.25, -0.7), geoBox(0.1, 2.5, 0.1, 1.6, 1.25, -0.7), geoBox(0.1, 2.5, 0.1, -1.6, 1.25, 0.7), geoBox(0.1, 2.5, 0.1, 1.6, 1.25, 0.7), geoBox(3.0, 0.1, 0.45, 0, 0.55, -0.45)], L('#2a62d0'));
   codeProp('busglass', [geoBox(3.2, 1.9, 0.06, 0, 1.4, -0.72)], new THREE.MeshLambertMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.55 }));
   codeProp('tank', [geoCyl(1.3, 1.3, 2.2, 0, 2.5, 0, 14), geoCyl(1.4, 0.2, 0.7, 0, 3.95, 0, 14), geoBox(0.14, 1.4, 0.14, -0.9, 0.7, -0.9), geoBox(0.14, 1.4, 0.14, 0.9, 0.7, -0.9), geoBox(0.14, 1.4, 0.14, -0.9, 0.7, 0.9), geoBox(0.14, 1.4, 0.14, 0.9, 0.7, 0.9)], L('#b58a5a'));
+  const VC = (g, c) => { const col = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+  const vmat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const flowers = [VC(geoCyl(1.8, 1.9, 0.25, 0, 0.12, 0, 16).toNonIndexed(), '#6b4a32')], fc = ['#e8333f', '#f0c850', '#ffffff', '#e86aa8', '#8a4dd6', '#ff8a1f'];
+  for (let k = 0; k < 16; k++) { const a = k * 2.4, r = 0.4 + (k % 4) * 0.35, f = new THREE.IcosahedronGeometry(0.26, 0); f.translate(Math.cos(a) * r, 0.42, Math.sin(a) * r); flowers.push(VC(f.toNonIndexed(), fc[k % fc.length])); }
+  for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.4, f = new THREE.IcosahedronGeometry(0.34, 0); f.translate(Math.cos(a) * 1.45, 0.38, Math.sin(a) * 1.45); flowers.push(VC(f.toNonIndexed(), '#3f9b3f')); }
+  codeProp('flowerbed', flowers, vmat);
+  codeProp('picnic', [VC(geoBox(2.2, 0.12, 0.9, 0, 0.78, 0).toNonIndexed(), '#b07a45'), VC(geoBox(2.2, 0.1, 0.35, 0, 0.45, 0.75).toNonIndexed(), '#9a6a3c'), VC(geoBox(2.2, 0.1, 0.35, 0, 0.45, -0.75).toNonIndexed(), '#9a6a3c'), VC(geoBox(0.12, 0.78, 1.8, -0.9, 0.39, 0).toNonIndexed(), '#7a5230'), VC(geoBox(0.12, 0.78, 1.8, 0.9, 0.39, 0).toNonIndexed(), '#7a5230')], vmat);
+  codeProp('slide', [VC(geoBox(1.2, 2.2, 1.2, -1.6, 1.1, 0).toNonIndexed(), '#2a62d0'), VC(geoBox(1.2, 0.15, 1.2, -1.6, 2.25, 0).toNonIndexed(), '#f0c850'), VC(geoBox(3.4, 0.12, 0.9, 0.2, 1.2, 0).rotateZ(-0.55).toNonIndexed(), '#e8333f')], vmat);
+  codeProp('swing', [VC(geoBox(0.14, 2.6, 0.14, -1.6, 1.3, -0.8).toNonIndexed(), '#4a5263'), VC(geoBox(0.14, 2.6, 0.14, -1.6, 1.3, 0.8).toNonIndexed(), '#4a5263'), VC(geoBox(0.14, 2.6, 0.14, 1.6, 1.3, -0.8).toNonIndexed(), '#4a5263'), VC(geoBox(0.14, 2.6, 0.14, 1.6, 1.3, 0.8).toNonIndexed(), '#4a5263'), VC(geoBox(3.4, 0.14, 0.14, 0, 2.6, 0).toNonIndexed(), '#4a5263'), VC(geoBox(0.6, 0.08, 0.3, -0.7, 0.6, 0).toNonIndexed(), '#e8333f'), VC(geoBox(0.6, 0.08, 0.3, 0.7, 0.6, 0).toNonIndexed(), '#f0c850')], vmat);
+  const sand = new THREE.CircleGeometry(4.2, 20); sand.rotateX(-Math.PI / 2); sand.translate(0, 0.02, 0);
+  codeProp('sandpit', [VC(sand.toNonIndexed(), '#ecd9a0')], vmat);
+  const dock = [VC(geoBox(2.6, 0.22, 9, 0, 0.42, 0).toNonIndexed(), '#a8743f')]; for (let k = -1; k <= 1; k++) for (const sx of [-1.15, 1.15]) dock.push(VC(geoCyl(0.14, 0.14, 1.1, sx, 0.0, k * 3.8).toNonIndexed(), '#6b4a2a'));
+  codeProp('dock', dock, vmat);
+  const reeds = []; for (let k = 0; k < 9; k++) { const a = k * 0.7, r = 0.3 + (k % 3) * 0.3, h = 1 + (k % 4) * 0.25; reeds.push(VC(geoCyl(0.04, 0.06, h, Math.cos(a) * r, h / 2, Math.sin(a) * r, 4).toNonIndexed(), k % 3 ? '#5a8f3a' : '#7aa84a')); }
+  codeProp('reeds', reeds, vmat);
+  const lily = new THREE.CircleGeometry(0.7, 10, 0.3, TAU - 0.6); lily.rotateX(-Math.PI / 2);
+  codeProp('lily', [VC(lily.toNonIndexed(), '#4f9e3f')], vmat);
+  const drive = new THREE.PlaneGeometry(3.6, 1); drive.rotateX(-Math.PI / 2);
+  codeProp('drive', [VC(drive.toNonIndexed(), '#b9bec9')], vmat);
   const hp = new THREE.PlaneGeometry(9, 9); hp.rotateX(-Math.PI / 2);
   codeProp('helipad', [hp], new THREE.MeshLambertMaterial({ map: TEX.heli }));
   const mh = new THREE.CircleGeometry(0.55, 14); mh.rotateX(-Math.PI / 2);
@@ -1055,14 +1187,16 @@ function makeCodeProps() {
 }
 // scale that gives a Kenney model the wanted height (or length)
 function fitScale(model, size, axis) { const b = PROPS[model] && PROPS[model].box; if (!b) return 1; const d = axis === 'x' ? b.max.x - b.min.x : axis === 'z' ? b.max.z - b.min.z : b.max.y - b.min.y; return d > 1e-4 ? size / d : 1; }
-const HYD = [], CONES = [];
+const HYD = [], CONES = [], BOATS = [];
 function buildDecor(R) {
   makeCodeProps();
   const sideDirs = [[0, -1], [0, 1], [-1, 0], [1, 0]]; // outward normals of the four block sides
-  const treeS = fitScale('tree-high-round', 6.2), coneS = fitScale('cone', 0.95), hedgeS = fitScale('hedge-large', 4, 'x'), stallS = fitScale('stall-red', 3.6, 'x');
+  const treeS = fitScale('tree-high-round', 6.2), coneS = fitScale('cone', 0.95), hedgeS = fitScale('hedge-large', 4, 'x'), hedgeY = fitScale('hedge-large', 1.4), stallS = fitScale('stall-red', 3.6, 'x');
+  pickStores(R, sideDirs);
   for (let bj = 0; bj < NB; bj++) for (let bi = 0; bi < NB; bi++) {
     const type = LAYOUT[bj][bi], cx = blockC(bi), cz = blockC(bj), h = BS / 2;
     sideDirs.forEach(([nx, nz], si) => {
+      const shop = STORES.some((st) => st.bi === bi && st.bj === bj && st.si === si);
       const ex = nx === 0, rot = Math.atan2(nx, nz); // rot turns a prop's +z toward the road
       const at = (along, off) => ({ x: cx + (ex ? along : nx * off), z: cz + (ex ? nz * off : along) });
       // curb along the road
@@ -1073,14 +1207,14 @@ function buildDecor(R) {
       [-12, 12].forEach((a) => { const p = at(a, h - 0.9); brk([place('lamp', p.x, 0.12, p.z, rot, 1)], circCol(p.x, p.z, 0.3), 'metal'); });
       // boulevard trees in their pits
       if (type === 'R' || type === 'S' || type === 'D' || type === 'H') [-4, 4, 17].forEach((a) => {
-        if (type === 'H' && si === 0) return;
+        if ((type === 'H' && si === 0) || (shop && Math.abs(a) < 6)) return;
         const p = at(a + (R() - 0.5), h - 1.5); place('pit', p.x, 0.135, p.z, 0, 1); brk([place('tree-high-round', p.x, 0.13, p.z, R() * TAU, treeS * (0.85 + R() * 0.3))], circCol(p.x, p.z, 0.5), 'tree');
       });
       // bins, benches, hydrants, bus stops
       if (type !== 'B') { const p = at(-17 + R() * 2, h - 0.8); brk([place('bin', p.x, 0.12, p.z, 0, 1)], circCol(p.x, p.z, 0.4), 'light'); }
       if (type === 'S' || type === 'D' || type === 'Q' || type === 'P') { const p = at(8 + R() * 2, h - 2.7); brk([place('bench', p.x, 0.12, p.z, rot, 1)], circCol(p.x, p.z, 0.8), 'light'); }
       if (R() < 0.55 && type !== 'B') { const p = at(-8 + R() * 3, h - 0.7); HYD.push({ x: p.x, z: p.z, broken: false, t: 0 }); }
-      if (type === 'D' && R() < 0.6) { const p = at(0, h - 1.6); brk([place('busstop', p.x, 0.12, p.z, rot + Math.PI, 1), place('busglass', p.x, 0.12, p.z, rot + Math.PI, 1)], boxCol(p.x, p.z, ex ? 1.8 : 0.9, ex ? 0.9 : 1.8), 'glass'); }
+      if (type === 'D' && !shop && R() < 0.6) { const p = at(0, h - 1.6); brk([place('busstop', p.x, 0.12, p.z, rot + Math.PI, 1), place('busglass', p.x, 0.12, p.z, rot + Math.PI, 1)], boxCol(p.x, p.z, ex ? 1.8 : 0.9, ex ? 0.9 : 1.8), 'glass'); }
     });
     // parks: hedges along the lawn, open where the paths come in
     if (type === 'P') {
@@ -1090,9 +1224,37 @@ function buildDecor(R) {
         for (let a = -inner + 2.5; a <= inner - 2.5; a += 4.1) {
           if (Math.abs(a) < 4) continue;
           const x = cx + (ex ? a : nx * (inner - 0.8)), z = cz + (ex ? nz * (inner - 0.8) : a);
-          brk([place('hedge-large', x, 0.14, z, ex ? 0 : Math.PI / 2, hedgeS)], boxCol(x, z, ex ? 2 : 0.6, ex ? 0.6 : 2), 'hedge');
+          brk([place('hedge-large', x, 0.14, z, ex ? 0 : Math.PI / 2, hedgeS, hedgeY, fitScale('hedge-large', 1.1, 'z'))], boxCol(x, z, ex ? 2 : 0.6, ex ? 0.6 : 2), 'hedge');
         }
       });
+    }
+
+    // parks: flower beds, picnic tables, a small playground, benches along the paths
+    if (type === 'P') {
+      [[-9, -9], [9, 9], [-9, 9], [9, -9]].forEach(([dx, dz], k) => {
+        const x = cx + dx, z = cz + dz;
+        if (k === 0) { place('sandpit', x, 0.15, z, 0, 1); brk([place('slide', x - 0.5, 0.15, z + 1.2, 0, 1)], boxCol(x - 0.5, z + 1.2, 2.2, 0.8), 'metal'); brk([place('swing', x + 0.4, 0.15, z - 2.4, 0, 1)], boxCol(x + 0.4, z - 2.4, 1.8, 0.9), 'metal'); }
+        else if (k === 1) { [[-2, 0], [2, 1.5]].forEach(([ox, oz]) => brk([place('picnic', x + ox, 0.15, z + oz, R() * 0.6, 1)], circCol(x + ox, z + oz, 1.1), 'light')); }
+        else brk([place('flowerbed', x, 0.15, z, R() * TAU, 1)], circCol(x, z, 1.7), 'hedge');
+      });
+      [[-6, 2.3, 0], [6, -2.3, Math.PI], [2.3, 6, -Math.PI / 2], [-2.3, -6, Math.PI / 2]].forEach(([dx, dz, r]) => brk([place('bench', cx + dx, 0.15, cz + dz, r, 1)], circCol(cx + dx, cz + dz, 0.8), 'light'));
+    }
+    // the lake: a wooden dock, reeds, lily pads, benches on the shore, two rowing boats
+    if (type === 'L') {
+      const inner = h - 3, wh = inner - 3;
+      place('dock', cx, 0.1, cz - wh + 3.4, 0, 1);
+      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + R() * 0.3, x = cx + Math.cos(a) * (wh - 0.8), z = cz + Math.sin(a) * (wh - 0.8); if (Math.abs(x - cx) < 3 && z < cz) continue; place('reeds', clamp(x, cx - wh + 0.6, cx + wh - 0.6), 0.15, clamp(z, cz - wh + 0.6, cz + wh - 0.6), R() * TAU, 1); }
+      for (let k = 0; k < 14; k++) place('lily', cx + (R() - 0.5) * (wh * 2 - 4), 0.21, cz + (R() - 0.5) * (wh * 2 - 4), R() * TAU, 0.7 + R() * 0.6);
+      [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([nx, nz]) => { const x = cx + nx * (inner - 1.2) + (nz ? 7 : 0), z = cz + nz * (inner - 1.2) + (nx ? 7 : 0); brk([place('bench', x, 0.15, z, Math.atan2(-nx, -nz), 1)], circCol(x, z, 0.8), 'light'); });
+      for (let k = 0; k < 2; k++) BOATS.push({ x: cx + (k ? 6 : -7), z: cz + (k ? 5 : -2), h: R() * TAU, ph: R() * 10 });
+    }
+    // houses: driveways and flower beds in the front yards
+    if (type === 'R') {
+      for (let a = -1; a <= 1; a += 2) for (let b = -1; b <= 1; b += 2) {
+        const x = cx + a * 10.5, z = cz + b * 10.5, sideX = R() < 0.5;
+        if (sideX) place('drive', cx + a * 20.3, 0.15, z, Math.PI / 2, 1, 1, 3.4); else place('drive', x, 0.15, cz + b * 20.3, 0, 1, 1, 3.4);
+        if (R() < 0.6) { const fx = cx + a * 17.3, fz = cz + b * 2.6; brk([place('flowerbed', fx, 0.15, fz, R() * TAU, 0.6)], circCol(fx, fz, 1), 'hedge'); }
+      }
     }
     // the square: market stalls around the fountain
     if (type === 'Q') [[0, -8.6, 0], [0, 8.6, Math.PI], [-8.6, 0, Math.PI / 2], [8.6, 0, -Math.PI / 2]].forEach(([dx, dz, r], k) => {
@@ -1122,7 +1284,19 @@ function buildDecor(R) {
 }
 // hydrants and cones are dynamic (hydrants burst, cones fly)
 let hydIM = null, coneIM = null;
+function buildBoats() {
+  const hullM = new THREE.MeshLambertMaterial({ color: '#f4f6fb' }), trimM = new THREE.MeshLambertMaterial({ color: '#e8333f' }), seatM = new THREE.MeshLambertMaterial({ color: '#a8743f' });
+  BOATS.forEach((b) => {
+    const g = new THREE.Group();
+    const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.7, 0.6, 10, 1), hullM); hull.scale.set(1, 1, 2.4); hull.position.y = 0.2; g.add(hull);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.08, 6, 14), trimM); rim.rotation.x = Math.PI / 2; rim.scale.set(1, 2.4, 1); rim.position.y = 0.5; g.add(rim);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.35), seatM); seat.position.y = 0.45; g.add(seat);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    g.position.set(b.x, 0.2, b.z); g.rotation.y = b.h; scene.add(g); b.g = g;
+  });
+}
 function buildDynamicProps() {
+  buildBoats();
   const hg = mergeGeometries([geoCyl(0.2, 0.24, 0.7, 0, 0.35, 0, 10), geoCyl(0.24, 0.24, 0.12, 0, 0.72, 0, 10), geoCyl(0.08, 0.08, 0.5, 0, 0.45, 0, 6).rotateZ(Math.PI / 2).translate(0, 0, 0)].map((g) => g.toNonIndexed()));
   hydIM = new THREE.InstancedMesh(hg, new THREE.MeshLambertMaterial({ color: '#d8343c' }), Math.max(1, HYD.length));
   HYD.forEach((y, k) => hydIM.setMatrixAt(k, _m.compose(_p.set(y.x, 0.12, y.z), _q.identity(), _s.set(1, 1, 1))));
@@ -1140,7 +1314,7 @@ function buildWorld() {
   const R = mulberry(20261206);
   for (let bj = 0; bj < NB; bj++) for (let bi = 0; bi < NB; bi++) buildBlock(bi, bj, LAYOUT[bj][bi], R);
   buildDecor(R);
-  buildRoads(); buildLights(); buildLandmarks(); finalizeWorld(); buildDynamicProps(); buildDebris();
+  buildRoads(); buildLights(); buildLandmarks(); finalizeWorld(); buildDynamicProps(); buildDebris(); buildStores();
   blobs.material.map = TEX.blob; blobs.material.needsUpdate = true;
   cashIM.material[2].map = TEX.bill; cashIM.material[2].needsUpdate = true;
 }
@@ -1377,7 +1551,7 @@ function resetProps() {
   CONES.forEach((c) => { if (c.hx || c.hz) { c.x = c.hx; c.z = c.hz; } c.y = 0; c.vx = c.vz = c.vy = 0; c.rx = 0; c.spin = 0; }); syncCones();
   if (hydIM) { HYD.forEach((y, k) => { y.broken = false; y.t = 0; hydIM.setMatrixAt(k, _m.compose(_p.set(y.x, 0.12, y.z), _q.identity(), _s.set(1, 1, 1))); }); hydIM.instanceMatrix.needsUpdate = true; }
   DEBRIS.length = 0;
-  resetBreakables();
+  resetBreakables(); resetStores();
 }
 
 /* ================= GAME STATE ================= */
@@ -1600,6 +1774,7 @@ function wreck(c, why) {
   spawnDebris(c.x, c.z, LOWQ ? 2 : 4, c.vx, c.vz);
   if (state === 'play' && !G.attract && Math.hypot(c.x - player.x, c.z - player.z) < 70) {
     G.wrecks++; if (why === 'PILE-UP') G.st.pile++; dropCash(c.x, c.z, c.U.cash, true);
+    G.spawnT = Math.min(G.spawnT, 0.8); // dispatch sends a replacement
     floatText(c.x, c.z, (why || 'WRECKED'), '#ff3b4e');
     SND.play('impact', 0.8, 0.8 + rnd() * 0.2); SND.play('combo', 0.35, 1.1);
     FX.shake = Math.max(FX.shake, 0.5); FX.hitstop = Math.max(FX.hitstop, 0.05);
@@ -1669,22 +1844,23 @@ function spawnLogic(dt) {
   // helicopters
   if (G.stars >= 3 && !G.heli) { G.heli = makeHeli(false); G.heli.x = player.x - 60; G.heli.z = player.z - 60; }
   if (G.stars >= 5 && !G.aheli) { G.aheli = makeHeli(true); G.aheli.x = player.x + 70; G.aheli.z = player.z - 50; }
-  if (G.heat !== 'chase') return; // searching or lost: no reinforcements
-  const W = wanted(G.stars, Math.max(0, Math.floor((G.time - 5 * G.M.starEvery) / 45)));
+  if (G.heat === 'calm') return; // lost them: no reinforcements during the breather
+  if (G.alarmT > 0) { G.alarmT -= dt; if (G.alarmT <= 0) G.alarm = 0; }
+  const W = wanted(G.stars, Math.max(0, Math.floor((G.time - 5 * G.M.starEvery) / 45)) + (G.alarm || 0));
   G.spawnT -= dt;
-  if (G.spawnT <= 0) {
-    G.spawnT = Math.max(0.7, 2.6 - G.stars * 0.3);
+  if (G.spawnT <= 0) { // every wrecked unit is replaced until the wanted level quota is met again
+    G.spawnT = Math.max(0.5, 1.8 - G.stars * 0.25);
     const have = {}; G.cops.forEach((c) => { if (c.alive && !c.block) have[c.kind] = (have[c.kind] || 0) + 1; });
     const order = ['tank', 'army', 'fbi', 'swat', 'cop']; // newest tier first, so each star brings its units at once
     let kind = null, best = 0; order.forEach((k) => { const miss = (W[k] || 0) - (have[k] || 0); if (miss > best) { best = miss; kind = k; } });
     if (kind) {
       const behind = Math.atan2(-player.vx, -player.vz);
-      const s = roadSpotAround(player.x, player.z, 62, 90, rnd() < 0.65 ? behind : undefined);
+      const s = G.heat === 'search' ? roadSpotAround(G.lkx, G.lkz, 30, 70) : roadSpotAround(player.x, player.z, 62, 90, rnd() < 0.65 ? behind : undefined);
       if (s) { s.h = Math.atan2(player.x - s.x, player.z - s.z); spawnUnit(kind, s); }
     }
   }
   // roadblocks from 4 stars: two cruisers and a spike strip at a crossing ahead
-  if (G.stars >= 4) {
+  if (G.stars >= 4 && G.heat === 'chase') {
     G.blockT -= dt;
     if (G.blockT <= 0) {
       G.blockT = 13 - G.stars;
@@ -1904,14 +2080,6 @@ function update(dt) {
     }
   });
   for (let i = G.spikes.length - 1; i >= 0; i--) if (Math.hypot(G.spikes[i].x - player.x, G.spikes[i].z - player.z) > 140) { dispose(G.spikes[i].mesh); G.spikes.splice(i, 1); }
-  // cash on the road
-  G.cashT -= dt;
-  if (G.cashT <= 0 && !att) {
-    G.cashT = 2.4;
-    const sp = Math.hypot(player.vx, player.vz), fx = sp > 3 ? player.vx / sp : Math.sin(player.h), fz = sp > 3 ? player.vz / sp : Math.cos(player.h);
-    const s = roadSpotAround(player.x + fx * 50, player.z + fz * 50, 0, 18);
-    if (s) for (let k = 0; k < 5; k++) { const c = CASH.find((q) => !q.on); if (!c) break; c.on = true; c.y = 0.6; c.vx = c.vz = c.vy = 0; c.t = 0; c.x = s.x + Math.sin(s.h) * (k - 2) * 3; c.z = s.z + Math.cos(s.h) * (k - 2) * 3; }
-  }
   for (let i = 0; i < CASH_N; i++) {
     const c = CASH[i]; if (!c.on) continue;
     c.t += dt;
@@ -1942,7 +2110,7 @@ function update(dt) {
     } else if (d > 160) { dispose(p.g); dispose(p.ring); PICKS.splice(i, 1); }
   }
   if (!att) spawnLogic(dt);
-  updateProps(dt); updateDebris(dt); updateBreakables(dt);
+  updateProps(dt); updateDebris(dt); updateBreakables(dt); updateStores(dt, CLOCK);
   // helicopters
   if (G.heli) updateHeli(G.heli, dt, -10, -14);
   if (G.aheli) {
@@ -1988,6 +2156,7 @@ function syncWorld(dt, t) {
   endFleets();
   syncDebris();
   TEX.water.offset.set(t * 0.018, t * 0.011);
+  BOATS.forEach((b) => { if (!b.g) return; b.g.position.y = 0.18 + Math.sin(t * 1.6 + b.ph) * 0.06; b.g.rotation.z = Math.sin(t * 1.2 + b.ph) * 0.05; b.g.rotation.y = b.h + Math.sin(t * 0.2 + b.ph) * 0.3; });
   // cash bundles
   let n = 0;
   for (let i = 0; i < CASH_N; i++) {
@@ -2056,6 +2225,10 @@ function updateHud() {
   $('escWrap').classList.toggle('on', esc >= 0); if (esc >= 0) $('escFill').style.transform = 'scaleX(' + esc + ')';
   const nv = G.nitroOn > 0 ? Math.round(G.nitroOn / 2.6 * 100) : Math.round(G.nitro * 100);
   if (nv !== hudNitro) { hudNitro = nv; $('nitroRing').style.background = 'conic-gradient(' + (G.nitroOn > 0 ? '#ffc93c' : '#fff') + ' ' + nv + '%, rgba(255,255,255,.25) 0)'; $('nitroBtn').classList.toggle('cool', G.nitro < 1 && G.nitroOn <= 0); }
+  const rb = $('robBox'), robbing = !!G.robStore;
+  rb.classList.toggle('on', robbing);
+  if (robbing) { $('robName').textContent = 'ROBBING ' + (G.robStore.main ? 'NATIONAL BANK' : STORE_T[G.robStore.type].name); $('robFill').style.transform = 'scaleX(' + clamp(G.robT / ROB_TIME, 0, 1) + ')'; }
+  updateStoreArrow();
   const b = $('busted'); b.style.opacity = G.bustT > 0.2 ? 1 : 0; $('bustedBar').style.transform = 'scaleX(' + clamp(G.bustT / 2, 0, 1) + ')';
 }
 function banner(t, sub, col, quick) {
@@ -2100,14 +2273,13 @@ function newGame(mode, attract) {
   G = { mode, M, attract: !!attract, time: 0, cash: 0, wrecks: 0, stars: attract ? 2 : 1, maxStars: 1, hp: M.hp * (0.7 + def.armor * 0.5), hpMax: 0, nitro: 1, nitroOn: 0, inv: 0,
     traffic: [], cops: [], spikes: [], spawnT: 0.5, blockT: 6, cashT: 1, pickT: 8, bustT: 0, flat: 0, revived: false, over: false, heli: null, aheli: null,
     heat: 'chase', seen: true, seeT: 0, unseen: 0, lkx: 0, lkz: 0, calmT: 0, calmMax: 1, inX: false, driftCur: 0,
-    st: { red: 0, near: 0, pile: 0, esc: 0, top: 0, drift: 0, dist: 0, smash: 0 } };
+    st: { red: 0, near: 0, pile: 0, esc: 0, top: 0, drift: 0, dist: 0, smash: 0, heists: 0 }, robT: 0, robStore: null, nearStore: null, alarm: 0, alarmT: 0 };
   G.hpMax = G.hp;
   // start in front of the bank, heading west (screen right), the first cruisers come from the east
   const s = laneSpot('x', 3, -1, 1, (BANK ? BANK.x : 0));
   player.x = s.x; player.z = s.z; player.h = s.h; player.vx = player.vz = 0; player.speed = 0; player.steer = 0;
   for (let k = 0; k < 3; k++) { const c = spawnUnit('cop', laneSpot('x', 3, -1, k % 2, s.x + 34 + k * 9)); c.h = s.h; c.speed = 6; }
   for (let k = 0; k < 40; k++) spawnTraffic(true);
-  if (!attract) dropCash(s.x - 22, s.z, 6, true); // cash spilled on the road in front of the bank
   camInit = false;
 }
 function startAttract() { newGame('classic', true); }
@@ -2123,7 +2295,7 @@ function startRun(mode) {
   $('hint').classList.toggle('off', !!store('drove'));
   $('hint').textContent = TOUCH ? 'PUSH THE STICK TO DRIVE' : 'ARROWS TO DRIVE \u00b7 SPACE NITRO \u00b7 SHIFT DRIFT';
   setState('play');
-  banner('GO GO GO!', 'The police are on you');
+  banner('GO GO GO!', 'Rob the marked stores, outrun the cops');
   SND.play('power', 0.6, 0.9);
 }
 let reviveIv = 0, overReason = 'BUSTED';
@@ -2217,7 +2389,7 @@ function finish() {
     ['ESCAPES', S.esc, 'esc', S.esc],
     ['TOP SPEED', Math.round(S.top * 2.237) + ' mph', 'top', Math.round(S.top * 2.237)],
     ['BEST DRIFT', S.drift.toFixed(1) + ' s', 'drift', Math.round(S.drift * 10) / 10],
-    ['DISTANCE', (S.dist / 1000).toFixed(1) + ' km', 'dist', Math.round(S.dist / 100) / 10],
+    ['HEISTS', S.heists, 'heists', S.heists],
     ['SMASHED', S.smash, 'smash', S.smash],
     ['CASH', '$' + fmt(G.cash), 'cash', G.cash],
   ];
@@ -2410,6 +2582,7 @@ async function boot() {
   camera.position.set(0, 60, -30); camera.lookAt(0, 0, 0);
   let done = 0; const total = VEH_NAMES.length + HOUSE_NAMES.length + PROP_NAMES.length + SHOP_NAMES.length + KIT_NAMES.length + SND.names.length;
   await loadAll(() => { done++; $('loadFill').style.width = (done / total * 100) + '%'; });
+  try { await Promise.race([document.fonts.load('40px HRDisplay'), new Promise((r) => setTimeout(r, 1500))]); } catch (e) {}
   buildWorld();
   try { carThumbs(); } catch (e) {}
   $('loadTxt').textContent = 'READY';
