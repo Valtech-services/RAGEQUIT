@@ -75,6 +75,7 @@ button { font-family: var(--font); color: inherit; }
 #robWrap { height: 8px; margin: 6px 0 4px; background: rgba(255,255,255,.15); overflow: hidden; }
 #robFill { height: 100%; background: linear-gradient(90deg, #3f9b3f, #72cc72); transform-origin: left; transform: scaleX(0); }
 #robHint { font-family: var(--script); font-size: 18px; color: var(--gold); line-height: 1; }
+#robLeave { margin-top: 3px; font-size: 10px; font-weight: 900; letter-spacing: 1px; color: #c3cad8; }
 #robArrow { position: absolute; left: 0; top: 0; width: 48px; height: 48px; opacity: 0; transition: opacity .2s; --c: #72cc72; }
 #robArrow.on { opacity: 1; }
 #robArrow svg { width: 48px; height: 48px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
@@ -223,6 +224,8 @@ button { font-family: var(--font); color: inherit; }
 /* ---------- calm start countdown, crew spells (above drift / nitro, thumb reach) ---------- */
 #calmBox { position: absolute; left: 50%; top: calc(92px + var(--safe-top)); transform: translateX(-50%); padding: 6px 12px 7px; border-radius: 4px; background: var(--panel); text-align: center; opacity: 0; transition: opacity .25s; white-space: nowrap; }
 #calmBox.on { opacity: 1; }
+#calmBox.jam { box-shadow: inset 0 0 0 2px #b07cff; }
+#calmBox.jam #calmT { color: #c9a6ff; }
 #calmT { font-family: var(--disp); font-size: 18px; color: var(--gold); text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; }
 #calmS { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: #dfe5f0; }
 #spells { position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(128px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
@@ -256,6 +259,8 @@ button { font-family: var(--font); color: inherit; }
 .mate .nm { display: block; font-size: 14px; font-weight: 900; letter-spacing: .5px; }
 .mate .ds { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.3; color: #c3cad8; }
 .mate .pr { font-size: 12px; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 6px 9px; border-radius: 2px; background: linear-gradient(90deg, #3f9b3f, #72cc72); }
+.mate .chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.mate .chips i { font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .4px; padding: 2px 5px; border-radius: 2px; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
 .mate.own .pr { background: none; color: var(--cash); padding: 6px 0; }
 .mate.poor .pr { background: rgba(255,255,255,.12); color: #c3cad8; }
 .mate.locked { opacity: .55; }
@@ -311,7 +316,7 @@ button { font-family: var(--font); color: inherit; }
   </div>
   <div id="busted">BUSTED<b id="bustedBar"></b></div>
   <div id="calmBox"><div id="calmT">0:20</div><div id="calmS">BEFORE THE COPS SHOW UP</div></div>
-  <div id="robBox"><div id="robName">ROBBING</div><div id="robWrap"><div id="robFill"></div></div><div id="robHint">stay on the marker</div></div>
+  <div id="robBox"><div id="robName">ROBBING</div><div id="robWrap"><div id="robFill"></div></div><div id="robHint">stay on the marker</div><div id="robLeave"></div></div>
   <div id="robArrow"><svg id="robArrowI" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="rgba(8,10,16,.8)" stroke="var(--c)" stroke-width="3"/><path d="M16 15l18 9-18 9 4-9z" fill="var(--c)"/></svg><span id="robArrowT">$150</span></div>
   <div id="joy" class="idle"><div id="joyBase"><i></i><i></i><i></i><i></i></div><div id="joyKnob"></div></div>
   <div id="hint">PUSH THE STICK TO DRIVE</div>
@@ -377,7 +382,7 @@ button { font-family: var(--font); color: inherit; }
   <div class="phead"><h2>Invest</h2></div>
   <div class="psub"><span id="investIncome">+$0 PER RUN</span><span id="investCashTxt">$0</span></div>
   <div class="pbody">
-    <div class="note" style="text-align:left;margin-bottom:6px">Put your cash to work: every property pays you after each run of 45 s or more (or with a heist).</div>
+    <div class="note" style="text-align:left;margin-bottom:6px">Every property pays you after each run.</div>
     <div id="investList"></div>
     <div id="investMsg" class="crewMsgLike"></div>
     <button class="row" id="investBack">BACK</button>
@@ -497,20 +502,20 @@ const TGT = {
   villa: { name: 'VILLA', loot: 5000, time: 9, stars: 1, col: '#16a6b6', icon: 'house', need: 'locksmith' },
   jewel: { name: 'JEWELRY', loot: 7500, time: 9, stars: 2, col: '#8a4dd6', icon: 'gem', need: 'donnie' },
   bank: { name: 'BANK', loot: 14000, time: 10, stars: 3, col: '#d9a520', icon: 'cash', need: 'driller' },
-  post: { name: 'POST OFFICE', loot: 16000, time: 16, stars: 2, col: '#2a62d0', icon: 'mail', need: 'postman' },
+  post: { name: 'POST OFFICE', loot: 10000, time: 11, stars: 2, col: '#2a62d0', icon: 'mail', need: 'postman' },
   grand: { name: 'NATIONAL BANK', loot: 45000, time: 18, stars: 4, col: '#f2c14e', icon: 'cash', need: 'brain' },
 };
 // crew: hired once. Openers unlock targets; helpers are powers used during a run, free, with a cooldown.
 const CREW = [
-  { id: 'lookout', kind: 'helper', name: 'The Lookout', price: 1500, col: '#3a7bea', desc: 'Always on: an arrow points to the nearest open target.' },
-  { id: 'barricade', kind: 'helper', name: 'The Barricader', price: 12500, cd: 60, col: '#d96a12', desc: 'Drops a ring of barricades around your car: the cops crash into them while you work. Ready again after 1:00.' },
-  { id: 'mechanic', kind: 'helper', name: 'The Mechanic', price: 17500, cd: 80, col: '#3f9b3f', desc: 'Full repair wherever you are. Ready again after 1:20.' },
-  { id: 'hacker', kind: 'helper', name: 'The Hacker', price: 32500, cd: 90, col: '#6a2fd6', desc: 'Jams the police radio: they stop looking for you for 20 seconds. Ready again after 1:30.' },
-  { id: 'locksmith', kind: 'opener', name: 'The Locksmith', price: 7500, col: '#e07b39', desc: 'Opens houses, apartments and villas (1 star).' },
-  { id: 'donnie', kind: 'opener', name: 'Donnie & Glyde', price: 22500, col: '#8a4dd6', desc: 'Open the jewelry stores (2 stars at once).' },
-  { id: 'driller', kind: 'opener', name: 'The Driller', price: 50000, col: '#d9a520', desc: 'Drills the bank vaults (3 stars at once).' },
-  { id: 'postman', kind: 'opener', name: 'The Postman', price: 80000, col: '#2a62d0', desc: 'Inside man at the post office: pension-day cash, more than a bank, but you wait 16 s on the marker (2 stars).' },
-  { id: 'brain', kind: 'opener', name: 'The Brain', price: 150000, use: 12500, col: '#f2c14e', desc: 'Plans the National Bank job. Pay his fee before a run to open it (4 stars at once).' },
+  { id: 'lookout', kind: 'helper', name: 'The Lookout', price: 1500, col: '#3a7bea', desc: 'An arrow points to the nearest open target.' },
+  { id: 'barricade', kind: 'helper', name: 'The Barricader', price: 12500, cd: 60, lasts: 25, col: '#d96a12', desc: 'A ring of barricades around your car: the cops crash into them while you work.' },
+  { id: 'mechanic', kind: 'helper', name: 'The Mechanic', price: 17500, cd: 80, col: '#3f9b3f', desc: 'Full repair, wherever you are.' },
+  { id: 'hacker', kind: 'helper', name: 'The Hacker', price: 32500, cd: 90, lasts: 20, col: '#6a2fd6', desc: 'Jams the police radio: no chase at all while the timer runs.' },
+  { id: 'locksmith', kind: 'opener', name: 'The Locksmith', price: 7500, col: '#e07b39', desc: 'Opens houses, apartments and villas.' },
+  { id: 'donnie', kind: 'opener', name: 'Donnie & Glyde', price: 22500, col: '#8a4dd6', desc: 'Open the jewelry stores.' },
+  { id: 'postman', kind: 'opener', name: 'The Postman', price: 35000, col: '#2a62d0', desc: 'Inside man: opens the post offices.' },
+  { id: 'driller', kind: 'opener', name: 'The Driller', price: 60000, col: '#d9a520', desc: 'Drills the bank vaults: opens the banks.' },
+  { id: 'brain', kind: 'opener', name: 'The Brain', price: 150000, use: 12500, col: '#f2c14e', desc: 'Plans the National Bank job. His fee is paid before each run you want it open.' },
 ];
 // investments: bought once, each pays a share of its price after every run that counts
 const INVEST = [
@@ -523,8 +528,7 @@ const INVEST = [
   { id: 'penthouse', name: 'Penthouse', price: 650000, rate: 0.012, col: '#d9a520', icon: 'flat' },
   { id: 'company', name: 'Tech Company', price: 1000000, rate: 0.02, col: '#3a7bea', icon: 'chip' },
 ];
-const INVEST_MIN_TIME = 45; // a run pays the investments if it lasted 45 s or included a heist
-const CALM_START = 25;
+const CALM_START = 25, JAM_TIME = 20;
 
 /* ================= SAVE (local + site bridge) ================= */
 const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0 }, rec: {}, up: {}, res: null, crew: [], inv: [], adDay: { d: '', n: 0 }, brainOn: false };
@@ -1321,18 +1325,20 @@ function updateTargets(dt, t) {
   }
   G.nearTgt = near;
   if (G.attract) return;
-  const on = near && best < 3.1 && Math.abs(player.speed) < 5;
-  if (on) {
-    const T = TGT[near.type];
-    if (G.robTgt !== near) { if (G.robTgt) leaveTarget(); startRob(near); }
-    G.robT += dt;
-    const k = Math.min(1, G.robT / T.time), due = Math.floor(T.loot * k);
-    if (due > G.robGot) { G.cash += due - G.robGot; G.robGot = due; }
-    near.fill.scale.setScalar(Math.max(0.001, k));
-    if (rnd() < 0.35) emit(near.x, 0.6, near.z, 1, rnd() < 0.5 ? '#72cc72' : T.col, { speed: 2, up: 3, life: 0.5, size: 0.6 });
-    if (k >= 1) finishRob(near);
-  } else if (G.robTgt) leaveTarget();
+  // drive onto a marker (not flat out) and the car stops there: the job starts
+  if (!G.robTgt && near && best < 3.1 && Math.abs(player.speed) < 14) { startRob(near); player.speed *= 0.2; player.vx *= 0.2; player.vz *= 0.2; }
+  const tg = G.robTgt; if (!tg) return;
+  if (Math.hypot(tg.x - player.x, tg.z - player.z) > 4) { knockedOff(); return; } // pushed off the marker
+  const T = TGT[tg.type];
+  G.robT += dt;
+  const k = Math.min(1, G.robT / T.time), due = Math.floor(T.loot * k);
+  if (due > G.robGot) { G.cash += due - G.robGot; G.robGot = due; }
+  tg.fill.scale.setScalar(Math.max(0.001, k));
+  if (rnd() < 0.35) emit(tg.x, 0.6, tg.z, 1, rnd() < 0.5 ? '#72cc72' : T.col, { speed: 2, up: 3, life: 0.5, size: 0.6 });
+  if (k >= 1) finishRob(tg);
 }
+// a car rammed you on the job: you keep what was counted, the job is over
+function knockedOff() { if (!G.robTgt) return; banner('KNOCKED OFF THE JOB', 'You keep $' + fmt(G.robGot), '#ff6a5a', true); vibrate(40); leaveTarget(); }
 function startRob(t) {
   const T = TGT[t.type];
   G.robTgt = t; G.robT = 0; G.robGot = 0;
@@ -1344,6 +1350,7 @@ function startRob(t) {
 // the alarm: they come at once, at least at this target's wanted level, and know where you are
 function sendPolice(stars, why) {
   raiseStars(stars, why);
+  if (G.jamT > 0) return; // the alarm rings, but the radio is jammed
   G.heat = 'chase'; G.unseen = 0; G.knowT = 6; G.lkx = player.x; G.lkz = player.z; G.alarm = Math.min(6, (G.alarm || 0) + 1); G.alarmT = 30; G.spawnT = Math.min(G.spawnT, 1.2);
 }
 function leaveTarget() {
@@ -2193,6 +2200,10 @@ function copAI(c, dt) {
     return c.dead < 25 && Math.hypot(c.x - player.x, c.z - player.z) < 130;
   }
   if (c.block) return Math.hypot(c.x - player.x, c.z - player.z) < 140 && !c.leave;
+  if (G.jamT > 0 && !c.leave) { // radio jammed: they pull over and wait for orders
+    driveCar(c, dt, 0, false, 0, 2.5, 2.6, 6.5); collideWorld(c, c.r);
+    return true;
+  }
   const U = c.U, st = stats(player.def);
   const hunting = G.attract || G.heat === 'chase';
   const lead = 0.5, dist = Math.hypot(player.x - c.x, player.z - c.z);
@@ -2250,7 +2261,7 @@ function spawnLogic(dt) {
   if (!G.policeOn) return;
   if (G.stars >= 3 && !G.heli) { G.heli = makeHeli(false); G.heli.x = player.x - 60; G.heli.z = player.z - 60; }
   if (G.stars >= 5 && !G.aheli) { G.aheli = makeHeli(true); G.aheli.x = player.x + 70; G.aheli.z = player.z - 50; }
-  if (!G.policeOn || G.heat === 'calm') return; // nobody looking yet, or lost them: no reinforcements during the breather
+  if (!G.policeOn || G.heat === 'calm' || G.jamT > 0) return; // nobody looking yet, lost them, or radio jammed: no reinforcements
   if (G.alarmT > 0) { G.alarmT -= dt; if (G.alarmT <= 0) G.alarm = 0; }
   const W = wanted(G.stars, (G.alarm || 0) + (G.stars >= 5 ? Math.floor(G.starClock / 45) : 0));
   G.spawnT -= dt;
@@ -2297,7 +2308,7 @@ function updateHeli(hl, dt, ox, oz) {
   hl.t += dt;
   let bx = player.x, bz = player.z, k = 0.7;
   if (G.heat === 'search') { bx = G.lkx + Math.sin(hl.t * 0.35) * 28; bz = G.lkz + Math.cos(hl.t * 0.3) * 28; k = 0.45; }
-  else if (G.heat === 'calm') { bx = player.x + 140; bz = player.z + 120; k = 0.3; }
+  else if (G.heat === 'calm' || G.jamT > 0) { bx = player.x + 60; bz = player.z + 50; k = 0.3; }
   hl.x += (bx + ox + Math.sin(hl.t * 0.6) * 8 - hl.x) * Math.min(1, dt * k);
   hl.z += (bz + oz + Math.cos(hl.t * 0.5) * 6 - hl.z) * Math.min(1, dt * k);
   hl.g.position.set(hl.x, 24 + Math.sin(hl.t * 2) * 0.6, hl.z);
@@ -2343,7 +2354,7 @@ function raiseStars(n, why) {
   SND.play('warp', 0.5, 0.8);
 }
 function heatLogic(dt) {
-  if (!G.policeOn) return;
+  if (!G.policeOn || G.jamT > 0) return;
   // an alarm ringing (or one that just rang) tells them exactly where you are
   if (G.robTgt || G.knowT > 0) {
     G.knowT -= dt; G.lkx = player.x; G.lkz = player.z; G.unseen = 0;
@@ -2387,22 +2398,22 @@ function buildBarricades() {
   barrIM.count = 0; barrIM.castShadow = true; barrIM.frustumCulled = false; scene.add(barrIM);
 }
 function spellOwned(id) { return hasCrew(id); }
-function spellReady(id) { return G && !G.attract && spellOwned(id) && !(G.cd[id] > 0); }
+function spellReady(id) { return G && !G.attract && spellOwned(id) && !(G.cd[id] > 0) && !(id === 'hacker' && !G.policeOn); }
 function castSpell(id) {
   if (state !== 'play' || !G || G.over) return;
   const m = CREW.find((c) => c.id === id);
   if (!spellOwned(id)) return;
   if (G.cd[id] > 0) { SND.play('tick', 0.4, 0.6); return; }
+  if (id === 'hacker' && !G.policeOn) { floatText(player.x, player.z, 'NO COPS YET', '#b07cff'); return; }
   G.cd[id] = m.cd; G.st.powers++;
   if (id === 'barricade') {
     BARR.length = 0;
     for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + player.h; BARR.push({ x: player.x + Math.sin(a) * 6.5, z: player.z + Math.cos(a) * 6.5, h: a, hp: 70, t: 25 }); }
     banner('BARRICADES UP', 'They hold the cops back', '#ffb03f', true); SND.play('shield', 0.7, 1);
   } else if (id === 'hacker') {
-    if (G.robTgt) leaveTarget();
-    G.heat = 'calm'; G.calmMax = G.calmT = 20; G.unseen = 0;
-    G.cops.forEach((c) => { if (c.alive && !c.block) { c.leave = true; c.leaveT = 0; } });
-    renderStars(false); banner('RADIO JAMMED', 'The police lost you for 20 seconds', '#b07cff'); SND.play('warp', 0.7, 0.6);
+    // 20 s of radio silence: every unit pulls over and waits, nobody hunts you, the wanted level stops climbing
+    G.jamT = JAM_TIME; G.heat = 'jammed'; G.unseen = 0; G.bustT = 0; G.knowT = 0;
+    renderStars(false); banner('RADIO JAMMED', 'No police chase for 20 seconds', '#b07cff'); SND.play('warp', 0.7, 0.6);
   } else if (id === 'mechanic') {
     G.hp = G.hpMax; G.flat = 0; banner('FULL REPAIR', 'Your mechanic patched the car', '#72cc72', true); SND.play('power', 0.7);
     emit(player.x, 1.5, player.z, 20, '#5fd36a', { speed: 6, up: 6, life: 0.7 });
@@ -2498,6 +2509,13 @@ function update(dt) {
     if (!G.policeOn) {
       G.calmStart -= dt;
       if (G.calmStart <= 0) { sendPolice(G.robTgt ? TGT[G.robTgt.type].stars : 1, 'TOO SLOW'); G.spawnT = 0.3; }
+    } else if (G.jamT > 0) {
+      G.jamT -= dt;
+      if (G.jamT <= 0) { // radio back: they pick up where they lost you (straight on you if you are on a job)
+        G.jamT = 0; G.heat = G.robTgt ? 'chase' : 'search'; G.unseen = 0; if (G.robTgt) G.knowT = 4;
+        G.cops.forEach((c) => { c.sx = null; c.wp = null; }); G.spawnT = 0.5;
+        renderStars(false); banner('RADIO BACK ON', G.robTgt ? 'They know where you are' : 'They are searching', '#b07cff', true);
+      }
     } else if (G.heat !== 'calm') {
       G.starClock += dt;
       if (G.starClock >= STAR_EVERY_S) { G.starClock = 0; raiseStars(G.stars + 1); }
@@ -2515,7 +2533,13 @@ function update(dt) {
   let target = st.max * ctl.throttle * (G.flat > 0 ? 0.6 : 1) * (G.nitroOn > 0 ? 1.45 : 1) * (att ? 0.6 : 1);
   if (ctl.want !== null && Math.abs(angDiff(player.h, ctl.want)) > 2.1 && player.speed > 9) target = 5; // hard U-turn: brake
   if (G.reverse > 0) { G.reverse -= dt; target = -8; }
-  driveCar(player, dt, G.reverse > 0 ? -ctl.steer : ctl.steer, INPUT.drift && !att, target, G.nitroOn > 0 ? st.accel * 1.6 : st.accel, st.turn, st.grip);
+  if (G.robTgt && !att) {
+    // on a job the car is parked: it brakes to a stop and only moves if something pushes it
+    G.leaveHold = ctl.want !== null && ctl.throttle > 0.5 ? (G.leaveHold || 0) + dt : 0;
+    if (G.leaveHold >= 0.5) { G.leaveHold = 0; leaveTarget(); }
+    else driveCar(player, dt, 0, false, 0, 8, st.turn, st.grip);
+  }
+  if (!G.robTgt || att) driveCar(player, dt, G.reverse > 0 ? -ctl.steer : ctl.steer, INPUT.drift && !att, target, G.nitroOn > 0 ? st.accel * 1.6 : st.accel, st.turn, st.grip);
   const imp = collideWorld(player, player.r);
   if (!att) runStats(dt);
   if (imp > 8) { damage((imp - 8) * 1.6); SND.play('impact', clamp(imp / 22, 0.25, 0.9), 1.1); emit(player.x, 1, player.z, 5, '#d5dae6', { speed: 5, life: 0.4 }); }
@@ -2545,6 +2569,7 @@ function update(dt) {
   for (let i = 0; i < G.cops.length; i++) {
     const a = G.cops[i];
     const rv = carsCollide(player, a, pm, a.alive ? a.mass : 1.5);
+    if (rv > 2.5 && G.robTgt && !att) knockedOff();
     if (rv > 0 && a.alive) {
       const ram = G.nitroOn > 0;
       if (a.block && (player.speed > 18 || ram)) { wreck(a, 'SMASHED'); damage(ram ? 6 : 20); }
@@ -2564,6 +2589,7 @@ function update(dt) {
     else if (!att && !v.nm && gap > 0 && gap < 1.1 && Math.abs(player.speed) > 17 && v.mode !== 'loose' && CLOCK - (v.touched || -9) > 1.5) {
       v.nm = true; G.st.near++; G.cash += 10; floatText(v.x, v.z, 'NEAR MISS +$10', '#f0c850'); SND.play('tick', 0.3, 1.8);
     }
+    if (rv > 2.5 && G.robTgt && !att) knockedOff();
     if (rv > 3) { knock(v, (v.x - player.x) * 0.9, (v.z - player.z) * 0.9, rv); if (rv > 9) { damage((rv - 9) * 0.9 * v.mass); SND.play('impact', 0.45, 1.25); } }
     for (let q = j + 1; q < G.traffic.length; q++) { const w = G.traffic[q]; if (v.mode === 'loose' || w.mode === 'loose') carsCollide(v, w, v.mass, w.mass); }
   }
@@ -2693,8 +2719,8 @@ function updateFloats(dt) {
 const STAR_SVG = (on) => '<svg viewBox="0 0 24 24"' + (on ? ' class="on"' : '') + '><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="' + (on ? '#ffffff' : 'rgba(0,0,0,.38)') + '" stroke="#000" stroke-width="2" stroke-linejoin="round"/></svg>';
 function renderStars(pop) {
   let h = ''; for (let i = 1; i <= 5; i++) h += STAR_SVG(i <= G.stars);
-  const el = $('stars'); el.innerHTML = h; el.classList.toggle('search', G.heat === 'search'); el.classList.toggle('calm', G.heat === 'calm');
-  $('unitTxt').textContent = !G.policeOn ? 'NOBODY IS LOOKING' : G.heat === 'search' ? 'LOSING THEM' : G.heat === 'calm' ? (G.cd && G.cd.hacker > 0 && G.calmMax === 20 ? 'RADIO JAMMED' : 'HEAT COOLING') : STAR_NAMES[G.stars];
+  const el = $('stars'); el.innerHTML = h; el.classList.toggle('search', G.heat === 'search'); el.classList.toggle('calm', G.heat === 'calm' || G.jamT > 0);
+  $('unitTxt').textContent = !G.policeOn ? 'NOBODY IS LOOKING' : G.jamT > 0 ? 'RADIO JAMMED' : G.heat === 'search' ? 'LOSING THEM' : G.heat === 'calm' ? 'HEAT COOLING' : STAR_NAMES[G.stars];
   if (pop) { const s = el.children[G.stars - 1]; if (s) s.classList.add('pop'); }
 }
 let hudT = -1, hudCash = -1, hudHp = -1, hudNitro = -1, hudWr = -1;
@@ -2714,10 +2740,12 @@ function updateHud() {
     $('robName').textContent = T.name;
     $('robFill').style.transform = 'scaleX(' + clamp(G.robT / T.time, 0, 1) + ')';
     $('robHint').textContent = '$' + fmt(G.robGot) + ' of $' + fmt(T.loot);
+    $('robLeave').textContent = TOUCH ? 'push the stick to leave' : 'hold an arrow to leave';
   }
-  const cb = $('calmBox'), calm = !G.policeOn;
-  cb.classList.toggle('on', calm);
-  if (calm) $('calmT').textContent = fmtTime(Math.ceil(G.calmStart));
+  const cb = $('calmBox'), calm = !G.policeOn, jam = G.jamT > 0;
+  cb.classList.toggle('on', calm || jam); cb.classList.toggle('jam', jam);
+  if (jam) { $('calmT').textContent = fmtTime(Math.ceil(G.jamT)); $('calmS').textContent = 'POLICE RADIO JAMMED'; }
+  else if (calm) { $('calmT').textContent = fmtTime(Math.ceil(G.calmStart)); $('calmS').textContent = 'BEFORE THE COPS SHOW UP'; }
   updateTargetArrow();
   updateSpellBtns();
   const b = $('busted'); b.style.opacity = G.bustT > 0.2 ? 1 : 0; $('bustedBar').style.transform = 'scaleX(' + clamp(G.bustT / 2, 0, 1) + ')';
@@ -2770,7 +2798,7 @@ function newGame(attract) {
   applyPlayerCar();
   const def = player.def;
   G = { M: MODE, attract: !!attract, time: 0, cash: 0, spent: 0, wrecks: 0, stars: attract ? 2 : 0, maxStars: 0, policeOn: !!attract, calmStart: CALM_START, starClock: 0, knowT: 0,
-    hp: MODE.hp * (0.7 + def.armor * 0.5), hpMax: 0, nitro: 1, nitroOn: 0, inv: 0, brain: false, cd: {},
+    hp: MODE.hp * (0.7 + def.armor * 0.5), hpMax: 0, nitro: 1, nitroOn: 0, inv: 0, brain: false, cd: {}, jamT: 0,
     traffic: [], cops: [], spikes: [], spawnT: 0.5, blockT: 6, cashT: 1, pickT: 8, bustT: 0, flat: 0, over: false, heli: null, aheli: null,
     heat: attract ? 'chase' : 'none', seen: false, seeT: 0, unseen: 0, lkx: 0, lkz: 0, calmT: 0, calmMax: 1, inX: false, driftCur: 0,
     st: { red: 0, near: 0, pile: 0, esc: 0, top: 0, drift: 0, dist: 0, smash: 0, heists: 0, full: 0, grand: 0, powers: 0 }, robT: 0, robGot: 0, robTgt: null, nearTgt: null, alarm: 0, alarmT: 0 };
@@ -2871,7 +2899,7 @@ function finish() {
   const prevCash = SAVE.best.cash || 0, prevTime = SAVE.best.time || 0, isBest = cash > prevCash;
   SAVE.best.cash = Math.max(prevCash, cash); SAVE.best.time = Math.max(prevTime, time);
   // investments pay after every real run (not for a quit in the first seconds); not part of the run's score
-  const income = SAVE.inv.length && (time >= INVEST_MIN_TIME || G.st.heists > 0) ? investIncome() : 0;
+  const income = overReason !== 'QUIT' ? investIncome() : 0; // paid after every run that ends wasted or busted
   SAVE.cash += cash + income; SAVE.total += cash + income; saveLocal(); cloudSave();
   G.banked = cash;
   SND.play('over', 0.7); SND.set(SND.siren, 0); SND.set(SND.engine, 0); SND.set(SND.skid, 0);
@@ -2891,7 +2919,7 @@ function finish() {
     ['NEAR MISSES', S.near, 'near', S.near],
     ['TOP SPEED', Math.round(S.top * 2.237) + ' mph', 'top', Math.round(S.top * 2.237)],
     ['BEST DRIFT', S.drift.toFixed(1) + ' s', 'drift', Math.round(S.drift * 10) / 10],
-    ['INVESTMENTS', SAVE.inv.length ? (income ? '+$' + fmt(income) : 'TOO SHORT') : '-'],
+    ['INVESTMENTS', SAVE.inv.length ? (income ? '+$' + fmt(income) : '-') : '-'],
     ['IN THE BANK', '$' + fmt(SAVE.cash), 'bank'],
   ];
   $('statList').innerHTML = rows.map((r, i) => {
@@ -2952,8 +2980,11 @@ function renderCrew() {
   $('crewCashTxt').textContent = '$' + fmt(SAVE.cash);
   const card = (m) => {
     const own = hasCrew(m.id), poor = !own && SAVE.cash < m.price;
+    const opens = Object.keys(TGT).filter((k) => TGT[k].need === m.id).map((k) => TGT[k]);
+    const chips = (m.lasts ? '<i>LASTS ' + fmtTime(m.lasts) + '</i>' : '') + (m.cd ? '<i>COOLDOWN ' + fmtTime(m.cd) + '</i>' : '') + (m.id === 'lookout' ? '<i>ALWAYS ON</i>' : '') +
+      opens.map((t) => '<i>' + t.name + ' $' + fmt(t.loot) + ' ' + '\u2605'.repeat(t.stars) + '</i>').join('') + (m.use ? '<i>FEE $' + fmt(m.use) + ' PER RUN</i>' : '');
     const pr = own ? (m.use ? 'HIRED · $' + fmt(m.use) + '/JOB' : 'HIRED') : '$' + fmt(m.price);
-    return '<button class="mate' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-id="' + m.id + '" style="--mc:' + m.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + CREW_ICON[m.id] + '</svg></span><span><span class="nm">' + m.name + '</span><span class="ds">' + m.desc + '</span></span><span class="pr">' + pr + '</span></button>';
+    return '<button class="mate' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-id="' + m.id + '" style="--mc:' + m.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + CREW_ICON[m.id] + '</svg></span><span><span class="nm">' + m.name + '</span><span class="ds">' + m.desc + '</span><span class="chips">' + chips + '</span></span><span class="pr">' + pr + '</span></button>';
   };
   $('crewList').innerHTML = '<div class="sec">IN THE CAR · POWERS, FREE, WITH A COOLDOWN</div>' + CREW.filter((m) => m.kind === 'helper').map(card).join('') +
     '<div class="sec">OPENERS · THEY UNLOCK NEW TARGETS</div>' + CREW.filter((m) => m.kind === 'opener').map(card).join('');
@@ -2974,7 +3005,7 @@ function renderInvest() {
   $('investIncome').textContent = '+$' + fmt(investIncome()) + ' PER RUN';
   $('investList').innerHTML = INVEST.map((v) => {
     const own = SAVE.inv.indexOf(v.id) >= 0, poor = !own && SAVE.cash < v.price, per = Math.round(v.price * v.rate);
-    return '<button class="mate' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-id="' + v.id + '" style="--mc:' + v.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + INVEST_ICON[v.icon] + '</svg></span><span><span class="nm">' + v.name + '</span><span class="ds">Pays $' + fmt(per) + ' after every run (' + (v.rate * 100).toFixed(1).replace('.0', '') + '% of its price)</span></span><span class="pr">' + (own ? 'OWNED' : '$' + fmt(v.price)) + '</span></button>';
+    return '<button class="mate' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-id="' + v.id + '" style="--mc:' + v.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + INVEST_ICON[v.icon] + '</svg></span><span><span class="nm">' + v.name + '</span><span class="ds">+$' + fmt(per) + ' per run</span></span><span class="pr">' + (own ? 'OWNED' : '$' + fmt(v.price)) + '</span></button>';
   }).join('');
   Array.prototype.forEach.call($('investList').children, (el) => el.addEventListener('click', (e) => { e.stopPropagation(); buyInvest(el.dataset.id); }));
 }
@@ -3146,7 +3177,7 @@ tapBtn('garageAction', garageAction);
 tapBtn('pauseBtn', () => (state === 'paused' ? resume() : pause()));
 tapBtn('sndBtn', () => setSound(!SND.on));
 tapBtn('resumeBtn', resume);
-tapBtn('quitBtn', () => { finish(); toTitle(); });
+tapBtn('quitBtn', () => { overReason = 'QUIT'; finish(); toTitle(); });
 tapBtn('doubleBtn', () => { if (!G || G.doubled) return; rewardAd('double_cash', () => { G.doubled = true; SAVE.cash += G.banked; SAVE.total += G.banked; saveLocal(); cloudSave(); $('stBank').textContent = '$' + fmt(SAVE.cash); $('overScore').textContent = '$' + fmt(G.banked * 2); $('doubleBtn').style.display = 'none'; setState('over'); SND.play('combo', 0.7, 1.2); }, () => setState('over')); });
 tapBtn('againBtn', startRun);
 tapBtn('shareBtn', shareChallenge);
