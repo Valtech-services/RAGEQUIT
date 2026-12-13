@@ -259,6 +259,7 @@ button { font-family: var(--font); color: inherit; }
 .mate .nm { display: block; font-size: 14px; font-weight: 900; letter-spacing: .5px; }
 .mate .ds { display: block; margin-top: 2px; font-size: 11px; font-weight: 700; line-height: 1.3; color: #c3cad8; }
 .mate .pr { font-size: 12px; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 6px 9px; border-radius: 2px; background: linear-gradient(90deg, #3f9b3f, #72cc72); }
+.mate .nm em.own { font-style: normal; margin-left: 4px; padding: 1px 5px; border-radius: 2px; font-size: 11px; background: var(--cash); color: var(--ink); }
 .mate .chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .mate .chips i { font-style: normal; font-size: 9.5px; font-weight: 900; letter-spacing: .4px; padding: 2px 5px; border-radius: 2px; background: rgba(255,255,255,.12); color: #fff; white-space: nowrap; }
 .mate.own .pr { background: none; color: var(--cash); padding: 6px 0; }
@@ -382,7 +383,7 @@ button { font-family: var(--font); color: inherit; }
   <div class="phead"><h2>Invest</h2></div>
   <div class="psub"><span id="investIncome">+$0 PER RUN</span><span id="investCashTxt">$0</span></div>
   <div class="pbody">
-    <div class="note" style="text-align:left;margin-bottom:6px">Every property pays you after each run.</div>
+    <div class="note" style="text-align:left;margin-bottom:6px">Every property pays you after each run. Full pay from 2:00 on the run.</div>
     <div id="investList"></div>
     <div id="investMsg" class="crewMsgLike"></div>
     <button class="row" id="investBack">BACK</button>
@@ -475,16 +476,16 @@ const rnd = Math.random;
    Stats are on the game's own scale (1 = best in the game). Each car can be upgraded
    from its base to its own 100 %: a maxed pickup still is not as fast as a maxed hypercoupe. */
 const CARS = [
-  { id: 'van', model: 'rally_van_cafune', name: 'City Van', price: 0, base: { s: 0.42, a: 0.58, h: 0.42 }, max: { s: 0.58, a: 0.76, h: 0.56 } },
-  { id: 'hatch', model: 'street_hatchback_brigadeiro', name: 'Corner Hatch', price: 7500, base: { s: 0.47, a: 0.36, h: 0.62 }, max: { s: 0.64, a: 0.5, h: 0.82 } },
-  { id: 'sedan', model: 'rally_sedan_quindim', name: 'Getaway Sedan', price: 15000, base: { s: 0.52, a: 0.5, h: 0.54 }, max: { s: 0.7, a: 0.66, h: 0.7 } },
-  { id: 'pickup', model: 'rally_pickup_ticao', name: 'Pickup', price: 27500, base: { s: 0.55, a: 0.72, h: 0.46 }, max: { s: 0.7, a: 0.9, h: 0.6 } },
-  { id: 'suv', model: 'rally_suv_borrasca', name: 'Trail 4x4', price: 42500, base: { s: 0.56, a: 0.8, h: 0.5 }, max: { s: 0.72, a: 0.96, h: 0.66 } },
-  { id: 'turbo', model: 'rally_hatchback_corisco', name: 'Turbo Hatch', price: 60000, base: { s: 0.62, a: 0.42, h: 0.8 }, max: { s: 0.8, a: 0.58, h: 1 } },
-  { id: 'coupe', model: 'rally_coupe_lampiao', name: 'Muscle Coupe', price: 85000, base: { s: 0.72, a: 0.46, h: 0.6 }, max: { s: 0.9, a: 0.6, h: 0.78 } },
-  { id: 'armored', model: 'rally_van_lestada', name: 'Armored Van', price: 115000, base: { s: 0.6, a: 0.9, h: 0.46 }, max: { s: 0.76, a: 1, h: 0.62 } },
-  { id: 'super', model: 'rally_sedan_minuano', name: 'Super Sedan', price: 155000, base: { s: 0.74, a: 0.62, h: 0.74 }, max: { s: 0.92, a: 0.8, h: 0.9 } },
-  { id: 'hyper', model: 'rally_coupe_redemoinho', name: 'Hypercoupe', price: 210000, base: { s: 0.8, a: 0.42, h: 0.74 }, max: { s: 1, a: 0.56, h: 0.92 } },
+  { id: 'van', model: 'rally_van_cafune', name: 'City Van', price: 0, trunk: 20000, base: { s: 0.42, a: 0.58, h: 0.42 }, max: { s: 0.58, a: 0.76, h: 0.56 } },
+  { id: 'hatch', model: 'street_hatchback_brigadeiro', name: 'Corner Hatch', price: 7500, trunk: 8000, base: { s: 0.47, a: 0.36, h: 0.62 }, max: { s: 0.64, a: 0.5, h: 0.82 } },
+  { id: 'sedan', model: 'rally_sedan_quindim', name: 'Getaway Sedan', price: 15000, trunk: 15000, base: { s: 0.52, a: 0.5, h: 0.54 }, max: { s: 0.7, a: 0.66, h: 0.7 } },
+  { id: 'pickup', model: 'rally_pickup_ticao', name: 'Pickup', price: 27500, trunk: 40000, base: { s: 0.55, a: 0.72, h: 0.46 }, max: { s: 0.7, a: 0.9, h: 0.6 } },
+  { id: 'suv', model: 'rally_suv_borrasca', name: 'Trail 4x4', price: 42500, trunk: 30000, base: { s: 0.56, a: 0.8, h: 0.5 }, max: { s: 0.72, a: 0.96, h: 0.66 } },
+  { id: 'turbo', model: 'rally_hatchback_corisco', name: 'Turbo Hatch', price: 60000, trunk: 10000, base: { s: 0.62, a: 0.42, h: 0.8 }, max: { s: 0.8, a: 0.58, h: 1 } },
+  { id: 'coupe', model: 'rally_coupe_lampiao', name: 'Muscle Coupe', price: 85000, trunk: 12000, base: { s: 0.72, a: 0.46, h: 0.6 }, max: { s: 0.9, a: 0.6, h: 0.78 } },
+  { id: 'armored', model: 'rally_van_lestada', name: 'Armored Van', price: 115000, trunk: 100000, base: { s: 0.6, a: 0.9, h: 0.46 }, max: { s: 0.76, a: 1, h: 0.62 } },
+  { id: 'super', model: 'rally_sedan_minuano', name: 'Super Sedan', price: 155000, trunk: 25000, base: { s: 0.74, a: 0.62, h: 0.74 }, max: { s: 0.92, a: 0.8, h: 0.9 } },
+  { id: 'hyper', model: 'rally_coupe_redemoinho', name: 'Hypercoupe', price: 210000, trunk: 10000, base: { s: 0.8, a: 0.42, h: 0.74 }, max: { s: 1, a: 0.56, h: 0.92 } },
 ];
 const STAT_KEYS = ['s', 'a', 'h'], STAT_NAME = { s: 'ENGINE', a: 'ARMOR', h: 'HANDLING' }, STAT_BAR = { s: 'SPEED', a: 'ARMOR', h: 'HANDLING' };
 const UP_MAX = 5, UP_COST = [1, 1.7, 2.6, 3.8, 5.2], UP_TIME = [45, 120, 360, 900, 1800]; // research time in seconds per level
@@ -501,14 +502,14 @@ const TGT = {
   apart: { name: 'APARTMENT', loot: 3500, time: 8, stars: 1, col: '#d9506a', icon: 'flat', need: 'locksmith' },
   villa: { name: 'VILLA', loot: 5000, time: 9, stars: 1, col: '#16a6b6', icon: 'house', need: 'locksmith' },
   jewel: { name: 'JEWELRY', loot: 7500, time: 9, stars: 2, col: '#8a4dd6', icon: 'gem', need: 'donnie' },
-  bank: { name: 'BANK', loot: 14000, time: 10, stars: 3, col: '#d9a520', icon: 'cash', need: 'driller' },
+  bank: { name: 'BANK', loot: 20000, time: 10, stars: 4, col: '#d9a520', icon: 'cash', need: 'driller' },
   post: { name: 'POST OFFICE', loot: 10000, time: 11, stars: 2, col: '#2a62d0', icon: 'mail', need: 'postman' },
-  grand: { name: 'NATIONAL BANK', loot: 45000, time: 18, stars: 4, col: '#f2c14e', icon: 'cash', need: 'brain' },
+  grand: { name: 'NATIONAL BANK', loot: 100000, time: 20, stars: 5, col: '#f2c14e', icon: 'cash', need: 'brain' },
 };
 // crew: hired once. Openers unlock targets; helpers are powers used during a run, free, with a cooldown.
 const CREW = [
   { id: 'lookout', kind: 'helper', name: 'The Lookout', price: 1500, col: '#3a7bea', desc: 'An arrow points to the nearest open target.' },
-  { id: 'barricade', kind: 'helper', name: 'The Barricader', price: 12500, cd: 60, lasts: 25, col: '#d96a12', desc: 'A ring of barricades around your car: the cops crash into them while you work.' },
+  { id: 'barricade', kind: 'helper', name: 'The Barricader', price: 12500, cd: 60, lasts: 25, col: '#d96a12', desc: 'A solid ring of barricades around your car: no cop gets through while it stands.' },
   { id: 'mechanic', kind: 'helper', name: 'The Mechanic', price: 17500, cd: 80, col: '#3f9b3f', desc: 'Full repair, wherever you are.' },
   { id: 'hacker', kind: 'helper', name: 'The Hacker', price: 32500, cd: 90, lasts: 20, col: '#6a2fd6', desc: 'Jams the police radio: no chase at all while the timer runs.' },
   { id: 'locksmith', kind: 'opener', name: 'The Locksmith', price: 7500, col: '#e07b39', desc: 'Opens houses, apartments and villas.' },
@@ -517,7 +518,7 @@ const CREW = [
   { id: 'driller', kind: 'opener', name: 'The Driller', price: 60000, col: '#d9a520', desc: 'Drills the bank vaults: opens the banks.' },
   { id: 'brain', kind: 'opener', name: 'The Brain', price: 150000, use: 12500, col: '#f2c14e', desc: 'Plans the National Bank job. His fee is paid before each run you want it open.' },
 ];
-// investments: bought once, each pays a share of its price after every run that counts
+// investments: each copy pays a share of its base price after every run
 const INVEST = [
   { id: 'studio', name: 'Studio Apartment', price: 25000, rate: 0.01, col: '#d9506a', icon: 'flat' },
   { id: 'foodtruck', name: 'Food Truck', price: 45000, rate: 0.012, col: '#ff8a1f', icon: 'truck' },
@@ -531,7 +532,7 @@ const INVEST = [
 const CALM_START = 25, JAM_TIME = 20;
 
 /* ================= SAVE (local + site bridge) ================= */
-const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0 }, rec: {}, up: {}, res: null, crew: [], inv: [], adDay: { d: '', n: 0 }, brainOn: false };
+const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0 }, rec: {}, up: {}, res: null, crew: [], inv: {}, adDay: { d: '', n: 0 }, brainOn: false };
 try {
   const s = JSON.parse(store('save3') || 'null');
   if (s) Object.assign(SAVE, s);
@@ -546,8 +547,10 @@ function sanitize() {
   if (!SAVE.up || typeof SAVE.up !== 'object') SAVE.up = {};
   if (!Array.isArray(SAVE.crew)) SAVE.crew = [];
   SAVE.crew = SAVE.crew.map((id) => (id === 'backdoor' ? 'postman' : id)).filter((id) => CREW.some((c) => c.id === id));
-  if (!Array.isArray(SAVE.inv)) SAVE.inv = [];
-  SAVE.inv = SAVE.inv.filter((id) => INVEST.some((c) => c.id === id));
+  // investments: how many of each property you own (older saves kept a list of ids)
+  if (Array.isArray(SAVE.inv)) { const m = {}; SAVE.inv.forEach((id) => { m[id] = (m[id] || 0) + 1; }); SAVE.inv = m; }
+  if (!SAVE.inv || typeof SAVE.inv !== 'object') SAVE.inv = {};
+  Object.keys(SAVE.inv).forEach((id) => { const n = SAVE.inv[id] | 0; if (!INVEST.some((c) => c.id === id) || n <= 0) delete SAVE.inv[id]; else SAVE.inv[id] = n; });
   if (!Array.isArray(SAVE.owned)) SAVE.owned = [];
   SAVE.owned = SAVE.owned.filter((id) => CARS.some((c) => c.id === id));
   if (SAVE.owned.indexOf('van') < 0) SAVE.owned.unshift('van');
@@ -571,7 +574,13 @@ function adoptState(st, progress) {
   saveLocal(); refreshTitle(); if (state === 'title' || state === 'garage') applyPlayerCar();
 }
 const hasCrew = (id) => SAVE.crew.indexOf(id) >= 0;
-function investIncome() { return SAVE.inv.reduce((t, id) => { const v = INVEST.find((q) => q.id === id); return t + (v ? Math.round(v.price * v.rate) : 0); }, 0); }
+// every copy of a property pays the same (a studio rents for the same); each extra copy costs 15 % more
+const INVEST_STEP = 1.15, INVEST_FULL = 120; // full income from 2:00 on the run, less for a shorter run
+function invCount(id) { return SAVE.inv[id] | 0; }
+function invPer(v) { return Math.round(v.price * v.rate); }
+function invPrice(v) { return Math.round(v.price * Math.pow(INVEST_STEP, invCount(v.id)) / 250) * 250; }
+function investIncome() { return INVEST.reduce((t, v) => t + invPer(v) * invCount(v.id), 0); }
+function invOwned() { return INVEST.reduce((t, v) => t + invCount(v.id), 0); }
 // cars are bought in order: each one needs the one before it in the garage
 function carBuyable(c) { const i = CARS.indexOf(c); return i <= 0 || SAVE.owned.indexOf(CARS[i - 1].id) >= 0; }
 function upLevel(id, k) { const u = SAVE.up[id]; return u ? (u[k] | 0) : 0; }
@@ -1329,14 +1338,16 @@ function updateTargets(dt, t) {
   if (!G.robTgt && near && best < 3.1 && Math.abs(player.speed) < 14) { startRob(near); player.speed *= 0.2; player.vx *= 0.2; player.vz *= 0.2; }
   const tg = G.robTgt; if (!tg) return;
   if (Math.hypot(tg.x - player.x, tg.z - player.z) > 4) { knockedOff(); return; } // pushed off the marker
-  const T = TGT[tg.type];
+  const T = TGT[tg.type], cap = robCap(tg);
   G.robT += dt;
-  const k = Math.min(1, G.robT / T.time), due = Math.floor(T.loot * k);
+  const k = Math.min(1, G.robT / T.time), due = Math.min(cap, Math.floor(T.loot * k));
   if (due > G.robGot) { G.cash += due - G.robGot; G.robGot = due; }
   tg.fill.scale.setScalar(Math.max(0.001, k));
   if (rnd() < 0.35) emit(tg.x, 0.6, tg.z, 1, rnd() < 0.5 ? '#72cc72' : T.col, { speed: 2, up: 3, life: 0.5, size: 0.6 });
-  if (k >= 1) finishRob(tg);
+  if (k >= 1 || G.robGot >= cap) finishRob(tg);
 }
+// what this car can carry away from this job (the trunk limits the big ones)
+function robCap(t) { return Math.min(TGT[t.type].loot, carDef(player.def.id).trunk); }
 // a car rammed you on the job: you keep what was counted, the job is over
 function knockedOff() { if (!G.robTgt) return; banner('KNOCKED OFF THE JOB', 'You keep $' + fmt(G.robGot), '#ff6a5a', true); vibrate(40); leaveTarget(); }
 function startRob(t) {
@@ -1361,9 +1372,10 @@ function leaveTarget() {
 }
 function finishRob(t) {
   const T = TGT[t.type];
+  const got = G.robGot, full = got >= T.loot;
   G.robTgt = null; t.cool = TGT_COOL; t.fill.scale.setScalar(0.001); G.st.heists++; G.st.full++; G.robT = 0; G.robGot = 0;
   if (t.type === 'grand') { G.st.grand++; G.brain = false; }
-  banner('+$' + fmt(T.loot), T.name.charAt(0) + T.name.slice(1).toLowerCase() + ' cleaned out', '#72cc72');
+  banner('+$' + fmt(got), full ? T.name.charAt(0) + T.name.slice(1).toLowerCase() + ' cleaned out' : 'Trunk full', '#72cc72');
   emit(t.x, 1.2, t.z, 26, '#72cc72', { speed: 7, up: 8, life: 0.8, size: 0.8 });
   SND.play('combo', 0.7, 1.1); SND.play('power', 0.5, 1.3); vibrate(40);
   if (!G.policeOn) sendPolice(T.stars + 1, T.name + ' ALARM'); // the quiet first job: the alarm rings now
@@ -2408,7 +2420,7 @@ function castSpell(id) {
   G.cd[id] = m.cd; G.st.powers++;
   if (id === 'barricade') {
     BARR.length = 0;
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + player.h; BARR.push({ x: player.x + Math.sin(a) * 6.5, z: player.z + Math.cos(a) * 6.5, h: a, hp: 70, t: 25 }); }
+    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + player.h; BARR.push({ x: player.x + Math.sin(a) * 6.5, z: player.z + Math.cos(a) * 6.5, h: a, t: 25 }); }
     banner('BARRICADES UP', 'They hold the cops back', '#ffb03f', true); SND.play('shield', 0.7, 1);
   } else if (id === 'hacker') {
     // 20 s of radio silence: every unit pulls over and waits, nobody hunts you, the wanted level stops climbing
@@ -2420,25 +2432,29 @@ function castSpell(id) {
   }
   emit(player.x, 1.5, player.z, 14, m.col, { speed: 6, up: 6, life: 0.6 }); vibrate(30);
 }
-function barricaded() { return BARR.some((b) => b.hp > 0 && Math.hypot(b.x - player.x, b.z - player.z) < 7.5); }
-// barricades: the cops bounce off and wear them down; the player drives through his own
+function barricaded() { return BARR.some((b) => Math.hypot(b.x - player.x, b.z - player.z) < 7.5); }
+// barricades: a solid wall for the cops (even the tank stops) until they fold up; the player drives through his own
 function updateBarricades(dt) {
   if (!barrIM) return;
   let n = 0;
   for (let i = BARR.length - 1; i >= 0; i--) {
     const b = BARR[i]; b.t -= dt;
-    if (b.hp > 0) for (let k = 0; k < G.cops.length; k++) {
-      const c = G.cops[k]; if (!c.alive || c.kind === 'tank') continue;
-      const dx = c.x - b.x, dz = c.z - b.z, d = Math.hypot(dx, dz), min = c.r + 1.3;
-      if (d < min && d > 0.01) {
-        const nx = dx / d, nz = dz / d, v = Math.abs(c.vx * nx + c.vz * nz);
-        c.x = b.x + nx * min; c.z = b.z + nz * min; c.vx = nx * 3; c.vz = nz * 3; c.speed *= 0.2;
-        b.hp -= 6 + v * 2.2;
-        if (b.hp <= 0) { emit(b.x, 1, b.z, 14, '#ff7a1f', { speed: 6, up: 5, life: 0.6, size: 0.7 }); SND.play('impact', 0.5, 1.3); }
+    // each section is a 3.4 m board: push every unit out of it along the board's normal
+    const ux = Math.cos(b.h), uz = -Math.sin(b.h);
+    for (let k = 0; k < G.cops.length; k++) {
+      const c = G.cops[k]; if (!c.alive) continue;
+      const dx = c.x - b.x, dz = c.z - b.z, along = clamp(dx * ux + dz * uz, -1.7, 1.7), px = b.x + ux * along, pz = b.z + uz * along;
+      const ex = c.x - px, ez = c.z - pz, d = Math.hypot(ex, ez), min = c.r + 0.35;
+      if (d < min) {
+        const nx = d > 0.01 ? ex / d : Math.sin(b.h), nz = d > 0.01 ? ez / d : Math.cos(b.h), v = c.vx * nx + c.vz * nz;
+        c.x = px + nx * min; c.z = pz + nz * min;
+        if (v < 0) { c.vx -= v * nx * 1.4; c.vz -= v * nz * 1.4; }
+        c.speed *= 0.3;
+        if (-v > 8 && rnd() < 0.5) { emit(px, 1, pz, 5, '#ff7a1f', { speed: 4, up: 3, life: 0.4, size: 0.5 }); SND.play('impact', 0.3, 1.4); }
       }
     }
-    if (b.hp <= 0 || b.t <= 0) { if (b.t <= 0 && b.hp > 0) emit(b.x, 0.8, b.z, 4, '#d5dae6', { speed: 2, up: 2, life: 0.4 }); BARR.splice(i, 1); continue; }
-    _q.setFromAxisAngle(UP, b.h); barrIM.setMatrixAt(n++, _m.compose(_p.set(b.x, carY(b.x, b.z), b.z), _q, _s.set(1, 1, 1)));
+    if (b.t <= 0) { emit(b.x, 0.8, b.z, 4, '#d5dae6', { speed: 2, up: 2, life: 0.4 }); BARR.splice(i, 1); continue; }
+    _q.setFromAxisAngle(UP, b.h); barrIM.setMatrixAt(n++, _m.compose(_p.set(b.x, carY(b.x, b.z), b.z), _q, _s.set(1.06, 1, 1)));
   }
   barrIM.count = n; barrIM.instanceMatrix.needsUpdate = true;
 }
@@ -2739,7 +2755,8 @@ function updateHud() {
     const T = TGT[G.robTgt.type];
     $('robName').textContent = T.name;
     $('robFill').style.transform = 'scaleX(' + clamp(G.robT / T.time, 0, 1) + ')';
-    $('robHint').textContent = '$' + fmt(G.robGot) + ' of $' + fmt(T.loot);
+    const cap = robCap(G.robTgt);
+    $('robHint').textContent = '$' + fmt(G.robGot) + ' of $' + fmt(cap) + (cap < T.loot ? ' (trunk)' : '');
     $('robLeave').textContent = TOUCH ? 'push the stick to leave' : 'hold an arrow to leave';
   }
   const cb = $('calmBox'), calm = !G.policeOn, jam = G.jamT > 0;
@@ -2776,7 +2793,7 @@ function refreshTitle() {
   $('bankTxt').textContent = '$' + fmt(SAVE.cash);
   $('garageSub').textContent = SAVE.owned.length + ' / ' + CARS.length + ' CARS' + (SAVE.res ? ' · R&D' : '');
   $('crewSub').textContent = SAVE.crew.length + ' / ' + CREW.length + ' HIRED';
-  $('investSub').textContent = SAVE.inv.length ? '+$' + fmt(investIncome()) + ' / RUN' : SAVE.inv.length + ' / ' + INVEST.length;
+  $('investSub').textContent = invOwned() ? '+$' + fmt(investIncome()) + ' / RUN' : 'MAKE IT GROW';
   const brain = CREW.find((c) => c.id === 'brain'), br = $('brainRow');
   br.classList.toggle('on', hasCrew('brain'));
   br.classList.toggle('armed', !!SAVE.brainOn);
@@ -2899,7 +2916,8 @@ function finish() {
   const prevCash = SAVE.best.cash || 0, prevTime = SAVE.best.time || 0, isBest = cash > prevCash;
   SAVE.best.cash = Math.max(prevCash, cash); SAVE.best.time = Math.max(prevTime, time);
   // investments pay after every real run (not for a quit in the first seconds); not part of the run's score
-  const income = overReason !== 'QUIT' ? investIncome() : 0; // paid after every run that ends wasted or busted
+  // paid after every run that ends wasted or busted, in full from 2:00 on the run
+  const income = overReason !== 'QUIT' ? Math.round(investIncome() * Math.min(1, time / INVEST_FULL)) : 0;
   SAVE.cash += cash + income; SAVE.total += cash + income; saveLocal(); cloudSave();
   G.banked = cash;
   SND.play('over', 0.7); SND.set(SND.siren, 0); SND.set(SND.engine, 0); SND.set(SND.skid, 0);
@@ -2919,7 +2937,7 @@ function finish() {
     ['NEAR MISSES', S.near, 'near', S.near],
     ['TOP SPEED', Math.round(S.top * 2.237) + ' mph', 'top', Math.round(S.top * 2.237)],
     ['BEST DRIFT', S.drift.toFixed(1) + ' s', 'drift', Math.round(S.drift * 10) / 10],
-    ['INVESTMENTS', SAVE.inv.length ? (income ? '+$' + fmt(income) : '-') : '-'],
+    ['INVESTMENTS', invOwned() ? '+$' + fmt(income) + (time < INVEST_FULL ? ' (' + Math.round(time / INVEST_FULL * 100) + '%)' : '') : '-'],
     ['IN THE BANK', '$' + fmt(SAVE.cash), 'bank'],
   ];
   $('statList').innerHTML = rows.map((r, i) => {
@@ -2998,22 +3016,23 @@ function hire(id) {
   SND.play('combo', 0.6, 1.2); renderCrew(); refreshTitle();
 }
 
-/* ---------- investments: bought once, they pay after every run ---------- */
+/* ---------- investments: buy as many as you like, each pays after every run ---------- */
 function openInvest() { $('investMsg').textContent = ''; renderInvest(); setState('invest'); }
 function renderInvest() {
   $('investCashTxt').textContent = '$' + fmt(SAVE.cash);
   $('investIncome').textContent = '+$' + fmt(investIncome()) + ' PER RUN';
   $('investList').innerHTML = INVEST.map((v) => {
-    const own = SAVE.inv.indexOf(v.id) >= 0, poor = !own && SAVE.cash < v.price, per = Math.round(v.price * v.rate);
-    return '<button class="mate' + (own ? ' own' : '') + (poor ? ' poor' : '') + '" data-id="' + v.id + '" style="--mc:' + v.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + INVEST_ICON[v.icon] + '</svg></span><span><span class="nm">' + v.name + '</span><span class="ds">+$' + fmt(per) + ' per run</span></span><span class="pr">' + (own ? 'OWNED' : '$' + fmt(v.price)) + '</span></button>';
+    const n = invCount(v.id), price = invPrice(v), poor = SAVE.cash < price;
+    return '<button class="mate' + (poor ? ' poor' : '') + '" data-id="' + v.id + '" style="--mc:' + v.col + '"><span class="ic"><svg viewBox="0 0 24 24">' + INVEST_ICON[v.icon] + '</svg></span><span><span class="nm">' + v.name + (n ? ' <em class="own">x' + n + '</em>' : '') + '</span><span class="ds">+$' + fmt(invPer(v)) + ' per run' + (n > 1 ? ' each \u00b7 now +$' + fmt(invPer(v) * n) : '') + '</span></span><span class="pr">$' + fmt(price) + '</span></button>';
   }).join('');
   Array.prototype.forEach.call($('investList').children, (el) => el.addEventListener('click', (e) => { e.stopPropagation(); buyInvest(el.dataset.id); }));
 }
 function buyInvest(id) {
-  const v = INVEST.find((q) => q.id === id); if (!v || SAVE.inv.indexOf(id) >= 0) return;
-  if (SAVE.cash < v.price) { $('investMsg').textContent = '$' + fmt(v.price - SAVE.cash) + ' more to buy the ' + v.name; SND.play('tick', 0.4, 0.6); return; }
-  SAVE.cash -= v.price; SAVE.inv.push(id); saveLocal(); cloudSave();
-  $('investMsg').textContent = v.name + ' bought: +$' + fmt(Math.round(v.price * v.rate)) + ' every run';
+  const v = INVEST.find((q) => q.id === id); if (!v) return;
+  const price = invPrice(v);
+  if (SAVE.cash < price) { $('investMsg').textContent = '$' + fmt(price - SAVE.cash) + ' more for the next ' + v.name; SND.play('tick', 0.4, 0.6); return; }
+  SAVE.cash -= price; SAVE.inv[id] = invCount(id) + 1; saveLocal(); cloudSave();
+  $('investMsg').textContent = v.name + ' x' + SAVE.inv[id] + ': +$' + fmt(invPer(v)) + ' more every run';
   SND.play('combo', 0.6, 1.2); renderInvest(); refreshTitle();
 }
 
@@ -3057,7 +3076,8 @@ function renderGarage() {
   const c = carDef(garageSel), own = SAVE.owned.indexOf(c.id) >= 0, st = carStats(c.id);
   // bars on the game scale: filled = now, light part = this car's own 100 %
   const bar = (k) => '<div class="bar"><span>' + STAT_BAR[k] + '</span><i><em style="width:' + Math.round(c.max[k] * 100) + '%"></em><b style="width:' + Math.round(st[k] * 100) + '%"></b></i><s>' + Math.round((st[k] - c.base[k]) / (c.max[k] - c.base[k]) * 100) + '%</s></div>';
-  $('carInfo').innerHTML = '<div style="font-size:15px;font-weight:900">' + c.name + '</div>' + STAT_KEYS.map(bar).join('');
+  $('carInfo').innerHTML = '<div style="font-size:15px;font-weight:900">' + c.name + '</div>' + STAT_KEYS.map(bar).join('') +
+    '<div class="bar"><span>TRUNK</span><i><b style="width:' + Math.round(c.trunk / 1000) + '%;background:linear-gradient(90deg,#3f9b3f,#72cc72)"></b></i><s>$' + fmt(c.trunk / 1000) + 'k</s></div>';
   $('upgrades').innerHTML = own ? STAT_KEYS.map((k) => {
     const lv = upLevel(c.id, k), busy = SAVE.res && SAVE.res.car === c.id && SAVE.res.stat === k, max = lv >= UP_MAX;
     let pips = ''; for (let i = 0; i < UP_MAX; i++) pips += '<i' + (i < lv ? ' class="on"' : '') + '></i>';
