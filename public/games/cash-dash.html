@@ -490,7 +490,9 @@ const CARS = [
 const STAT_KEYS = ['s', 'a', 'h'], STAT_NAME = { s: 'ENGINE', a: 'ARMOR', h: 'HANDLING' }, STAT_BAR = { s: 'SPEED', a: 'ARMOR', h: 'HANDLING' };
 const UP_MAX = 5, UP_COST = [1, 1.7, 2.6, 3.8, 5.2], UP_TIME = [45, 120, 360, 900, 1800]; // research time in seconds per level
 const AD_CUT = 600, AD_DAY = 8; // a research ad removes 10 min, 8 a day
-const STAR_EVERY_S = 40; // one more star every 40 s once the police are on you
+const STAR_EVERY_S = 30; // one more star every 30 s once the police are on you
+// at 5 stars: every 30 s the army sends one more tank and one more chopper (each chopper marks its own red strike zone)
+const SURGE_EVERY = 30, SURGE_TANKS = 6, SURGE_HELIS = 5;
 const MODE = { hp: 800, starEvery: STAR_EVERY_S, unitMul: 1 };
 
 /* ================= TARGETS AND CREW =================
@@ -529,7 +531,7 @@ const INVEST = [
   { id: 'penthouse', name: 'Penthouse', price: 650000, rate: 0.012, col: '#d9a520', icon: 'flat' },
   { id: 'company', name: 'Tech Company', price: 1000000, rate: 0.02, col: '#3a7bea', icon: 'chip' },
 ];
-const CALM_START = 25, JAM_TIME = 20;
+const CALM_START = 15, JAM_TIME = 20;
 
 /* ================= SAVE (local + site bridge) ================= */
 const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0 }, rec: {}, up: {}, res: null, crew: [], inv: {}, adDay: { d: '', n: 0 }, brainOn: false };
@@ -2166,7 +2168,8 @@ function wanted(stars, extra) {
   const W = stars <= 1 ? { cop: 3 } : stars === 2 ? { cop: 5 } : stars === 3 ? { cop: 4, swat: 2 } : stars === 4 ? { cop: 3, swat: 2, fbi: 3 } : { cop: 2, swat: 2, fbi: 2, army: 3, tank: 1 };
   if (extra > 0) { W.cop = (W.cop || 0) + extra; if (stars >= 5) W.army += Math.floor(extra / 2); }
   Object.keys(W).forEach((k) => { W[k] = Math.round(W[k] * G.M.unitMul); });
-  if (W.tank) W.tank = Math.min(2, W.tank);
+  if (stars >= 5) W.tank = (W.tank || 1) + Math.min(SURGE_TANKS, G.surge || 0);
+  if (W.tank) W.tank = Math.min(stars >= 5 ? 1 + SURGE_TANKS : 2, W.tank);
   return W;
 }
 function spawnUnit(kind, s) {
@@ -2273,9 +2276,14 @@ function spawnLogic(dt) {
   if (!G.policeOn) return;
   if (G.stars >= 3 && !G.heli) { G.heli = makeHeli(false); G.heli.x = player.x - 60; G.heli.z = player.z - 60; }
   if (G.stars >= 5 && !G.aheli) { G.aheli = makeHeli(true); G.aheli.x = player.x + 70; G.aheli.z = player.z - 50; }
+  while (G.stars >= 5 && G.xheli.length < Math.min(SURGE_HELIS, G.surge)) { // surge choppers come in from the edge, each on its own spot around you
+    const h = makeHeli(true), k = G.xheli.length, a = k * 2.4 + 0.7, far = 90;
+    h.ox = Math.cos(a) * (14 + k * 3); h.oz = Math.sin(a) * (14 + k * 3); h.x = player.x + Math.cos(a) * far; h.z = player.z + Math.sin(a) * far; h.fire = 2 + k * 0.5;
+    G.xheli.push(h);
+  }
   if (!G.policeOn || G.heat === 'calm' || G.jamT > 0) return; // nobody looking yet, lost them, or radio jammed: no reinforcements
   if (G.alarmT > 0) { G.alarmT -= dt; if (G.alarmT <= 0) G.alarm = 0; }
-  const W = wanted(G.stars, (G.alarm || 0) + (G.stars >= 5 ? Math.floor(G.starClock / 45) : 0));
+  const W = wanted(G.stars, G.alarm || 0);
   G.spawnT -= dt;
   if (G.spawnT <= 0) { // every wrecked unit is replaced until the wanted level quota is met again
     G.spawnT = Math.max(0.5, 1.8 - G.stars * 0.25);
@@ -2330,6 +2338,10 @@ function updateHeli(hl, dt, ox, oz) {
 }
 // army chopper fires rockets at where you are going
 const STRIKES = [];
+function heliFire(H, dt) {
+  H.fire -= dt;
+  if (H.fire <= 0 && G.heat === 'chase') { H.fire = Math.max(2.2, 4 - G.starClock / 40) + rnd() * 0.6; const lead = 1.1; STRIKES.push({ x: player.x + player.vx * lead + (rnd() - 0.5) * 6, z: player.z + player.vz * lead + (rnd() - 0.5) * 6, t: 1.4, sx: H.x, sz: H.z, ring: null }); }
+}
 function strikeFX(s) {
   emit(s.x, 1, s.z, 26, '#ff9a3c', { speed: 12, up: 9, life: 0.7, size: 1.4 });
   emit(s.x, 1.5, s.z, 10, '#ffe7a0', { speed: 6, up: 6, life: 0.4, size: 1.8 });
@@ -2351,7 +2363,7 @@ function canBeSeen() {
     if (d < (c.block ? 40 : 58) && lineClear(c.x, c.z, player.x, player.z)) return true;
   }
   const eye = 22 + G.stars * 1.5;
-  for (const hl of [G.heli, G.aheli]) if (hl && Math.hypot(hl.x - player.x, hl.z - player.z) < eye) return true;
+  for (const hl of [G.heli, G.aheli].concat(G.xheli)) if (hl && Math.hypot(hl.x - player.x, hl.z - player.z) < eye) return true;
   return false;
 }
 // wanted level only goes up; the first star wakes the police up
@@ -2520,7 +2532,7 @@ function autopilot() { // title screen driver: follows the roads and turns at ra
 function update(dt) {
   G.time += dt; CLOCK += dt;
   const def = player.def, st = stats(def), att = G.attract;
-  // wanted level: 20 quiet seconds to case a target, then one more star every 40 s while they hunt you
+  // wanted level: 15 quiet seconds to case a target, then one more star every 30 s while they hunt you
   if (!att) {
     if (!G.policeOn) {
       G.calmStart -= dt;
@@ -2535,6 +2547,15 @@ function update(dt) {
     } else if (G.heat !== 'calm') {
       G.starClock += dt;
       if (G.starClock >= STAR_EVERY_S) { G.starClock = 0; raiseStars(G.stars + 1); }
+      if (G.stars >= 5 && G.surge < Math.max(SURGE_TANKS, SURGE_HELIS)) {
+        G.surgeT += dt;
+        if (G.surgeT >= SURGE_EVERY) {
+          G.surgeT = 0; G.surge++;
+          const t = G.surge <= SURGE_TANKS, h = G.surge <= SURGE_HELIS;
+          banner(t && h ? '+1 TANK  +1 HELI' : t ? '+1 TANK' : '+1 HELI', 'The army sends more', '#ff3b4e', true);
+          SND.play('warp', 0.6, 0.6); vibrate(40); G.spawnT = Math.min(G.spawnT, 0.6);
+        }
+      }
     }
     heatLogic(dt);
   }
@@ -2645,11 +2666,8 @@ function update(dt) {
   updateProps(dt); updateDebris(dt); updateBreakables(dt); updateTargets(dt, CLOCK); if (!att) updateBarricades(dt);
   // helicopters
   if (G.heli) updateHeli(G.heli, dt, -10, -14);
-  if (G.aheli) {
-    const H = G.aheli; updateHeli(H, dt, 16, 10);
-    H.fire -= dt;
-    if (H.fire <= 0 && G.heat === 'chase') { H.fire = Math.max(2.2, 4 - G.starClock / 40); const lead = 1.1; STRIKES.push({ x: player.x + player.vx * lead + (rnd() - 0.5) * 4, z: player.z + player.vz * lead + (rnd() - 0.5) * 4, t: 1.4, sx: H.x, sz: H.z, ring: null }); }
-  }
+  if (G.aheli) { updateHeli(G.aheli, dt, 16, 10); heliFire(G.aheli, dt); }
+  G.xheli.forEach((H) => { updateHeli(H, dt, H.ox, H.oz); heliFire(H, dt); });
   for (let i = STRIKES.length - 1; i >= 0; i--) {
     const s = STRIKES[i];
     if (!s.ring) { s.ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ map: TEX.ring, transparent: true, depthWrite: false, toneMapped: false })); s.ring.position.set(s.x, 0.3, s.z); scene.add(s.ring); }
@@ -2804,7 +2822,7 @@ function refreshTitle() {
 }
 function clearWorld() {
   resetProps();
-  if (G) { G.cops.forEach((c) => dispose(c.tank)); G.spikes.forEach((s) => dispose(s.mesh)); [G.heli, G.aheli].forEach((h) => { if (h) { dispose(h.g); dispose(h.sh); } }); }
+  if (G) { G.cops.forEach((c) => dispose(c.tank)); G.spikes.forEach((s) => dispose(s.mesh)); [G.heli, G.aheli].concat(G.xheli || []).forEach((h) => { if (h) { dispose(h.g); dispose(h.sh); } }); }
   PICKS.forEach((p) => { dispose(p.g); dispose(p.ring); }); PICKS.length = 0;
   STRIKES.forEach((s) => { if (s.ring) { scene.remove(s.ring); s.ring.material.dispose(); } }); STRIKES.length = 0;
   PARTS.forEach((p) => { p.on = false; });
@@ -2816,7 +2834,7 @@ function newGame(attract) {
   const def = player.def;
   G = { M: MODE, attract: !!attract, time: 0, cash: 0, spent: 0, wrecks: 0, stars: attract ? 2 : 0, maxStars: 0, policeOn: !!attract, calmStart: CALM_START, starClock: 0, knowT: 0,
     hp: MODE.hp * (0.7 + def.armor * 0.5), hpMax: 0, nitro: 1, nitroOn: 0, inv: 0, brain: false, cd: {}, jamT: 0,
-    traffic: [], cops: [], spikes: [], spawnT: 0.5, blockT: 6, cashT: 1, pickT: 8, bustT: 0, flat: 0, over: false, heli: null, aheli: null,
+    traffic: [], cops: [], spikes: [], spawnT: 0.5, blockT: 6, cashT: 1, pickT: 8, bustT: 0, flat: 0, over: false, heli: null, aheli: null, xheli: [], surge: 0, surgeT: 0,
     heat: attract ? 'chase' : 'none', seen: false, seeT: 0, unseen: 0, lkx: 0, lkz: 0, calmT: 0, calmMax: 1, inX: false, driftCur: 0,
     st: { red: 0, near: 0, pile: 0, esc: 0, top: 0, drift: 0, dist: 0, smash: 0, heists: 0, full: 0, grand: 0, powers: 0 }, robT: 0, robGot: 0, robTgt: null, nearTgt: null, alarm: 0, alarmT: 0 };
   G.hpMax = G.hp;
@@ -3291,6 +3309,8 @@ if (location.hash.indexOf('cdtest') >= 0) {
     get G() { return G; }, get state() { return state; }, get player() { return player; }, get SAVE() { return SAVE; },
     god(on) { if (G) G.god = !!on; },
     time(s) { if (G) G.time = s; },
+    stars(n) { if (G) raiseStars(n); },
+    surge(n) { if (G) G.surge = n; },
     cash(n) { SAVE.cash += n; SAVE.total += n; saveLocal(); refreshTitle(); },
     end(r) { if (G) { G.god = false; endRun(r || 'BUSTED'); } },
     stick(x, y) { INPUT.jx = x; INPUT.jy = y; },
@@ -3309,7 +3329,7 @@ if (location.hash.indexOf('cdtest') >= 0) {
     info() {
       if (!G) return { state };
       const kinds = {}; G.cops.forEach((c) => { if (c.alive) kinds[c.kind] = (kinds[c.kind] || 0) + 1; });
-      return { police: G.policeOn, calm: +G.calmStart.toFixed(1), rob: G.robTgt ? G.robTgt.type : null, got: G.robGot, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, heat: G.heat, unseen: +G.unseen.toFixed(1), st: G.st, broken: BROKEN.length, debris: DEBRIS.length, state, time: Math.floor(G.time), stars: G.stars, kinds, traffic: G.traffic.length, loose: G.traffic.filter((v) => v.mode === 'loose').length, wrecks: G.wrecks, hp: Math.round(G.hp), hpMax: Math.round(G.hpMax), cash: G.cash, speed: +player.speed.toFixed(1), x: Math.round(player.x), z: Math.round(player.z), heli: !!G.heli, aheli: !!G.aheli, strikes: STRIKES.length, lowq: LOWQ };
+      return { police: G.policeOn, calm: +G.calmStart.toFixed(1), rob: G.robTgt ? G.robTgt.type : null, got: G.robGot, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, heat: G.heat, unseen: +G.unseen.toFixed(1), st: G.st, broken: BROKEN.length, debris: DEBRIS.length, state, time: Math.floor(G.time), stars: G.stars, kinds, traffic: G.traffic.length, loose: G.traffic.filter((v) => v.mode === 'loose').length, wrecks: G.wrecks, hp: Math.round(G.hp), hpMax: Math.round(G.hpMax), cash: G.cash, speed: +player.speed.toFixed(1), x: Math.round(player.x), z: Math.round(player.z), heli: !!G.heli, aheli: !!G.aheli, xheli: G.xheli.length, surge: G.surge, strikes: STRIKES.length, lowq: LOWQ };
     },
   };
 }
