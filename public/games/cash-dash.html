@@ -54,6 +54,20 @@ button { font-family: var(--font); color: inherit; }
 #escWrap { width: 112px; height: 5px; margin: 4px auto 0; border-radius: 3px; background: rgba(0,0,0,.5); overflow: hidden; opacity: 0; transition: opacity .2s; }
 #escWrap.on { opacity: 1; }
 #escFill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--cop), #fff); transform-origin: left; transform: scaleX(0); }
+/* survival clock: personal record just under the chrono */
+#bestRun { margin-top: -1px; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: #dfe5f0; text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; opacity: .9; }
+#bestRun.beat { color: var(--gold); opacity: 1; }
+#bestRun:empty { display: none; }
+/* 5 stars: countdown to the next army reinforcement */
+#surgeWrap { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 3px; opacity: 0; transition: opacity .2s; }
+#surgeWrap.on { opacity: 1; }
+#surgeBar { width: 84px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.55); overflow: hidden; }
+#surgeFill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff3b4e, #ffb03f); transform-origin: left; transform: scaleX(0); }
+#surgeT { font-size: 10px; font-weight: 900; letter-spacing: 1px; color: #ff8a8a; text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; }
+/* arrows at the screen edge for the tanks you cannot see */
+.tankArr { position: absolute; left: 0; top: 0; width: 38px; height: 38px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.tankArr.on { opacity: 1; }
+.tankArr svg { width: 38px; height: 38px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
 #topBtns { position: absolute; top: calc(10px + var(--safe-top)); right: calc(10px + var(--safe-right)); display: flex; gap: 8px; pointer-events: auto; }
 .iconBtn { width: 40px; height: 40px; border-radius: 10px; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer;
   background: var(--row); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18); transition: transform .12s ease; }
@@ -150,6 +164,8 @@ button { font-family: var(--font); color: inherit; }
 .row.green i { color: #e8ffe8; }
 .row.blue { background: linear-gradient(90deg, #1d4fb8, #3a7bea); }
 .row.blue i { color: #dbe6ff; }
+.row.red { background: linear-gradient(90deg, #a5161f, #e8333f); }
+.row.red i { color: #ffe1e1; }
 .row.pulse { animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 .row small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .5px; opacity: .85; margin-top: 2px; }
@@ -179,6 +195,9 @@ button { font-family: var(--font); color: inherit; }
 #overScore { font-family: var(--disp); font-size: 52px; line-height: 1.05; color: #fff; text-shadow: var(--stroke); font-variant-numeric: tabular-nums; }
 #overBest { display: none; font-size: 12px; font-weight: 900; letter-spacing: 2px; color: var(--gold); animation: pulse 0.7s ease-in-out infinite; }
 #overBest.on { display: block; }
+#overRank { margin-top: 3px; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; color: #dfe5f0; font-variant-numeric: tabular-nums; }
+#overRank b { color: var(--gold); }
+#againBtn { margin-top: 6px; justify-content: center; font-size: 20px; padding: 15px 14px; }
 #statList { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 8px 0 6px; }
 .st { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 6px 8px; background: rgba(255,255,255,.07); opacity: 0; transform: translateX(-8px); }
 .ov.on .st { animation: statIn .3s ease-out forwards; }
@@ -302,10 +321,13 @@ button { font-family: var(--font); color: inherit; }
 <div id="hud">
   <div id="scoreBox">
     <div id="score">0:00</div>
+    <div id="bestRun"></div>
     <div id="stars"></div>
     <div id="unitTxt"></div>
     <div id="escWrap"><div id="escFill"></div></div>
+    <div id="surgeWrap"><div id="surgeBar"><div id="surgeFill"></div></div><span id="surgeT">0:30</span></div>
   </div>
+  <div id="tankArrs"></div>
   <div id="topBtns">
     <button class="iconBtn" id="sndBtn" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path id="sndWave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path id="sndOff" d="M17 9l5 6M22 9l-5 6" style="display:none"/></svg></button>
     <button class="iconBtn" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
@@ -344,6 +366,7 @@ button { font-family: var(--font); color: inherit; }
   <div id="titleMenu">
     <div id="chalBox"></div>
     <button class="row go pulse" id="playBtn"><span id="playLbl">PLAY</span><i id="bestCash">BEST $0</i></button>
+    <button class="row red" id="survBtn"><span>SURVIVAL<small>3 stars from the start, no heists</small></span><i id="bestSurv">BEST 0:00</i></button>
     <button class="row" id="brainRow"><span>NATIONAL BANK<small id="brainSub">The Brain opens it for one run</small></span><i id="brainCost">$2,500</i></button>
     <div class="rows2">
       <button class="row" id="crewBtn"><span>CREW<small id="crewSub">0 / 9</small></span></button>
@@ -412,10 +435,11 @@ button { font-family: var(--font); color: inherit; }
       <div id="overSub">cash this run</div>
       <div id="overScore">$0</div>
       <div id="overBest">NEW BEST!</div>
+      <div id="overRank"></div>
     </div>
+    <button class="row go pulse" id="againBtn">REPLAY</button>
     <div id="statList"></div>
     <div id="overChal"></div>
-    <button class="row go pulse" id="againBtn">DRIVE AGAIN</button>
     <button class="row green" id="doubleBtn"><span>CASH x2</span><i>WATCH AN AD</i></button>
     <div class="rows2">
       <button class="row blue" id="shareBtn">CHALLENGE A FRIEND</button>
@@ -493,6 +517,7 @@ const AD_CUT = 600, AD_DAY = 8; // a research ad removes 10 min, 8 a day
 const STAR_EVERY_S = 30; // one more star every 30 s once the police are on you
 // at 5 stars: every 30 s the army sends one more tank and one more chopper (each chopper marks its own red strike zone)
 const SURGE_EVERY = 30, SURGE_TANKS = 6, SURGE_HELIS = 5;
+const SURV_STARS = 3; // SURVIVAL mode: 3 stars from the first second, no heists, only the time counts
 const MODE = { hp: 800, starEvery: STAR_EVERY_S, unitMul: 1 };
 
 /* ================= TARGETS AND CREW =================
@@ -534,7 +559,7 @@ const INVEST = [
 const CALM_START = 15, JAM_TIME = 20;
 
 /* ================= SAVE (local + site bridge) ================= */
-const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0 }, rec: {}, up: {}, res: null, crew: [], inv: {}, adDay: { d: '', n: 0 }, brainOn: false };
+const SAVE = { v: 3, cash: 0, total: 0, owned: ['van'], sel: 'van', best: { cash: 0, time: 0, surv: 0 }, rec: {}, up: {}, res: null, crew: [], inv: {}, adDay: { d: '', n: 0 }, brainOn: false };
 try {
   const s = JSON.parse(store('save3') || 'null');
   if (s) Object.assign(SAVE, s);
@@ -544,7 +569,8 @@ try {
   }
 } catch (e) {}
 function sanitize() {
-  if (!SAVE.best || typeof SAVE.best !== 'object') SAVE.best = { cash: 0, time: 0 };
+  if (!SAVE.best || typeof SAVE.best !== 'object') SAVE.best = { cash: 0, time: 0, surv: 0 };
+  SAVE.best.surv = SAVE.best.surv | 0;
   if (!SAVE.rec || typeof SAVE.rec !== 'object') SAVE.rec = {};
   if (!SAVE.up || typeof SAVE.up !== 'object') SAVE.up = {};
   if (!Array.isArray(SAVE.crew)) SAVE.crew = [];
@@ -1313,9 +1339,10 @@ function buildTargets() {
 }
 // the label (open, locked or alarm) only changes when the state changes
 function setTgtLook(t) {
-  const mode = t.cool > 0 ? 'closed' : tgtLocked(t) ? 'locked' : 'open';
+  const mode = G && G.surv ? 'surv' : t.cool > 0 ? 'closed' : tgtLocked(t) ? 'locked' : 'open';
   if (t.mode === mode) return; t.mode = mode;
-  t.sign.material.map = t.tex[mode]; t.sign.material.needsUpdate = true;
+  if (mode !== 'surv') { t.sign.material.map = t.tex[mode]; t.sign.material.needsUpdate = true; }
+  t.sign.visible = mode !== 'surv'; // survival: no targets in town
   t.ring.visible = t.fill.visible = mode === 'open';
 }
 function resetTargets() {
@@ -1391,12 +1418,39 @@ function updateTargetArrow() {
   _sp.set(t.x, 2, t.z).project(camera);
   let x = _sp.x, y = _sp.y; if (_sp.z > 1) { x = -x; y = -y; }
   if (Math.abs(x) < 0.92 && Math.abs(y) < 0.86 && _sp.z <= 1) { el.classList.remove('on'); return; }
-  const W = window.innerWidth, H = window.innerHeight, a = Math.atan2(-y * H, x * W), m = Math.max(Math.abs(x * W / (W / 2 - 40)), Math.abs(y * H / (H / 2 - 70)));
+  const W = window.innerWidth, H = window.innerHeight, a = Math.atan2(-y * H, x * W), m = Math.max(Math.abs(x) * (W / 2) / (W / 2 - 40), Math.abs(y) * (H / 2) / (H / 2 - 70));
   const px = W / 2 + x * W / 2 / m, py = H / 2 - y * H / 2 / m;
   el.style.transform = 'translate(' + Math.round(px - 24) + 'px,' + Math.round(py - 24) + 'px)';
   $('robArrowI').style.transform = 'rotate(' + a + 'rad)';
   const T = TGT[t.type]; $('robArrowT').textContent = '$' + fmt(T.loot); el.style.setProperty('--c', T.col);
   el.classList.add('on');
+}
+
+// arrows at the screen edge for every tank out of sight (pooled, top-left corner kept free)
+const TARR = [];
+function tankArrow() {
+  const el = document.createElement('div'); el.className = 'tankArr';
+  el.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="rgba(20,24,14,.82)" stroke="#ff3b4e" stroke-width="3"/><path d="M15 16l19 8-19 8 5-8z" fill="#a9c45e"/></svg>';
+  $('tankArrs').appendChild(el); TARR.push(el); return el;
+}
+function updateTankArrows() {
+  let n = 0;
+  if (G && !G.attract && state === 'play') {
+    const W = window.innerWidth, H = window.innerHeight, top = 112, bot = H - 40;
+    for (let i = 0; i < G.cops.length && n < 8; i++) {
+      const c = G.cops[i]; if (!c.alive || !c.tank) continue;
+      _sp.set(c.x, 2, c.z).project(camera);
+      let x = _sp.x, y = _sp.y; const behind = _sp.z > 1; if (behind) { x = -x; y = -y; }
+      if (!behind && Math.abs(x) < 0.97 && Math.abs(y) < 0.95) continue; // on screen: no arrow
+      const m = Math.max(Math.abs(x) * (W / 2) / (W / 2 - 24), Math.abs(y) * (H / 2) / (H / 2 - 40), 1e-3); // pin to the screen edge
+      const px = clamp(W / 2 + x * W / 2 / m, 24, W - 24), py = clamp(H / 2 - y * H / 2 / m, top, bot);
+      const el = TARR[n] || tankArrow();
+      el.style.transform = 'translate(' + Math.round(px - 19) + 'px,' + Math.round(py - 19) + 'px)';
+      el.firstChild.style.transform = 'rotate(' + Math.atan2(-y * H, x * W) + 'rad)';
+      el.classList.add('on'); n++;
+    }
+  }
+  for (let i = n; i < TARR.length; i++) TARR[i].classList.remove('on');
 }
 
 /* ---------- breakable street furniture: lamps, traffic lights, bus stops, trees, benches, bins, hedges, stalls ---------- */
@@ -1795,16 +1849,23 @@ function makeTank() {
   return g;
 }
 function makeHeli(army) {
+  // static parts merged into one mesh per material (3 draw calls instead of 7 to 10); rotors stay apart to spin
   const g = new THREE.Group();
   const bodyM = new THREE.MeshStandardMaterial({ color: army ? '#59663a' : '#f4f6fb', roughness: 0.55 }), dark = new THREE.MeshStandardMaterial({ color: army ? '#2f3520' : '#1d3f8f' }), glassM = new THREE.MeshStandardMaterial({ color: '#7fd3ff', roughness: 0.2, metalness: 0.2 });
+  const P = { body: [], dark: [], glass: [] };
+  const part = (key, geo, x, y, z, sc, rx) => { if (sc) geo.scale(sc[0], sc[1], sc[2]); if (rx) geo.rotateX(rx); geo.translate(x, y, z); P[key].push(geo.index ? geo.toNonIndexed() : geo); };
+  part('body', new THREE.SphereGeometry(1.5, 16, 12), 0, 0, 0, [1, 0.85, 1.7]);
+  part('body', new THREE.BoxGeometry(0.4, 0.45, 4.6), 0, 0.25, -3.6);
+  part('dark', new THREE.BoxGeometry(0.15, 1.3, 0.8), 0, 0.75, -5.8);
+  part('dark', new THREE.BoxGeometry(3.1, 0.35, 1.3), 0, -0.1, 0.1);
+  part('glass', new THREE.SphereGeometry(1.05, 12, 10), 0, 0.2, 1.3, [1, 0.75, 0.9]);
+  part('dark', new THREE.BoxGeometry(0.12, 0.12, 3.2), -1, -1.25, 0); part('dark', new THREE.BoxGeometry(0.12, 0.12, 3.2), 1, -1.25, 0);
+  if (army) { part('dark', new THREE.BoxGeometry(3.6, 0.15, 0.5), 0, -0.4, 0.3); part('dark', new THREE.CylinderGeometry(0.22, 0.22, 1.4, 8), -1.8, -0.6, 0.3, null, Math.PI / 2); part('dark', new THREE.CylinderGeometry(0.22, 0.22, 1.4, 8), 1.8, -0.6, 0.3, null, Math.PI / 2); }
+  [[P.body, bodyM], [P.dark, dark], [P.glass, glassM]].forEach(([list, mat]) => {
+    const geo = mergeGeometries(list); list.forEach((q) => q.dispose());
+    const m = new THREE.Mesh(geo, mat); m.castShadow = true; g.add(m);
+  });
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-  const body = add(new THREE.SphereGeometry(1.5, 16, 12), bodyM, 0, 0, 0); body.scale.set(1, 0.85, 1.7);
-  add(new THREE.BoxGeometry(0.4, 0.45, 4.6), bodyM, 0, 0.25, -3.6);
-  add(new THREE.BoxGeometry(0.15, 1.3, 0.8), dark, 0, 0.75, -5.8);
-  add(new THREE.BoxGeometry(3.1, 0.35, 1.3), dark, 0, -0.1, 0.1);
-  const gl = add(new THREE.SphereGeometry(1.05, 12, 10), glassM, 0, 0.2, 1.3); gl.scale.set(1, 0.75, 0.9);
-  add(new THREE.BoxGeometry(0.12, 0.12, 3.2), dark, -1, -1.25, 0); add(new THREE.BoxGeometry(0.12, 0.12, 3.2), dark, 1, -1.25, 0);
-  if (army) { add(new THREE.BoxGeometry(3.6, 0.15, 0.5), dark, 0, -0.4, 0.3); add(new THREE.CylinderGeometry(0.22, 0.22, 1.4, 8), dark, -1.8, -0.6, 0.3).rotation.x = Math.PI / 2; add(new THREE.CylinderGeometry(0.22, 0.22, 1.4, 8), dark, 1.8, -0.6, 0.3).rotation.x = Math.PI / 2; }
   const rotor = add(new THREE.BoxGeometry(9, 0.08, 0.34), dark, 0, 1.45, 0), rotor2 = add(new THREE.BoxGeometry(9, 0.08, 0.34), dark, 0, 1.45, 0); rotor2.rotation.y = Math.PI / 2;
   const tr = add(new THREE.BoxGeometry(0.08, 1.6, 0.2), dark, 0.25, 0.8, -5.8);
   const sh = new THREE.Mesh(new THREE.CircleGeometry(3.4, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#1d2b40', transparent: true, opacity: 0.2, depthWrite: false }));
@@ -2347,7 +2408,9 @@ function strikeFX(s) {
   emit(s.x, 1.5, s.z, 10, '#ffe7a0', { speed: 6, up: 6, life: 0.4, size: 1.8 });
   emit(s.x, 1, s.z, 10, '#555a6a', { speed: 4, up: 6, g: -1, life: 1.6, size: 2, grow: 1.6 });
   SND.play('impact', 0.9, 0.6); FX.shake = Math.max(FX.shake, 0.6 * clamp(1 - Math.hypot(s.x - player.x, s.z - player.z) / 40, 0.2, 1));
-  if (Math.hypot(s.x - player.x, s.z - player.z) < 5.5) { damage(70, true); const a = Math.atan2(player.x - s.x, player.z - s.z); player.vx += Math.sin(a) * 14; player.vz += Math.cos(a) * 14; }
+  const near = Math.hypot(s.x - player.x, s.z - player.z);
+  if (near < 4) { FX.hitstop = REDUCED ? 0.04 : 0.08; FX.shake = Math.max(FX.shake, REDUCED ? 0.5 : 1.15); vibrate(50); }
+  if (near < 5.5) { damage(70, true); const a = Math.atan2(player.x - s.x, player.z - s.z); player.vx += Math.sin(a) * 14; player.vz += Math.cos(a) * 14; }
   G.cops.forEach((c) => { if (c.alive && Math.hypot(c.x - s.x, c.z - s.z) < 6) wreck(c, 'FRIENDLY FIRE'); });
   G.traffic.forEach((v) => { const d = Math.hypot(v.x - s.x, v.z - s.z); if (d < 7) knock(v, (v.x - s.x) / (d || 1) * 12, (v.z - s.z) / (d || 1) * 12, 10); });
 }
@@ -2672,6 +2735,7 @@ function update(dt) {
     const s = STRIKES[i];
     if (!s.ring) { s.ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ map: TEX.ring, transparent: true, depthWrite: false, toneMapped: false })); s.ring.position.set(s.x, 0.3, s.z); scene.add(s.ring); }
     s.t -= dt; s.ring.rotation.y += dt * 2; s.ring.material.opacity = 0.5 + 0.5 * Math.sin(s.t * 20);
+    s.ring.scale.setScalar(1 + 0.8 * clamp(s.t / 1.4, 0, 1)); // the red circle closes in on the impact point
     const k = 1 - clamp(s.t / 1.4, 0, 1);
     if (s.t < 0.5 && rnd() < 0.8) emit(lerp(s.sx, s.x, k), lerp(24, 1, k), lerp(s.sz, s.z, k), 1, '#ffd08a', { speed: 0.5, up: 0, g: 0, life: 0.25, size: 1.1 });
     if (s.t <= 0) { strikeFX(s); scene.remove(s.ring); s.ring.material.dispose(); STRIKES.splice(i, 1); }
@@ -2757,9 +2821,21 @@ function renderStars(pop) {
   $('unitTxt').textContent = !G.policeOn ? 'NOBODY IS LOOKING' : G.jamT > 0 ? 'RADIO JAMMED' : G.heat === 'search' ? 'LOSING THEM' : G.heat === 'calm' ? 'HEAT COOLING' : STAR_NAMES[G.stars];
   if (pop) { const s = el.children[G.stars - 1]; if (s) s.classList.add('pop'); }
 }
-let hudT = -1, hudCash = -1, hudHp = -1, hudNitro = -1, hudWr = -1;
+let hudT = -1, hudCash = -1, hudHp = -1, hudNitro = -1, hudWr = -1, hudSurge = '';
 function updateHud() {
-  const tt = Math.floor(G.time); if (tt !== hudT) { hudT = tt; $('score').textContent = fmtTime(tt); }
+  const tt = Math.floor(G.time);
+  if (tt !== hudT) {
+    hudT = tt; $('score').textContent = fmtTime(tt);
+    const best = G.surv ? SAVE.best.surv : SAVE.best.time, br = $('bestRun');
+    br.textContent = best > 0 ? (tt > best ? 'NEW RECORD' : 'BEST ' + fmtTime(best)) : '';
+    br.classList.toggle('beat', best > 0 && tt > best);
+  }
+  const surgeOn = G.policeOn && G.stars >= 5 && G.surge < Math.max(SURGE_TANKS, SURGE_HELIS) && G.heat !== 'calm' && !(G.jamT > 0);
+  $('surgeWrap').classList.toggle('on', surgeOn);
+  if (surgeOn) {
+    $('surgeFill').style.transform = 'scaleX(' + clamp(G.surgeT / SURGE_EVERY, 0, 1) + ')';
+    const left = fmtTime(Math.ceil(SURGE_EVERY - G.surgeT)); if (left !== hudSurge) { hudSurge = left; $('surgeT').textContent = left; }
+  }
   if (G.cash !== hudCash) { hudCash = G.cash; $('cashTxt').textContent = '$' + fmt(G.cash); }
   const hp = Math.round(G.hp / G.hpMax * 100); if (hp !== hudHp) { hudHp = hp; $('hpFill').style.transform = 'scaleX(' + Math.max(0, hp / 100) + ')'; $('hpFill').classList.toggle('low', hp < 30); }
   if (G.wrecks !== hudWr) { hudWr = G.wrecks; $('wreckN').textContent = G.wrecks; }
@@ -2782,6 +2858,7 @@ function updateHud() {
   if (jam) { $('calmT').textContent = fmtTime(Math.ceil(G.jamT)); $('calmS').textContent = 'POLICE RADIO JAMMED'; }
   else if (calm) { $('calmT').textContent = fmtTime(Math.ceil(G.calmStart)); $('calmS').textContent = 'BEFORE THE COPS SHOW UP'; }
   updateTargetArrow();
+  updateTankArrows();
   updateSpellBtns();
   const b = $('busted'); b.style.opacity = G.bustT > 0.2 ? 1 : 0; $('bustedBar').style.transform = 'scaleX(' + clamp(G.bustT / 2, 0, 1) + ')';
 }
@@ -2808,6 +2885,7 @@ function refreshTitle() {
   checkResearch();
   $('bestCash').textContent = 'BEST $' + fmt(SAVE.best.cash);
   $('bestTime').textContent = 'LONGEST RUN ' + fmtTime(SAVE.best.time);
+  $('bestSurv').textContent = 'BEST ' + fmtTime(SAVE.best.surv);
   $('bankTxt').textContent = '$' + fmt(SAVE.cash);
   $('garageSub').textContent = SAVE.owned.length + ' / ' + CARS.length + ' CARS' + (SAVE.res ? ' · R&D' : '');
   $('crewSub').textContent = SAVE.crew.length + ' / ' + CREW.length + ' HIRED';
@@ -2857,15 +2935,17 @@ function startSpot() {
   return laneSpot('z', 1, 1, 1, 0);
 }
 function startAttract() { newGame(true); }
-function startRun() {
+let lastSurv = false;
+function startRun(surv) {
   SND.init(); SND.unlock(); SND.startLoops();
   newGame(false);
+  G.surv = lastSurv = surv === true;
   document.body.classList.remove('wasted');
   G.lkx = player.x; G.lkz = player.z;
-  if (challenge) G.challenge = challenge;
+  if (challenge && !G.surv) G.challenge = challenge;
   // The Brain: paid now, opens the National Bank for this run only
   let sub = 'Find a target before the cops show up';
-  if (SAVE.brainOn && hasCrew('brain')) {
+  if (!G.surv && SAVE.brainOn && hasCrew('brain')) {
     const use = CREW.find((c) => c.id === 'brain').use;
     if (SAVE.cash >= use) { SAVE.cash -= use; G.spent += use; G.brain = true; sub = 'The Brain is in: the National Bank is open'; }
     else sub = 'Not enough in the bank for The Brain';
@@ -2877,7 +2957,12 @@ function startRun() {
   $('hint').classList.toggle('off', !!store('drove'));
   $('hint').textContent = TOUCH ? 'PUSH THE STICK TO DRIVE' : 'ARROWS TO DRIVE · SPACE NITRO · SHIFT DRIFT';
   setState('play');
-  banner(CALM_START + ' SECONDS', sub);
+  if (G.surv) { // survival: the hunt starts at once, three stars, nothing to rob
+    raiseStars(SURV_STARS, 'SURVIVAL');
+    G.heat = 'chase'; G.knowT = 4; G.spawnT = 0.3; G.blockT = 8;
+    renderStars(false);
+    banner('SURVIVAL', 'Three stars. Stay alive.', '#ff6a5a');
+  } else banner(CALM_START + ' SECONDS', sub);
   SND.play('power', 0.6, 0.9);
 }
 let overReason = 'BUSTED';
@@ -2894,11 +2979,22 @@ function endRun(reason) {
 }
 /* rewarded ads: the site shows the real ad, the game simulates it when alone */
 const AD = { pending: null, seq: 0 };
+const RANK = { modes: [], main: 'time', timer: 0 };
+function showRank(ranks) {
+  if (state !== 'over' || !ranks || typeof ranks !== 'object') return;
+  const r = ranks[RANK.main], c = RANK.main === 'time' ? ranks.cash : null;
+  if (!(r > 0) && !(c > 0)) return; // not ranked (or not signed in): the personal best stays
+  const parts = [];
+  if (r > 0) parts.push('RANK <b>#' + (r | 0) + '</b> ' + (RANK.main === 'survival' ? 'SURVIVAL' : 'TIME'));
+  if (c > 0) parts.push('<b>#' + (c | 0) + '</b> CASH');
+  $('overRank').innerHTML = parts.join('  ·  ');
+}
 window.addEventListener('message', (e) => {
   if (window.parent === window || e.source !== window.parent) return;
   const d = e.data; if (!d || typeof d !== 'object') return;
   if (d.type === 'RH_AUTH') { const was = cloud.signedIn; cloud.signedIn = !!d.signedIn; refreshTitle(); if (cloud.signedIn && !was) post({ type: 'RH_SAVE_LOAD', game: GAME_ID }); return; }
   if (d.type === 'RH_SAVE_STATE' && d.game === GAME_ID) { adoptState(d.state, d.progress); return; }
+  if (d.type === 'RH_RANK' && d.game === GAME_ID) { showRank(d.ranks); return; }
   const p = AD.pending;
   if (!p || d.game !== GAME_ID || d.id !== p.id) return;
   if (d.type === 'RH_AD_STATUS') { clearTimeout(p.timer); p.timer = setTimeout(() => endAd(p, 'unavailable'), 120000); }
@@ -2927,12 +3023,17 @@ function rewardAd(context, grant, back) {
 }
 function finish() {
   if (!G || state === 'over') return;
-  const cash = Math.floor(G.cash), time = Math.floor(G.time);
-  // two leaderboards: cash taken in one run, and time on the run
-  post({ type: SCORE_TYPE, game: GAME_ID, mode: 'cash', score: cash, scoreLabel: '$' + cash.toLocaleString('en-US') });
-  post({ type: SCORE_TYPE, game: GAME_ID, mode: 'time', score: time, scoreLabel: fmtTime(time) + ' survived' });
-  const prevCash = SAVE.best.cash || 0, prevTime = SAVE.best.time || 0, isBest = cash > prevCash;
-  SAVE.best.cash = Math.max(prevCash, cash); SAVE.best.time = Math.max(prevTime, time);
+  const cash = Math.floor(G.cash), time = Math.floor(G.time), surv = !!G.surv;
+  // three leaderboards: cash taken in one run, time on the run, and time in SURVIVAL (its own board)
+  if (surv) post({ type: SCORE_TYPE, game: GAME_ID, mode: 'survival', score: time, scoreLabel: fmtTime(time) + ' survived' });
+  else {
+    post({ type: SCORE_TYPE, game: GAME_ID, mode: 'cash', score: cash, scoreLabel: '$' + cash.toLocaleString('en-US') });
+    post({ type: SCORE_TYPE, game: GAME_ID, mode: 'time', score: time, scoreLabel: fmtTime(time) + ' survived' });
+  }
+  const prevCash = SAVE.best.cash || 0, prevTime = SAVE.best.time || 0, prevSurv = SAVE.best.surv || 0;
+  const isBest = surv ? time > prevSurv : cash > prevCash;
+  if (surv) SAVE.best.surv = Math.max(prevSurv, time);
+  else { SAVE.best.cash = Math.max(prevCash, cash); SAVE.best.time = Math.max(prevTime, time); }
   // investments pay after every real run (not for a quit in the first seconds); not part of the run's score
   // paid after every run that ends wasted or busted, in full from 2:00 on the run
   const income = overReason !== 'QUIT' ? Math.round(investIncome() * Math.min(1, time / INVEST_FULL)) : 0;
@@ -2942,10 +3043,17 @@ function finish() {
   const busted = overReason === 'BUSTED';
   $('overTitle').textContent = busted ? 'Busted' : 'Wasted';
   $('overHead').className = 'phead' + (busted ? '' : ' red');
-  $('overBest').classList.toggle('on', isBest && cash > 0);
+  $('overBest').classList.toggle('on', isBest && (surv ? time > 0 : cash > 0));
+  $('overSub').textContent = surv ? 'survival time' : 'cash this run';
+  // rank on the site leaderboard (signed-in players), asked once the score is saved; personal best until then
+  const rankMode = surv ? 'survival' : 'time';
+  $('overRank').innerHTML = 'YOUR BEST <b>' + fmtTime(surv ? SAVE.best.surv : SAVE.best.time) + '</b>';
+  RANK.modes = surv ? ['survival'] : ['time', 'cash']; RANK.main = rankMode;
+  clearTimeout(RANK.timer);
+  if (cloud.inFrame) RANK.timer = setTimeout(() => { if (state === 'over') post({ type: 'RH_RANK_REQUEST', game: GAME_ID, modes: RANK.modes }); }, 2600);
   const S = G.st; S.drift = Math.max(S.drift, G.driftCur);
   const rows = [
-    ['BEST CASH', '$' + fmt(Math.max(prevCash, cash))],
+    surv ? ['CASH GRABBED', '$' + fmt(cash)] : ['BEST CASH', '$' + fmt(Math.max(prevCash, cash))],
     ['TIME', fmtTime(time), 'time', time],
     ['WANTED LEVEL', G.maxStars ? '★'.repeat(G.maxStars) : '-'],
     ['HEISTS', S.heists, 'heists', S.heists],
@@ -2966,11 +3074,11 @@ function finish() {
   saveLocal(); cloudSave();
   $('doubleBtn').style.display = cash >= 50 ? '' : 'none';
   $('shareMsg').textContent = '';
-  if (G.challenge) $('overChal').textContent = cash > G.challenge.beat ? 'Challenge beaten! Your friend got $' + fmt(G.challenge.beat) + '.' : 'Friend: $' + fmt(G.challenge.beat) + '. $' + fmt(G.challenge.beat - cash + 1) + ' to go.';
+  if (G.challenge && !surv) $('overChal').textContent = cash > G.challenge.beat ? 'Challenge beaten! Your friend got $' + fmt(G.challenge.beat) + '.' : 'Friend: $' + fmt(G.challenge.beat) + '. $' + fmt(G.challenge.beat - cash + 1) + ' to go.';
   else $('overChal').textContent = '';
   setState('over');
   const t0 = performance.now();
-  const roll = (now) => { const k = Math.min(1, (now - t0) / 900); $('overScore').textContent = '$' + fmt(cash * (1 - Math.pow(1 - k, 3))); if (k < 1 && state === 'over') requestAnimationFrame(roll); };
+  const roll = (now) => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); $('overScore').textContent = surv ? fmtTime(time * e) : '$' + fmt(cash * e); if (k < 1 && state === 'over') requestAnimationFrame(roll); };
   requestAnimationFrame(roll);
 }
 async function shareChallenge() {
@@ -3155,7 +3263,8 @@ window.addEventListener('keydown', (e) => {
     if (c === 'Digit2') castSpell('hacker');
     if (c === 'Digit3') castSpell('mechanic');
   } else if (state === 'paused' && (c === 'KeyP' || c === 'Escape')) resume();
-  else if (state === 'title' && (c === 'Enter' || c === 'Space')) startRun();
+  else if (state === 'title' && (c === 'Enter' || c === 'Space')) startRun(false);
+  else if (state === 'over' && c === 'Enter') startRun(lastSurv);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(c) >= 0) e.preventDefault();
 });
 window.addEventListener('keyup', (e) => {
@@ -3201,7 +3310,8 @@ function holdBtn(id, on, off) {
 holdBtn('nitroBtn', () => { INPUT.nitro = true; }, () => { INPUT.nitro = false; });
 holdBtn('driftBtn', () => { INPUT.drift = true; }, () => { INPUT.drift = false; });
 function tapBtn(id, fn) { $(id).addEventListener('click', (e) => { e.stopPropagation(); SND.init(); SND.unlock(); SND.play('tick', 0.35, 1.3); fn(); }); }
-tapBtn('playBtn', startRun);
+tapBtn('playBtn', () => startRun(false));
+tapBtn('survBtn', () => startRun(true));
 tapBtn('garageBtn', openGarage);
 tapBtn('crewBtn', openCrew);
 tapBtn('crewBack', () => { refreshTitle(); setState('title'); });
@@ -3217,7 +3327,7 @@ tapBtn('sndBtn', () => setSound(!SND.on));
 tapBtn('resumeBtn', resume);
 tapBtn('quitBtn', () => { overReason = 'QUIT'; finish(); toTitle(); });
 tapBtn('doubleBtn', () => { if (!G || G.doubled) return; rewardAd('double_cash', () => { G.doubled = true; SAVE.cash += G.banked; SAVE.total += G.banked; saveLocal(); cloudSave(); $('stBank').textContent = '$' + fmt(SAVE.cash); $('overScore').textContent = '$' + fmt(G.banked * 2); $('doubleBtn').style.display = 'none'; setState('over'); SND.play('combo', 0.7, 1.2); }, () => setState('over')); });
-tapBtn('againBtn', startRun);
+tapBtn('againBtn', () => startRun(lastSurv));
 tapBtn('shareBtn', shareChallenge);
 tapBtn('menuBtn', toTitle);
 tapBtn('loginBtn', () => post({ type: 'RH_LOGIN_REQUEST', game: GAME_ID }));
@@ -3323,6 +3433,10 @@ if (location.hash.indexOf('cdtest') >= 0) {
     toTarget(type) { const t = TARGETS.find((q) => q.type === type && q.mode === 'open'); if (!t || !player) return null; player.x = t.x; player.z = t.z; player.vx = player.vz = player.speed = 0; return { x: t.x, z: t.z }; },
     look(x, z) { if (!player) return; player.x = x; player.z = z; player.vx = player.vz = player.speed = 0; camInit = false; },
     spell(id) { castSpell(id); },
+    run(surv) { startRun(!!surv); },
+    strike(dx, dz, t) { if (G) STRIKES.push({ x: player.x + (dx || 0), z: player.z + (dz || 0), t: t || 1.4, sx: player.x, sz: player.z, ring: null }); },
+    fx() { return { hitstop: FX.hitstop, shake: FX.shake }; },
+    arrows() { return TARR.filter((e) => e.classList.contains('on')).length; },
     research(cut) { if (SAVE.res) { SAVE.res.end -= cut * 1000; checkResearch(); } },
     clearCops() { if (G) { G.cops.forEach((c) => dispose(c.tank)); G.cops.length = 0; } },
     pick(type) { if (!G) return; const o = type === 'wrench' ? makeWrench() : makeNitro(); PICKS.push(Object.assign(o, { type, x: player.x + Math.sin(player.h) * 6, z: player.z + Math.cos(player.h) * 6 + (type === 'nitro' ? 4 : 0), t: 0 })); },
