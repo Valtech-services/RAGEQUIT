@@ -1151,7 +1151,7 @@ export const games = [
     plays: 0,
     modes: ['classic', 'hard', 'daily'],
     defaultMode: 'classic',
-    controls: "The guns fire automatically. On a phone or tablet, drag anywhere on the screen to steer with the floating stick, tap WARP to dash forward through rocks and bullets, and tap NOVA when its gauge is full to clear the screen. On a computer, steer with the arrow keys, WASD or ZQSD, press Shift or X to WARP, E for NOVA and P to pause. After each sector, tap one of the three upgrade cards or press 1, 2 or 3.",
+    controls: "The guns fire automatically. On a phone or tablet, drag anywhere on the screen to steer with the floating stick, tap WARP to dash forward through rocks and bullets, and tap NOVA when its gauge is full to clear the screen. On a computer, steer with the arrow keys, WASD or ZQSD, press Shift or X to WARP, E for NOVA and P to pause. After each sector, tap one of the three upgrade cards or press 1, 2 or 3. On a computer you can also fly with the mouse: the ship turns toward the cursor and its engines push it there, left click fires WARP and right click fires NOVA.",
     author: 'Ragequit Arcade',
     seo: {
       title: "SHARDSTORM - Free Neon Asteroid Space Shooter Online | Ragequit Arcade",
