@@ -6,7 +6,9 @@
    ajouté sans lancer le script), l'image d'origine est rechargée.
    Usage : <img {...thumbImg(game.thumbnail, '120px')} alt=... />
    ===================================================================== */
-const RE = /^\/thumbnails\/([\w-]+)\.(jpe?g|png|webp)$/i
+// Un suffixe ?v=N (ex. '/thumbnails/ironhold.jpg?v=2') force les navigateurs
+// à recharger une miniature remplacée ; il est reporté sur les variantes WebP.
+const RE = /^\/thumbnails\/([\w-]+)\.(jpe?g|png|webp)(\?v=[\w.-]+)?$/i
 
 function fallback(original, onFail) {
   return e => {
@@ -22,9 +24,10 @@ export function thumbImg(src, sizes = '(max-width: 767px) 45vw, 280px') {
   const m = RE.exec(src || '')
   if (!m) return { src }
   const id = m[1]
+  const v = m[3] || ''
   return {
-    src: `/thumbnails/w640/${id}.webp`,
-    srcSet: `/thumbnails/w320/${id}.webp 320w, /thumbnails/w640/${id}.webp 640w`,
+    src: `/thumbnails/w640/${id}.webp${v}`,
+    srcSet: `/thumbnails/w320/${id}.webp${v} 320w, /thumbnails/w640/${id}.webp${v} 640w`,
     sizes,
     onError: fallback(src),
   }

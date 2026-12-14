@@ -144,7 +144,7 @@ async function main() {
   const thumbName = (id) => {
     try {
       const html = fs.readFileSync(path.join(dist, 'game', id, 'index.html'), 'utf8')
-      const m = html.match(/\/thumbnails\/([\w-]+)\.(?:jpe?g|png|webp)"/)
+      const m = html.match(/\/thumbnails\/([\w-]+)\.(?:jpe?g|png|webp)(?:\?v=[\w.-]+)?"/)
       return m ? m[1] : id
     } catch (e) { return id }
   }
