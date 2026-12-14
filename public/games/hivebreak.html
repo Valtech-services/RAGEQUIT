@@ -154,7 +154,6 @@ body.wide .side { display: flex; }
 .mode:active { transform: scale(.94); }
 .mode.on { background: linear-gradient(135deg, #6f9bff, var(--ultra)); color: #fff; box-shadow: 0 0 16px rgba(47,107,255,.6); }
 .mode.on.hard { background: linear-gradient(135deg, #ff6aa6, var(--venom)); box-shadow: 0 0 16px rgba(255,46,126,.6); }
-.mode.on.daily { background: linear-gradient(135deg, #5ff2c4, var(--mint)); color: #02261b; box-shadow: 0 0 16px rgba(25,217,160,.6); }
 #help { font-size: 11px; font-weight: 700; color: rgba(225,230,255,.62); margin-top: 9px; letter-spacing: .3px; }
 #help b { color: var(--gold); }
 
@@ -348,7 +347,6 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
     <div id="modes">
       <button class="mode on" data-m="classic">CLASSIC<small id="bClassic">0</small></button>
       <button class="mode hard" data-m="hard">HARD<small id="bHard">0</small></button>
-      <button class="mode daily" data-m="daily">DAILY<small id="bDaily">0</small></button>
     </div>
     <button class="btn pulse" id="playBtn">PLAY</button>
     <button class="btn alt" id="hangarBtn">HANGAR &amp; LAB <span class="cr" id="tCr"></span><i></i></button>
@@ -420,7 +418,6 @@ function store(k, v) { try { if (v === undefined) return localStorage.getItem('h
 function bestOf(mode) { return parseInt(store('best_' + mode) || '0', 10) || 0; }
 function fmt(n) { return Math.floor(n).toLocaleString('en-US'); }
 function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function dailySeed() { const d = new Date(); return ((d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()) * 2654435761) >>> 0; }
 function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -789,16 +786,16 @@ const POWERS = {
 };
 const MODES = {
   classic: { lives: 3, bspd: 1, fire: 1, hp: 1, label: 'CLASSIC' },
-  hard: { lives: 2, bspd: 1.28, fire: 1.35, hp: 1.25, label: 'HARD' },
-  daily: { lives: 3, bspd: 1.08, fire: 1.1, hp: 1.05, label: 'DAILY' },
+  // HARD: one hit and the run is over (no extra hearts from ships or HULL research)
+  hard: { lives: 1, bspd: 1.28, fire: 1.35, hp: 1.25, label: 'HARD', oneHit: true },
 };
 function newGame(mode, opts = {}) {
   const M = MODES[mode] || MODES.classic;
   const SH = SHIP[PROG.ship] || SHIP.hornet, R = PROG.res;
-  const seed = opts.seed !== undefined ? opts.seed : mode === 'daily' ? dailySeed() : (Math.random() * 4294967295) >>> 0;
+  const seed = opts.seed !== undefined ? opts.seed : (Math.random() * 4294967295) >>> 0;
   G = {
     mode, M, seed, rng: mulberry(seed), challenge: opts.challenge || null,
-    t: 0, score: 0, lives: M.lives + SH.lives + HULL_HEARTS[R.hull], maxLives: 5 + SH.lives + (R.hull >= 5 ? 1 : 0), wave: 0, sector: 1,
+    t: 0, score: 0, lives: M.oneHit ? 1 : M.lives + SH.lives + HULL_HEARTS[R.hull], maxLives: M.oneHit ? 1 : 5 + SH.lives + (R.hull >= 5 ? 1 : 0), wave: 0, sector: 1,
     ship: null, shipId: SH.id, dmgMul: SH.dmg, fireMul: SH.fire, hitMul: SH.hit, magMul: SH.mag * (1 + R.magnet * 0.25),
     pwMul: 1 + R.power * 0.12, shieldMul: SH.shield, odDur: 6.5 + R.od * 0.6, odGain: 1 + R.od * 0.08, magnetBonus: R.magnet * 1.5,
     wT: 0, wDur: 1, cr: 0, waveHit: false, lastGraze: 0,
@@ -2283,7 +2280,7 @@ function refreshTitle() {
   checkJob();
   $('tCr').innerHTML = crHtml(PROG.cr);
   $('hangarBtn').classList.toggle('ready', !PROG.job && canResearchSomething());
-  $('bClassic').textContent = fmt(bestOf('classic')); $('bHard').textContent = fmt(bestOf('hard')); $('bDaily').textContent = fmt(bestOf('daily'));
+  $('bClassic').textContent = fmt(bestOf('classic')); $('bHard').textContent = fmt(bestOf('hard'));
   const cb = $('chalBox');
   if (challenge && selMode === challenge.mode) {
     cb.style.display = 'block';
@@ -2367,7 +2364,7 @@ function simulateAd(cb) {
 function grantRevive() {
   if (!G) return;
   post({ type: 'RH_TRACK', event: 'ad_rewarded_complete', game_id: GAME_ID, props: { context: 'revive' } });
-  G.revived = true; G.over = false; G.lives = 2;
+  G.revived = true; G.over = false; G.lives = G.M.oneHit ? 1 : 2;
   EB.forEach((b) => { b.on = false; }); G.beams = [];
   G.enemies.forEach((e) => { if (!ETYPES[e.type].boss && Math.hypot(e.x - G.ship.x, e.y - G.ship.y) < 200) e.dead = true; });
   G.ship.inv = 3; G.pw.shield = 6; G.ship.x = G.ship.tx = WW / 2; G.ship.y = G.ship.ty = WH * 0.8;
@@ -2404,7 +2401,7 @@ function finish() {
   const prev = bestOf(G.mode), isBest = score > prev;
   if (isBest) store('best_' + G.mode, score);
   SND.play('over', 0.8);
-  $('overTitle').textContent = G.mode === 'hard' ? 'HARD RUN OVER' : G.mode === 'daily' ? 'DAILY DONE' : 'THE HIVE WINS';
+  $('overTitle').textContent = G.mode === 'hard' ? 'HARD RUN OVER' : 'THE HIVE WINS';
   $('overBest').classList.toggle('on', isBest && score > 0);
   $('stBest').textContent = fmt(Math.max(prev, score));
   $('stWave').textContent = G.wave;
@@ -2413,7 +2410,6 @@ function finish() {
   $('stMedals').textContent = G.medals;
   $('stHives').textContent = G.hives;
   $('shareMsg').textContent = '';
-  $('shareBtn').style.display = G.mode === 'daily' ? 'none' : '';
   if (G.challenge) $('overChal').textContent = score > G.challenge.beat ? 'Challenge beaten! You crushed ' + fmt(G.challenge.beat) + '.' : 'Friend\'s score: ' + fmt(G.challenge.beat) + '. ' + fmt(G.challenge.beat - score + 1) + ' to go.';
   else $('overChal').textContent = '';
   setState('over');
