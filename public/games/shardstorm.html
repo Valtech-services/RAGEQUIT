@@ -85,6 +85,8 @@ button { font-family: var(--font); }
   box-shadow: inset 0 0 0 2px rgba(255,176,32,.35); display: grid; place-items: center; font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: rgba(255,214,150,.7); text-align: center; transition: opacity .4s ease; }
 #stickHint b { display: block; width: 42px; height: 42px; margin: 0 auto 6px; border-radius: 50%; background: rgba(255,176,32,.22); box-shadow: 0 0 16px rgba(255,176,32,.45), inset 0 0 0 2px rgba(255,176,32,.7); }
 #stickHint.off { opacity: 0; }
+body.mouseFly #stickHint { display: none; }
+body.mouseFly canvas { cursor: crosshair; }
 
 /* ---------- Banner ---------- */
 #banner { position: fixed; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; opacity: 0; }
@@ -769,8 +771,20 @@ function drawWrapped(x, y, r, fn) {
 /* ================= INPUT ================= */
 const KEY = {};
 const STICK = { id: null, ox: 0, oy: 0, x: 0, y: 0, active: false, mag: 0, ang: 0 };
+// Mouse flying (desktop): the ship turns toward the cursor and its engines push it there,
+// harder the further the cursor is. Arrow keys still work and take over while pressed.
+const MOUSE = { active: false, x: 0, y: 0 };
+const FINE_POINTER = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+const STEER_CODES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'KeyA', 'KeyD', 'KeyQ', 'KeyW', 'KeyZ'];
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType !== 'mouse' || !FINE_POINTER) return;
+  const r = cv.getBoundingClientRect();
+  MOUSE.x = (e.clientX - r.left) / SC; MOUSE.y = (e.clientY - r.top) / SC;
+  if (!MOUSE.active) { MOUSE.active = true; document.body.classList.add('mouseFly'); }
+});
 window.addEventListener('keydown', (e) => {
   KEY[e.code] = true;
+  if (STEER_CODES.indexOf(e.code) >= 0) MOUSE.active = false;
   if (state === 'play') {
     $('stickHint').classList.add('off');
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyX') doWarp();
@@ -782,8 +796,16 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
 });
 window.addEventListener('keyup', (e) => { KEY[e.code] = false; });
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) $('stickHint').innerHTML = '<div><b></b>MOVE THE MOUSE TO FLY</div>';
 cv.addEventListener('pointerdown', (e) => {
   SND.unlock();
+  if (e.pointerType !== 'mouse') MOUSE.active = false; // touch always flies with the stick
+  if (state === 'play' && e.pointerType === 'mouse' && FINE_POINTER) { // mouse: left click = WARP, right click = NOVA
+    e.preventDefault();
+    if (e.button === 2) doNova(); else doWarp();
+    return;
+  }
   if (state !== 'play' || STICK.id !== null) return;
   STICK.id = e.pointerId; STICK.ox = STICK.x = e.clientX; STICK.oy = STICK.y = e.clientY; STICK.active = true; STICK.mag = 0;
   $('stickHint').classList.add('off');
@@ -1049,6 +1071,14 @@ function update(dt) {
       const d = angDiff(s.a, STICK.ang);
       s.a += clamp(d, -10 * dt, 10 * dt);
       thrust = STICK.mag;
+    } else if (MOUSE.active && !(kl || kr || ku)) {
+      const mx = MOUSE.x - s.x, my = MOUSE.y - s.y, md = Math.hypot(mx, my);
+      if (md > 14) {
+        const d = angDiff(s.a, Math.atan2(my, mx));
+        s.a += clamp(d, -9 * dt, 9 * dt);
+        // full thrust far away, easing off near the cursor, none when facing away
+        thrust = clamp((md - 34) / 170, 0, 1) * clamp(1 - Math.abs(d) / 2.2, 0, 1);
+      }
     } else {
       if (kl) s.a -= 4.6 * dt;
       if (kr) s.a += 4.6 * dt;
