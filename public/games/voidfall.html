@@ -408,6 +408,8 @@ const STEER_KEYS     = 0.1;
 const FALL_LIMIT     = 3;       // mètres sous la piste = mort
 const LAND_TOLERANCE = 0.5;     // marge d'atterrissage sous la surface
 const JUMP_BUFFER    = 8;       // frames : saut mémorisé avant l'atterrissage
+const STICK_FRAMES   = 20;      // frames : après un atterrissage, la balle reste collée au sol
+const RAMP_VEL       = 0.035;   // élan vers le haut requis pour qu'un tremplin projette la balle
 const COYOTE         = 6;       // frames : saut encore permis après le bord
 const TILE_DEPTH     = 0.45;    // épaisseur visuelle des dalles
 const PLAYER_R       = 0.27;
@@ -492,7 +494,7 @@ const MODIFIERS = [
   { id: 'low_gravity', name: 'Zero-G',            desc: 'Endless jumps, unpredictable landings.' },
   { id: 'narrow',      name: 'Razor’s Edge',      desc: 'The track is a single tile wide.' },
   { id: 'windy',       name: 'Gusts',             desc: 'The wind pushes you toward the edge. Constantly.' },
-  { id: 'jumpy',       name: 'Bouncy Floor',      desc: 'Every landing throws you back in the air.' },
+  { id: 'ice',         name: 'Black Ice',         desc: 'The ball keeps sliding. Steer early.' },
   { id: 'steep',       name: 'Freefall',          desc: 'Slopes twice as steep. It goes down hard.' },
 ];
 const MOD_BY_ID = {}; MODIFIERS.forEach(function (m) { MOD_BY_ID[m.id] = m; });
@@ -552,7 +554,7 @@ const S = {
   mode: 'title',            // title | playing | paused | continue | gameover | photo
   time: 0,
   // joueur
-  px: 0, py: 0, pz: 0, vy: 0, grounded: true, coyote: 0, jumpBuf: 0,
+  px: 0, py: 0, pz: 0, vy: 0, grounded: true, coyote: 0, jumpBuf: 0, stick: 0, squash: 0, slideV: 0,
   speed: BASE_SPEED, slopeBoost: 0, ramp: 1,
   // caméra
   camX: 0, camY: 1.6, camZ: -3, pitch: 0.2, curve: 0,
@@ -561,7 +563,7 @@ const S = {
   seed: 1, tiles: [], H: [0], gen: null, curvePhase: 0, obst: {},
   ringPhase: 0,
   // entrées
-  keys: {}, steerTarget: null, jumpHeld: false,
+  keys: {}, steerTarget: null,
   roll: 0, spinRate: 0.26,
   // partie
   frames: 0, jumps: 0, airStart: -1, airTotal: 0,
@@ -853,7 +855,7 @@ function updateCamera(snap) {
    PHYSIQUE
    ========================================================================= */
 function jumpWanted() {
-  return S.jumpBuf > 0 || S.jumpHeld || S.modifier === 'jumpy';
+  return S.jumpBuf > 0;           // un appui = un saut, jamais d'enchaînement automatique
 }
 
 function doJump(groundVy) {
@@ -878,6 +880,10 @@ function stepPhysics() {
   if (k.ArrowRight || k.d || k.D) dx += STEER_KEYS;
   if (dx === 0 && S.steerTarget !== null) {
     dx = clamp((S.steerTarget - S.px) * 0.3, -0.2, 0.2);
+  }
+  if (S.modifier === 'ice') {             // glace : la direction répond avec de l'inertie
+    S.slideV += ((S.steerTarget !== null ? dx * 0.4 : dx) - S.slideV) * 0.13;
+    dx = S.slideV;
   }
   S.px += dx;
   if (S.modifier === 'windy') S.px += Math.sin(S.time * 0.021) * 0.035;
@@ -914,8 +920,9 @@ function stepPhysics() {
 
   if (S.grounded) {
     const groundVy = g - gPrev;
-    if (solid && S.vy - groundVy > GRAVITY * gravMul * 1.2 && !jumpWanted()) {
-      // crête ou fin de tremplin : la balle garde son élan et décolle
+    if (S.stick > 0) S.stick--;
+    if (solid && S.stick <= 0 && S.vy > RAMP_VEL && S.vy - groundVy > GRAVITY * gravMul * 1.2 && !jumpWanted()) {
+      // sortie de tremplin seulement : partout ailleurs la balle colle à la piste
       S.grounded = false;
       S.coyote = COYOTE;
       S.airStart = S.pz;
@@ -997,7 +1004,10 @@ function sliderX(o) { return o.center + o.amp * Math.sin(S.pz * 0.45 + o.phase);
 
 function land(g) {
   const impact = Math.min(1, -S.vy * 8);
-  S.py = g; S.vy = 0; S.grounded = true;
+  S.py = g; S.grounded = true;
+  S.vy = g - groundAt(S.pz - S.speed);   // elle épouse la pente : aucun rebond
+  S.stick = STICK_FRAMES;
+  S.squash = reducedMotion ? 0 : 0.35 + impact * 0.65;
   if (S.airStart >= 0) {
     const d = S.pz - S.airStart;
     S.airTotal += d;
@@ -1507,7 +1517,13 @@ function drawPlayer() {
 
   if (!project(S.px, S.py + PLAYER_R, S.pz)) return;
   const x = P[0], y = P[1], r = PLAYER_R * P[2];
-  drawSkin(S.skin, x, y, r, p);
+  if (S.squash > 0.02 && S.skin !== 'void') {                  // la balle s'écrase un instant au contact, sans quitter le sol
+    const k = S.squash * 0.28;
+    ctx.save();
+    ctx.translate(x, y + r); ctx.scale(1 + k * 0.7, 1 - k); ctx.translate(-x, -(y + r));
+    drawSkin(S.skin, x, y, r, p);
+    ctx.restore();
+  } else drawSkin(S.skin, x, y, r, p);
 }
 
 function drawSkin(id, x, y, r, p, fx) {
@@ -2252,7 +2268,7 @@ function checkDaily() {
 }
 function refreshWeekly() {
   const wk = isoWeek(new Date());
-  if (S.weekly.week !== wk) {
+  if (S.weekly.week !== wk || !MOD_BY_ID[S.weekly.mod]) {
     const seed = hash('weekly-' + wk);
     S.weekly = { week: wk, mod: MODIFIERS[seed % MODIFIERS.length].id, seed: seed, best: 0 };
     save('weekly', S.weekly);
@@ -2336,12 +2352,12 @@ function startGame(kind) {
   resetTrack(seed, mod);
 
   Object.assign(S, {
-    px: 0, py: 0, pz: 0, vy: 0, grounded: true, coyote: 0, jumpBuf: 0,
+    px: 0, py: 0, pz: 0, vy: 0, grounded: true, coyote: 0, jumpBuf: 0, stick: 0, squash: 0, slideV: 0,
     speed: BASE_SPEED, slopeBoost: 0, ramp: 1,
     frames: 0, jumps: 0, airStart: -1, airTotal: 0,
     lastSafeZ: 0, lastSafeCol: 3, continueUsed: false,
     particles: [], trail: [], replay: [], replayOn: false,
-    shake: 0, flash: 0, recordFlag: false, jumpHeld: false, keys: {},
+    shake: 0, flash: 0, recordFlag: false, keys: {},
     boost: 0, boostE: 0, hover: 0, hoverArmed: false,
   });
   S.steerTarget = isTouch ? 0 : S.steerTarget;
@@ -2388,7 +2404,7 @@ function continueRun() {
     buildRows(base + VIEW_ROWS + 6);
     S.pz = z0 + 0.2; S.px = 0;
     S.py = groundAt(S.pz); S.vy = 0; S.grounded = true;
-    S.ramp = 0; S.trail = []; S.jumpBuf = 0; S.jumpHeld = false; S.keys = {};
+    S.ramp = 0; S.trail = []; S.jumpBuf = 0; S.stick = 0; S.slideV = 0; S.keys = {};
     S.steerTarget = isTouch ? S.px : null;
     S.continueUsed = true;
     updateCamera(true);
@@ -2459,7 +2475,7 @@ function stepReplay() {
 function pauseGame() {
   if (S.mode !== 'playing') return;
   S.mode = 'paused';
-  S.jumpHeld = false; S.keys = {};
+  S.keys = {};
   Sound.music(false);
   showScreen('pause');
 }
@@ -2519,7 +2535,8 @@ function readChallenge() {
   try { if (!/[?&]seed=/.test(qs) && window.top !== window) qs = window.top.location.search; } catch (e) {}
   const p = new URLSearchParams(qs);
   const seed = parseInt(p.get('seed'), 10), score = parseInt(p.get('score'), 10);
-  const mod = p.get('mod') || '';
+  let mod = p.get('mod') || '';
+  if (mod === 'jumpy') mod = 'ice';   // anciens liens de défi
   if (Number.isFinite(seed) && Number.isFinite(score) && score > 0) {
     S.challenge = { seed: seed >>> 0, score: score, mod: MOD_BY_ID[mod] ? mod : '' };
   }
@@ -2607,7 +2624,7 @@ function showScreen(kind) {
     ui.controls.style.display = '';
     ui.controls.innerHTML = isTouch
       ? '<b>Drag</b> your thumb to steer.<br><b>Tap</b> or swipe up to jump.'
-      : '<b>Mouse</b> or <b>← →</b> to steer. <b>Click</b> or <b>Space</b> to jump, hold to keep bouncing.<br><b>Esc</b> pause, <b>R</b> restart, <b>P</b> photo, <b>M</b> sound.';
+      : '<b>Mouse</b> or <b>← →</b> to steer. <b>Click</b> or <b>Space</b> to jump.<br><b>Esc</b> pause, <b>R</b> restart, <b>P</b> photo, <b>M</b> sound.';
 
     if (S.challenge) {
       ui.challenge.classList.remove('hidden');
@@ -2885,7 +2902,7 @@ function enterPhoto() {
   if (S.mode !== 'playing') return;
   S.mode = 'photo'; Sound.music(false);
   ui.hudBtns.classList.add('hidden');
-  S.jumpHeld = false;
+ 
   $('photoBar').classList.add('visible');
 }
 function exitPhoto() {
@@ -2949,11 +2966,10 @@ window.addEventListener('keydown', function (e) {
   }
   if (S.mode !== 'playing') return;
   if (STEER_KEY_LIST[e.key]) { S.keys[e.key] = true; S.steerTarget = null; }
-  if (JUMP_KEYS[e.key]) { if (!e.repeat) S.jumpBuf = JUMP_BUFFER; S.jumpHeld = true; }
+  if (JUMP_KEYS[e.key]) { if (!e.repeat) S.jumpBuf = JUMP_BUFFER; }
 });
 window.addEventListener('keyup', function (e) {
   S.keys[e.key] = false;
-  if (JUMP_KEYS[e.key]) S.jumpHeld = false;
 });
 
 /* Souris : position horizontale = position sur la piste */
@@ -2966,12 +2982,11 @@ window.addEventListener('mousemove', function (e) {
 canvas.addEventListener('mousedown', function (e) {
   if (Date.now() - lastTouchAt < 800 || S.mode !== 'playing') return;
   Sound.init();
-  S.jumpBuf = JUMP_BUFFER; S.jumpHeld = true;
+  S.jumpBuf = JUMP_BUFFER;
 });
-window.addEventListener('mouseup', function () { if (Date.now() - lastTouchAt > 800) S.jumpHeld = false; });
 
 /* Tactile : glisser = diriger (relatif), tap ou glissé vers le haut = sauter,
-   un deuxième doigt posé = saut maintenu */
+   un deuxième doigt posé = saut */
 let steerT = null, extraT = null;
 canvas.addEventListener('touchstart', function (e) {
   e.preventDefault();
@@ -2985,7 +3000,7 @@ canvas.addEventListener('touchstart', function (e) {
       S.steerTarget = S.px;
     } else if (!extraT) {
       extraT = t.identifier;
-      S.jumpBuf = JUMP_BUFFER; S.jumpHeld = true;
+      S.jumpBuf = JUMP_BUFFER;
     }
   }
 }, { passive: false });
@@ -3013,14 +3028,14 @@ function touchEnd(e) {
       if (S.mode === 'playing' && !steerT.moved && performance.now() - steerT.t0 < 260) S.jumpBuf = JUMP_BUFFER;
       steerT = null;
     } else if (t.identifier === extraT) {
-      extraT = null; S.jumpHeld = false;
+      extraT = null;
     }
   }
 }
 canvas.addEventListener('touchend', function (e) { e.preventDefault(); touchEnd(e); }, { passive: false });
 canvas.addEventListener('touchcancel', touchEnd);
 
-window.addEventListener('blur', function () { pauseGame(); S.jumpHeld = false; S.keys = {}; });
+window.addEventListener('blur', function () { pauseGame(); S.keys = {}; });
 document.addEventListener('visibilitychange', function () { if (document.hidden) pauseGame(); });
 
 /* =========================================================================
@@ -3065,6 +3080,7 @@ function update() {
     stepCrystals();
   }
   S.shake *= 0.86;
+  S.squash *= 0.84;
   S.flash = Math.max(0, S.flash - 0.04);
 }
 
