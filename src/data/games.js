@@ -1249,7 +1249,7 @@ export const games = [
       "survival": "SURVIVAL",
     },
     defaultMode: 'time',
-    controls: "On a phone or tablet, push the stick at the bottom left in the direction you want to go: the car accelerates and steers by itself. Hold DRIFT to slide through corners and tap NITRO for a burst of speed. The crew powers you have hired (barricades, radio jammer, repair) appear as small buttons above them. To start a heist, drive slowly onto a colored marker: the car stops by itself. Push the stick for half a second to leave early and keep the money already counted. On a computer, drive with the arrow keys or WASD, press Space for NITRO and hold Shift to drift. Keys 1, 2 and 3 trigger the Barricader, the Hacker and the Mechanic, and P or Escape pauses the game.",
+    controls: "On a phone or tablet, push the stick at the bottom left in the direction you want to go: the car accelerates and steers by itself. Hold DRIFT to slide through corners and tap NITRO for a burst of speed. The crew powers you have hired (barricades, radio jammer, repair) appear as small buttons above them. To start a heist, drive slowly onto a colored marker: the car stops by itself. Push the stick for half a second to leave early and keep the money already counted. On a computer, drive with the arrow keys or WASD, press Space for NITRO and hold X to drift. Keys C, V and B trigger the Barricader, the Hacker and the Mechanic, and P or Escape pauses the game.",
     author: 'Ragequit Arcade',
     seo: {
       title: "CASH DASH - Free Police Chase Game Online | Ragequit Arcade",
