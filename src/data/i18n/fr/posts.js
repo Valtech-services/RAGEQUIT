@@ -16,5 +16,6 @@ import p15 from './posts-15.js'
 import p16 from './posts-16.js'
 import p17 from './posts-17.js'
 import p18 from './posts-18.js'
+import p19 from './posts-19.js'
 
-export default { ...p1, ...p2, ...p3, ...p4, ...p5, ...p6, ...p7, ...p8, ...p9, ...p10, ...p11, ...p12, ...p13, ...p14, ...p15, ...p16, ...p17, ...p18 }
+export default { ...p1, ...p2, ...p3, ...p4, ...p5, ...p6, ...p7, ...p8, ...p9, ...p10, ...p11, ...p12, ...p13, ...p14, ...p15, ...p16, ...p17, ...p18, ...p19 }

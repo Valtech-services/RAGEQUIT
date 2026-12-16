@@ -501,6 +501,20 @@ export const posts = [
       metaDescription: "A tips guide for IRONHOLD, the free tower defense game: place your first towers, choose evolutions, call waves early, beat the 3 bosses and use the LAB.",
     },
   },
+  {
+    slug: 'cash-dash-tips',
+    game: 'cash-dash',
+    category: 'guides',
+    title: "CASH DASH Tips: Survive Longer, Pick the Right Targets and Lose the Cops",
+    date: '2026-12-16',
+    author: 'Ragequit Arcade',
+    excerpt: "Learn how to use your 15 quiet seconds, when to leave a job early, how to shake off the police, which crew members and cars to buy first, and how to survive once the tanks arrive at five stars.",
+    image: '/blog/cash-dash-tips.jpg',
+    seo: {
+      title: "CASH DASH Tips: Escape the Police and Earn More | Ragequit Arcade",
+      metaDescription: "A guide to CASH DASH, the free police chase game: first heists, losing the cops, best crew and cars to buy, and how to survive at five stars.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.
