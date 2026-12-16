@@ -25,7 +25,7 @@ export default {
       "items": [
         "Aproxime-se devagar: acima de certa velocidade, o carro passa pela marca sem parar.",
         "Um alvo fica fechado por dois minutos e meio depois de um assalto, então planeje uma rota com várias paradas.",
-        "O porta-malas limita o que você leva de cada assalto. Um carro rápido com porta-malas pequeno é desperdício em um banco."
+        "O saque não depende do seu carro: qualquer veículo pode levar tudo, até do National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Fique com a City Van por um tempo. O porta-malas de US$ 20.000 dá conta de todos os alvos, menos o National Bank, e algumas melhorias de blindagem a deixam surpreendentemente resistente. Comece uma melhoria longa logo antes de parar de jogar, já que a pesquisa continua com o jogo fechado."
+      "text": "Fique com a City Van por um tempo. Ela pode levar o saque de qualquer alvo, e algumas melhorias de blindagem a deixam surpreendentemente resistente. Comece uma melhoria longa logo antes de parar de jogar, já que a pesquisa continua com o jogo fechado."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "O National Bank guarda US$ 100.000, mas o assalto leva 20 segundos, te coloca em cinco estrelas e exige The Brain, que cobra US$ 12.500 antes de cada partida. Não tente com um porta-malas pequeno: a Armored Van é o único veículo que carrega tudo. Levante as barricadas assim que estiver na marca, guarde o Hacker para a fuga e chegue com a blindagem cheia."
+      "text": "O National Bank guarda US$ 100.000, mas o assalto leva 20 segundos, te coloca em cinco estrelas e exige The Brain, que cobra US$ 12.500 antes de cada partida. Um veículo resistente como a Armored Van dá a você as melhores chances de escapar. Levante as barricadas assim que estiver na marca, guarde o Hacker para a fuga e chegue com a blindagem cheia."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "A partida mais longa premia a paciência: despiste sempre, roube pouco e conserte quando puder. O ranking de dinheiro premia alvos grandes e um porta-malas grande. O SURVIVAL é o teste mais puro, com três estrelas desde o início, nenhum assalto e só a sua direção. Entre na sua conta antes de jogar para que as pontuações valham e depois mande seu link de desafio para um amigo: a meta é o dinheiro com que você escapou."
+      "text": "A partida mais longa premia a paciência: despiste sempre, roube pouco e conserte quando puder. O ranking de dinheiro premia alvos grandes. O SURVIVAL é o teste mais puro, com três estrelas desde o início, nenhum assalto e só a sua direção. Entre na sua conta antes de jogar para que as pontuações valham e depois mande seu link de desafio para um amigo: a meta é o dinheiro com que você escapou."
     }
   ]
 }

@@ -25,7 +25,7 @@ export default {
       "items": [
         "Acércate despacio: por encima de cierta velocidad, el coche pasa sobre la marca sin detenerse.",
         "Un objetivo se cierra durante dos minutos y medio después de un golpe, así que planea una ruta con varias paradas.",
-        "Tu maletero limita lo que puedes llevarte de cada golpe. Un coche rápido con maletero pequeño se desperdicia en un banco."
+        "El botín no depende de tu coche: cualquier vehículo puede llevárselo todo, incluso del National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Quédate con la City Van un tiempo. Su maletero de 20.000 $ sirve para todos los objetivos salvo el National Bank, y unas cuantas mejoras de blindaje la hacen sorprendentemente dura. Empieza una mejora larga justo antes de dejar de jugar, ya que la investigación continúa con el juego cerrado."
+      "text": "Quédate con la City Van un tiempo. Puede llevarse el botín de cualquier objetivo, y unas cuantas mejoras de blindaje la hacen sorprendentemente dura. Empieza una mejora larga justo antes de dejar de jugar, ya que la investigación continúa con el juego cerrado."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "El National Bank guarda 100.000 $, pero el golpe dura 20 segundos, te deja en cinco estrellas y requiere a The Brain, que cobra 12.500 $ antes de cada partida. No lo intentes con un maletero pequeño: el Armored Van es el único vehículo que puede cargar con todo. Levanta las barricadas en cuanto estés sobre la marca, guarda al Hacker para la huida y llega con el blindaje al máximo."
+      "text": "El National Bank guarda 100.000 $, pero el golpe dura 20 segundos, te deja en cinco estrellas y requiere a The Brain, que cobra 12.500 $ antes de cada partida. Un vehículo resistente como el Armored Van te da las mejores opciones de escapar. Levanta las barricadas en cuanto estés sobre la marca, guarda al Hacker para la huida y llega con el blindaje al máximo."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "La partida más larga premia la paciencia: despista a menudo, roba poco y repara siempre que puedas. La clasificación de dinero premia los objetivos grandes y un maletero enorme. SURVIVAL es la prueba más pura, con tres estrellas desde el principio, sin golpes y solo tu conducción. Inicia sesión antes de jugar para que tus puntuaciones cuenten y luego envía tu enlace de reto a un amigo: el objetivo es el dinero con el que te escapaste."
+      "text": "La partida más larga premia la paciencia: despista a menudo, roba poco y repara siempre que puedas. La clasificación de dinero premia los objetivos grandes. SURVIVAL es la prueba más pura, con tres estrellas desde el principio, sin golpes y solo tu conducción. Inicia sesión antes de jugar para que tus puntuaciones cuenten y luego envía tu enlace de reto a un amigo: el objetivo es el dinero con el que te escapaste."
     }
   ]
 }

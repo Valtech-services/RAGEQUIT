@@ -25,7 +25,7 @@ export default {
       "items": [
         "Mendekatlah perlahan: di atas kecepatan tertentu, mobil melaju melewati penanda tanpa berhenti.",
         "Target tutup selama dua setengah menit setelah dikerjakan, jadi rencanakan rute dengan beberapa perhentian.",
-        "Bagasi membatasi apa yang bisa kamu ambil dari tiap pekerjaan. Mobil cepat berbagasi kecil sia-sia di bank."
+        "Hasil rampokan tidak bergantung pada mobilmu: setiap kendaraan bisa membawa semuanya, bahkan dari National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Pertahankan City Van untuk beberapa waktu. Bagasinya yang muat $20.000 cukup untuk semua target kecuali National Bank, dan beberapa upgrade lapis baja membuatnya mengejutkan tangguh. Mulailah upgrade yang panjang tepat sebelum berhenti bermain, karena riset terus berjalan saat game ditutup."
+      "text": "Pertahankan City Van untuk beberapa waktu. Mobil ini bisa membawa hasil dari target mana pun, dan beberapa upgrade lapis baja membuatnya sangat tangguh. Mulailah upgrade yang panjang tepat sebelum berhenti bermain, karena riset terus berjalan saat game ditutup."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "National Bank menyimpan $100.000, tetapi butuh 20 detik, langsung membawamu ke lima bintang, dan memerlukan The Brain, yang menarik bayaran $12.500 sebelum setiap permainan. Jangan coba dengan bagasi kecil: Armored Van satu-satunya kendaraan yang bisa mengangkut semuanya. Pasang penghalangmu begitu kamu berada di penanda, simpan Hacker untuk pelarian, dan datanglah dengan lapis baja penuh."
+      "text": "National Bank menyimpan $100.000, tetapi butuh 20 detik, langsung membawamu ke lima bintang, dan memerlukan The Brain, yang menarik bayaran $12.500 sebelum setiap permainan. Kendaraan tangguh seperti Armored Van memberimu peluang terbaik untuk lolos. Pasang penghalangmu begitu kamu berada di penanda, simpan Hacker untuk pelarian, dan datanglah dengan lapis baja penuh."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Permainan terlama menghargai kesabaran: sering-seringlah lolos, rampok sedikit, dan perbaiki mobil kapan pun bisa. Leaderboard uang menghargai target besar dan bagasi besar. SURVIVAL adalah ujian paling murni, dengan tiga bintang sejak awal, tanpa perampokan, dan hanya kemampuan menyetirmu. Masuklah sebelum bermain agar skormu tercatat, lalu kirim tautan tantanganmu ke teman: targetnya adalah uang yang berhasil kamu bawa kabur."
+      "text": "Permainan terlama menghargai kesabaran: sering-seringlah lolos, rampok sedikit, dan perbaiki mobil kapan pun bisa. Leaderboard uang menghargai target besar. SURVIVAL adalah ujian paling murni, dengan tiga bintang sejak awal, tanpa perampokan, dan hanya kemampuan menyetirmu. Masuklah sebelum bermain agar skormu tercatat, lalu kirim tautan tantanganmu ke teman: targetnya adalah uang yang berhasil kamu bawa kabur."
     }
   ]
 }

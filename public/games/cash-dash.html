@@ -11,6 +11,7 @@
 :root {
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lift: 0px; /* phones: controls and title menu raised by 16 % of the height (see the media query) */
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --cherry: #e8333f;
@@ -97,7 +98,7 @@ button { font-family: var(--font); color: inherit; }
 #busted b { display: block; height: 7px; margin: 6px auto 0; width: 170px; border-radius: 2px; background: linear-gradient(90deg, var(--cop), var(--cherry)); transform-origin: left; box-shadow: 0 0 0 2px #000; }
 
 /* joystick (bottom left) and action buttons (bottom right), clear of the browser bar */
-#joy { position: absolute; left: calc(22px + var(--safe-left)); bottom: calc(30px + var(--safe-bottom)); width: 132px; height: 132px; pointer-events: none; transition: opacity .2s; }
+#joy { position: absolute; left: calc(22px + var(--safe-left)); bottom: calc(30px + var(--lift) + var(--safe-bottom)); width: 132px; height: 132px; pointer-events: none; transition: opacity .2s; }
 #joy.idle { opacity: .8; }
 #joyBase { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(8,10,16,.25) 0 52%, rgba(8,10,16,.5) 53% 100%); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 4px 10px rgba(0,0,0,.25); }
 #joyBase i { position: absolute; width: 0; height: 0; border: 7px solid transparent; opacity: .8; }
@@ -112,14 +113,14 @@ button { font-family: var(--font); color: inherit; }
 .act .ring { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; -webkit-mask: radial-gradient(circle closest-side, transparent 84%, #000 86%); mask: radial-gradient(circle closest-side, transparent 84%, #000 86%); }
 .act svg { position: relative; width: 26px; height: 26px; margin-bottom: 12px; }
 .act span { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 11px; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
-#nitroBtn { width: 84px; height: 84px; right: calc(20px + var(--safe-right)); bottom: calc(30px + var(--safe-bottom));
+#nitroBtn { width: 84px; height: 84px; right: calc(20px + var(--safe-right)); bottom: calc(30px + var(--lift) + var(--safe-bottom));
   background: radial-gradient(circle at 50% 35%, #ffb03f, #ff5a2b); box-shadow: 0 5px 0 #b3361a, 0 0 0 3px #0e1119; }
 #nitroBtn.cool { filter: saturate(.25) brightness(.85); }
-#driftBtn { width: 66px; height: 66px; right: calc(112px + var(--safe-right)); bottom: calc(58px + var(--safe-bottom));
+#driftBtn { width: 66px; height: 66px; right: calc(112px + var(--safe-right)); bottom: calc(58px + var(--lift) + var(--safe-bottom));
   background: radial-gradient(circle at 50% 35%, #69a8ff, #2a62d0); box-shadow: 0 4px 0 #173e8a, 0 0 0 3px #0e1119; }
 #driftBtn svg { width: 22px; height: 22px; margin-bottom: 10px; }
 #driftBtn span { bottom: 9px; font-size: 10px; }
-#hint { position: absolute; left: calc(22px + var(--safe-left)); bottom: calc(172px + var(--safe-bottom)); padding: 8px 12px; border-radius: 8px;
+#hint { position: absolute; left: calc(22px + var(--safe-left)); bottom: calc(172px + var(--lift) + var(--safe-bottom)); padding: 8px 12px; border-radius: 8px;
   background: var(--panel); font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #fff; transition: opacity .4s; max-width: 230px; }
 #hint.off { opacity: 0; }
 
@@ -179,7 +180,9 @@ button { font-family: var(--font); color: inherit; }
 #logo img { display: block; width: min(84vw, 430px, 62dvh); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); animation: wob 2.6s ease-in-out infinite; }
 @keyframes wob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 #tagline { margin-top: 4px; transform: rotate(-4deg); font-family: var(--script); font-size: clamp(24px, 7vw, 36px); color: #fff; text-shadow: var(--stroke-s), 0 0 12px rgba(0,0,0,.6); }
-#titleMenu { width: min(100%, 410px); }
+#logoBox, #titleMenu { flex-shrink: 0; }
+#titleMenu { width: min(100%, 410px); margin-top: auto; }
+#title::after { content: ''; flex: 0 1 var(--lift); } /* shrinks first when the menu is tall */
 #chalBox { display: none; margin-bottom: 6px; padding: 10px 12px; border-radius: 2px; background: var(--gold); font-size: 13px; font-weight: 900; color: var(--ink); }
 #bestLine { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding: 0 2px; font-size: 12px; font-weight: 900; letter-spacing: 1px; color: #fff; text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; }
 #bestLine b { font-family: var(--disp); font-weight: 400; font-size: 18px; color: var(--cash); text-shadow: var(--stroke-s); }
@@ -245,7 +248,7 @@ button { font-family: var(--font); color: inherit; }
 #calmBox.jam #calmT { color: #c9a6ff; }
 #calmT { font-family: var(--disp); font-size: 18px; color: var(--gold); text-shadow: var(--stroke-s); font-variant-numeric: tabular-nums; }
 #calmS { font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: #dfe5f0; }
-#spells { position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(128px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
+#spells { position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(128px + var(--lift) + var(--safe-bottom)); display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
 .spell { position: relative; width: 52px; height: 52px; border: 0; padding: 0; border-radius: 50%; display: none; place-items: center; pointer-events: auto; cursor: pointer; color: #fff;
   background: radial-gradient(circle at 50% 35%, var(--c1), var(--c2)); box-shadow: 0 3px 0 var(--c3), 0 0 0 2.5px #0e1119; transition: transform .1s ease, filter .2s; }
 .spell.on { display: grid; }
@@ -312,9 +315,10 @@ body.kb .key { display: block; }
 #resFill { height: 100%; background: linear-gradient(90deg, #f0c850, #ffdf7a); transform-origin: left; transform: scaleX(0); }
 #resAd { margin: 0; padding: 9px 12px; font-size: 13px; }
 #garageMsg { min-height: 14px; margin-top: 4px; font-size: 12px; font-weight: 800; color: #ff8a7a; text-align: center; }
+@media (pointer: coarse) and (orientation: portrait) { :root { --lift: 16vh; } @supports (height: 1dvh) { :root { --lift: 16dvh; } } #robBox { top: calc(152px + var(--safe-top)); bottom: auto; } }
 @media (pointer: fine) { #robBox { bottom: calc(96px + var(--safe-bottom)); } }
 @media (prefers-reduced-motion: reduce) { #logo img, .row.pulse, #stars.search svg.on { animation: none; } }
-@media (max-height: 600px) { #logo img { width: min(52vw, 230px, 40dvh); } #tagline { font-size: 22px; } .row { padding: 10px 12px; font-size: 14px; } #joy { width: 112px; height: 112px; } #hint { bottom: calc(150px + var(--safe-bottom)); } #overScore { font-size: 40px; } .phead h2 { font-size: 32px; } }
+@media (max-height: 600px) { #logo img { width: min(52vw, 230px, 40dvh); } #tagline { font-size: 22px; } .row { padding: 10px 12px; font-size: 14px; } #joy { width: 112px; height: 112px; } #hint { bottom: calc(150px + var(--lift) + var(--safe-bottom)); } #overScore { font-size: 40px; } .phead h2 { font-size: 32px; } }
 </style>
 </head>
 <body>
@@ -502,16 +506,16 @@ const rnd = Math.random;
    Stats are on the game's own scale (1 = best in the game). Each car can be upgraded
    from its base to its own 100 %: a maxed pickup still is not as fast as a maxed hypercoupe. */
 const CARS = [
-  { id: 'van', model: 'rally_van_cafune', name: 'City Van', price: 0, trunk: 20000, base: { s: 0.42, a: 0.58, h: 0.42 }, max: { s: 0.58, a: 0.76, h: 0.56 } },
-  { id: 'hatch', model: 'street_hatchback_brigadeiro', name: 'Corner Hatch', price: 7500, trunk: 8000, base: { s: 0.47, a: 0.36, h: 0.62 }, max: { s: 0.64, a: 0.5, h: 0.82 } },
-  { id: 'sedan', model: 'rally_sedan_quindim', name: 'Getaway Sedan', price: 15000, trunk: 15000, base: { s: 0.52, a: 0.5, h: 0.54 }, max: { s: 0.7, a: 0.66, h: 0.7 } },
-  { id: 'pickup', model: 'rally_pickup_ticao', name: 'Pickup', price: 27500, trunk: 40000, base: { s: 0.55, a: 0.72, h: 0.46 }, max: { s: 0.7, a: 0.9, h: 0.6 } },
-  { id: 'suv', model: 'rally_suv_borrasca', name: 'Trail 4x4', price: 42500, trunk: 30000, base: { s: 0.56, a: 0.8, h: 0.5 }, max: { s: 0.72, a: 0.96, h: 0.66 } },
-  { id: 'turbo', model: 'rally_hatchback_corisco', name: 'Turbo Hatch', price: 60000, trunk: 10000, base: { s: 0.62, a: 0.42, h: 0.8 }, max: { s: 0.8, a: 0.58, h: 1 } },
-  { id: 'coupe', model: 'rally_coupe_lampiao', name: 'Muscle Coupe', price: 85000, trunk: 12000, base: { s: 0.72, a: 0.46, h: 0.6 }, max: { s: 0.9, a: 0.6, h: 0.78 } },
-  { id: 'armored', model: 'rally_van_lestada', name: 'Armored Van', price: 115000, trunk: 100000, base: { s: 0.6, a: 0.9, h: 0.46 }, max: { s: 0.76, a: 1, h: 0.62 } },
-  { id: 'super', model: 'rally_sedan_minuano', name: 'Super Sedan', price: 155000, trunk: 25000, base: { s: 0.74, a: 0.62, h: 0.74 }, max: { s: 0.92, a: 0.8, h: 0.9 } },
-  { id: 'hyper', model: 'rally_coupe_redemoinho', name: 'Hypercoupe', price: 210000, trunk: 10000, base: { s: 0.8, a: 0.42, h: 0.74 }, max: { s: 1, a: 0.56, h: 0.92 } },
+  { id: 'van', model: 'rally_van_cafune', name: 'City Van', price: 0, base: { s: 0.42, a: 0.58, h: 0.42 }, max: { s: 0.58, a: 0.76, h: 0.56 } },
+  { id: 'hatch', model: 'street_hatchback_brigadeiro', name: 'Corner Hatch', price: 7500, base: { s: 0.47, a: 0.36, h: 0.62 }, max: { s: 0.64, a: 0.5, h: 0.82 } },
+  { id: 'sedan', model: 'rally_sedan_quindim', name: 'Getaway Sedan', price: 15000, base: { s: 0.52, a: 0.5, h: 0.54 }, max: { s: 0.7, a: 0.66, h: 0.7 } },
+  { id: 'pickup', model: 'rally_pickup_ticao', name: 'Pickup', price: 27500, base: { s: 0.55, a: 0.72, h: 0.46 }, max: { s: 0.7, a: 0.9, h: 0.6 } },
+  { id: 'suv', model: 'rally_suv_borrasca', name: 'Trail 4x4', price: 42500, base: { s: 0.56, a: 0.8, h: 0.5 }, max: { s: 0.72, a: 0.96, h: 0.66 } },
+  { id: 'turbo', model: 'rally_hatchback_corisco', name: 'Turbo Hatch', price: 60000, base: { s: 0.62, a: 0.42, h: 0.8 }, max: { s: 0.8, a: 0.58, h: 1 } },
+  { id: 'coupe', model: 'rally_coupe_lampiao', name: 'Muscle Coupe', price: 85000, base: { s: 0.72, a: 0.46, h: 0.6 }, max: { s: 0.9, a: 0.6, h: 0.78 } },
+  { id: 'armored', model: 'rally_van_lestada', name: 'Armored Van', price: 115000, base: { s: 0.6, a: 0.9, h: 0.46 }, max: { s: 0.76, a: 1, h: 0.62 } },
+  { id: 'super', model: 'rally_sedan_minuano', name: 'Super Sedan', price: 155000, base: { s: 0.74, a: 0.62, h: 0.74 }, max: { s: 0.92, a: 0.8, h: 0.9 } },
+  { id: 'hyper', model: 'rally_coupe_redemoinho', name: 'Hypercoupe', price: 210000, base: { s: 0.8, a: 0.42, h: 0.74 }, max: { s: 1, a: 0.56, h: 0.92 } },
 ];
 const STAT_KEYS = ['s', 'a', 'h'], STAT_NAME = { s: 'ENGINE', a: 'ARMOR', h: 'HANDLING' }, STAT_BAR = { s: 'SPEED', a: 'ARMOR', h: 'HANDLING' };
 const UP_MAX = 5, UP_COST = [1, 1.7, 2.6, 3.8, 5.2], UP_TIME = [45, 120, 360, 900, 1800]; // research time in seconds per level
@@ -647,7 +651,7 @@ if (params.cd_beat && /^\d+$/.test(params.cd_beat)) challenge = { beat: Math.max
 /* ================= AUDIO ================= */
 const SND = {
   ctx: null, master: null, buf: {}, on: store('snd') !== '0', engine: null, skid: null, siren: null,
-  names: ['engine', 'impact', 'skid', 'power', 'combo', 'shield', 'over', 'tick', 'warp'],
+  names: ['impact', 'skid', 'power', 'combo', 'shield', 'over', 'tick', 'warp'],
   init() {
     if (this.ctx) return;
     try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
@@ -674,11 +678,49 @@ const SND = {
   },
   startLoops() {
     if (!this.ctx || this.engine) return;
-    this.engine = this.loop('engine'); this.skid = this.loop('skid');
+    this.engine = this.buildEngine(); this.skid = this.loop('skid');
     const o = this.ctx.createOscillator(), lfo = this.ctx.createOscillator(), lg = this.ctx.createGain(), g = this.ctx.createGain(), f = this.ctx.createBiquadFilter();
     o.type = 'triangle'; o.frequency.value = 780; lfo.type = 'square'; lfo.frequency.value = 1.6; lg.gain.value = 160;
     lfo.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 2200; o.connect(f); f.connect(g); g.gain.value = 0; g.connect(this.master);
     o.start(); lfo.start(); this.siren = { g };
+  },
+  /* engine: exhaust pulses of an 8-cylinder (one buffer, its speed follows the revs) through a fixed
+     exhaust (resonances that do not move with the revs) and a muffler that opens with the throttle */
+  buildEngine() {
+    const C = this.ctx, sr = C.sampleRate, RPM = 2000, CYC = 20, cyl = 60 / RPM * 2 / 8, n = Math.round(CYC * 8 * cyl * sr), b = C.createBuffer(1, n, sr), d = b.getChannelData(0);
+    const R = mulberry(8), amp = [1, 0.72, 0.9, 0.62, 0.97, 0.8, 0.68, 0.88], off = [0, 0.07, -0.03, 0.05, 0, -0.06, 0.04, -0.02];
+    for (let k = 0; k < CYC * 8; k++) {
+      const c = k % 8, at = Math.round((k + off[c]) * cyl * sr), a = amp[c] * (0.93 + R() * 0.14), len = Math.round(0.012 * sr); let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / sr, up = Math.min(1, t / 0.0009); lp += (R() * 2 - 1 - lp) * 0.22;
+        d[(at + i + n) % n] += a * up * (Math.exp(-t / 0.0021) - 0.42 * Math.exp(-t / 0.0048) + lp * 0.35 * Math.exp(-t / 0.003));
+      }
+    }
+    let m = 0, pk = 0; for (let i = 0; i < n; i++) m += d[i]; m /= n;
+    for (let i = 0; i < n; i++) { d[i] -= m; pk = Math.max(pk, Math.abs(d[i])); } for (let i = 0; i < n; i++) d[i] /= pk;
+    const s = C.createBufferSource(), pre = C.createGain(), ws = C.createWaveShaper(), lp = C.createBiquadFilter(), g = C.createGain();
+    s.buffer = b; s.loop = true; s.playbackRate.value = 0.45; pre.gain.value = 1.6;
+    const cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) cv[i] = Math.tanh((i / 512 - 1) * 2); ws.curve = cv;
+    s.connect(pre); pre.connect(ws); let node = ws;
+    [['peaking', 95, 1.1, 7], ['peaking', 230, 1.2, 3], ['peaking', 620, 0.9, 7], ['highshelf', 2600, 0.7, -8]].forEach((q) => { const f = C.createBiquadFilter(); f.type = q[0]; f.frequency.value = q[1]; f.Q.value = q[2]; f.gain.value = q[3]; node.connect(f); node = f; });
+    lp.type = 'lowpass'; lp.frequency.value = 500; lp.Q.value = 0.6; node.connect(lp); lp.connect(g); g.gain.value = 0; g.connect(this.master); s.start();
+    return { s, g, lp, rpm: 900, gear: 0, cut: 0, v: 0, pull: 0 };
+  },
+  // gearbox: the revs climb in each gear, drop on the shift, and settle when the throttle is released
+  drive(dt, speed, load, nitro, heavy) {
+    const E = this.engine; if (!E || !this.ctx) return;
+    const top = [0, 7, 13, 20, 28, 40];
+    if (E.gear < 4 && speed > top[E.gear + 1] * 0.97) { E.gear++; E.cut = 0.13; }
+    else if (E.gear > 0 && speed < top[E.gear] * 0.8) E.gear--;
+    // full voice only while the car gains speed; at a steady speed the engine calms down
+    const acc = dt > 0 ? (speed - E.v) / dt : 0; E.v = speed; E.pull += ((acc > 0.8 ? 1 : 0.35) * load - E.pull) * Math.min(1, dt * 4); load = E.pull;
+    const hi = (nitro ? 5900 : 5000) - heavy * 1100, rev = Math.min(1.1, speed / top[E.gear + 1]);
+    const want = Math.max(820 + load * 500, rev * hi * (0.8 + load * 0.2));
+    E.rpm += (want - E.rpm) * Math.min(1, dt * (want < E.rpm ? 9 : 6)); E.cut = Math.max(0, E.cut - dt);
+    const x = E.rpm / 5000, t = this.ctx.currentTime, on = E.cut > 0 ? 0.35 : 0.45 + load * 0.55;
+    E.s.playbackRate.setTargetAtTime(E.rpm / 2000, t, 0.03);
+    E.lp.frequency.setTargetAtTime((480 + x * 1700) * (0.6 + on * 0.8) * (nitro ? 1.5 : 1), t, 0.05);
+    E.g.gain.setTargetAtTime((0.07 + x * 0.05) * on * (nitro ? 1.2 : 1), t, 0.05);
   },
   set(loop, vol, rate) { if (!loop || !this.ctx) return; loop.g.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.08); if (rate && loop.s) loop.s.playbackRate.setTargetAtTime(rate, this.ctx.currentTime, 0.08); },
 };
@@ -1369,16 +1411,14 @@ function updateTargets(dt, t) {
   if (!G.robTgt && near && best < 3.1 && Math.abs(player.speed) < 14) { startRob(near); player.speed *= 0.2; player.vx *= 0.2; player.vz *= 0.2; }
   const tg = G.robTgt; if (!tg) return;
   if (Math.hypot(tg.x - player.x, tg.z - player.z) > 4) { knockedOff(); return; } // pushed off the marker
-  const T = TGT[tg.type], cap = robCap(tg);
+  const T = TGT[tg.type];
   G.robT += dt;
-  const k = Math.min(1, G.robT / T.time), due = Math.min(cap, Math.floor(T.loot * k));
+  const k = Math.min(1, G.robT / T.time), due = Math.floor(T.loot * k);
   if (due > G.robGot) { G.cash += due - G.robGot; G.robGot = due; }
   tg.fill.scale.setScalar(Math.max(0.001, k));
   if (rnd() < 0.35) emit(tg.x, 0.6, tg.z, 1, rnd() < 0.5 ? '#72cc72' : T.col, { speed: 2, up: 3, life: 0.5, size: 0.6 });
-  if (k >= 1 || G.robGot >= cap) finishRob(tg);
+  if (k >= 1) finishRob(tg);
 }
-// what this car can carry away from this job (the trunk limits the big ones)
-function robCap(t) { return Math.min(TGT[t.type].loot, carDef(player.def.id).trunk); }
 // a car rammed you on the job: you keep what was counted, the job is over
 function knockedOff() { if (!G.robTgt) return; banner('KNOCKED OFF THE JOB', 'You keep $' + fmt(G.robGot), '#ff6a5a', true); vibrate(40); leaveTarget(); }
 function startRob(t) {
@@ -1403,10 +1443,10 @@ function leaveTarget() {
 }
 function finishRob(t) {
   const T = TGT[t.type];
-  const got = G.robGot, full = got >= T.loot;
+  const got = G.robGot;
   G.robTgt = null; t.cool = TGT_COOL; t.fill.scale.setScalar(0.001); G.st.heists++; G.st.full++; G.robT = 0; G.robGot = 0;
   if (t.type === 'grand') { G.st.grand++; G.brain = false; }
-  banner('+$' + fmt(got), full ? T.name.charAt(0) + T.name.slice(1).toLowerCase() + ' cleaned out' : 'Trunk full', '#72cc72');
+  banner('+$' + fmt(got), T.name.charAt(0) + T.name.slice(1).toLowerCase() + ' cleaned out', '#72cc72');
   emit(t.x, 1.2, t.z, 26, '#72cc72', { speed: 7, up: 8, life: 0.8, size: 0.8 });
   SND.play('combo', 0.7, 1.1); SND.play('power', 0.5, 1.3); vibrate(40);
   if (!G.policeOn) sendPolice(T.stars + 1, T.name + ' ALARM'); // the quiet first job: the alarm rings now
@@ -2851,8 +2891,7 @@ function updateHud() {
     const T = TGT[G.robTgt.type];
     $('robName').textContent = T.name;
     $('robFill').style.transform = 'scaleX(' + clamp(G.robT / T.time, 0, 1) + ')';
-    const cap = robCap(G.robTgt);
-    $('robHint').textContent = '$' + fmt(G.robGot) + ' of $' + fmt(cap) + (cap < T.loot ? ' (trunk)' : '');
+    $('robHint').textContent = '$' + fmt(G.robGot) + ' of $' + fmt(T.loot);
     $('robLeave').textContent = TOUCH ? 'push the stick to leave' : 'hold an arrow to leave';
   }
   const cb = $('calmBox'), calm = !G.policeOn, jam = G.jamT > 0;
@@ -3203,8 +3242,7 @@ function renderGarage() {
   const c = carDef(garageSel), own = SAVE.owned.indexOf(c.id) >= 0, st = carStats(c.id);
   // bars on the game scale: filled = now, light part = this car's own 100 %
   const bar = (k) => '<div class="bar"><span>' + STAT_BAR[k] + '</span><i><em style="width:' + Math.round(c.max[k] * 100) + '%"></em><b style="width:' + Math.round(st[k] * 100) + '%"></b></i><s>' + Math.round((st[k] - c.base[k]) / (c.max[k] - c.base[k]) * 100) + '%</s></div>';
-  $('carInfo').innerHTML = '<div style="font-size:15px;font-weight:900">' + c.name + '</div>' + STAT_KEYS.map(bar).join('') +
-    '<div class="bar"><span>TRUNK</span><i><b style="width:' + Math.round(c.trunk / 1000) + '%;background:linear-gradient(90deg,#3f9b3f,#72cc72)"></b></i><s>$' + fmt(c.trunk / 1000) + 'k</s></div>';
+  $('carInfo').innerHTML = '<div style="font-size:15px;font-weight:900">' + c.name + '</div>' + STAT_KEYS.map(bar).join('');
   $('upgrades').innerHTML = own ? STAT_KEYS.map((k) => {
     const lv = upLevel(c.id, k), busy = SAVE.res && SAVE.res.car === c.id && SAVE.res.stat === k, max = lv >= UP_MAX;
     let pips = ''; for (let i = 0; i < UP_MAX; i++) pips += '<i' + (i < lv ? ' class="on"' : '') + '></i>';
@@ -3357,8 +3395,8 @@ function frame(now) {
     else { driveCar(player, sim, 0, true, 0, 3, 0, 4); G.cops.forEach((c) => copAI(c, sim)); G.traffic.forEach((v) => trafficAI(v, sim)); }
     if (state === 'play') {
       updateHud();
-      const sp = Math.abs(player.speed) / 32;
-      SND.set(SND.engine, 0.1 + sp * 0.14, 0.7 + sp * 0.95);
+      const K = INPUT.keys, gas = G.robTgt || G.over ? 0 : K.up || K.down || K.left || K.right ? 1 : Math.min(1, Math.hypot(INPUT.jx, INPUT.jy));
+      SND.drive(dt, Math.abs(player.speed), gas, G.nitroOn > 0, 1 - player.def.speed);
       SND.set(SND.skid, (INPUT.drift || player.slip > 4) && player.speed > 9 ? 0.2 : 0);
     }
   }
@@ -3417,7 +3455,7 @@ boot();
 /* ================= TEST HOOK ================= */
 if (location.hash.indexOf('cdtest') >= 0) {
   window.CD_TEST = {
-    get G() { return G; }, get state() { return state; }, get player() { return player; }, get SAVE() { return SAVE; },
+    get G() { return G; }, get state() { return state; }, get player() { return player; }, get SAVE() { return SAVE; }, get SND() { return SND; },
     god(on) { if (G) G.god = !!on; },
     time(s) { if (G) G.time = s; },
     stars(n) { if (G) raiseStars(n); },

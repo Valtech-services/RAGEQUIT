@@ -25,7 +25,7 @@ export default {
       "items": [
         "Approchez doucement : au-dessus d'une certaine vitesse, la voiture passe sur le marqueur sans s'arrêter.",
         "Une cible reste fermée pendant deux minutes et demie après un braquage, prévoyez donc un itinéraire avec plusieurs étapes.",
-        "Votre coffre limite ce que vous pouvez prendre à chaque braquage. Une voiture rapide au petit coffre est gâchée sur une banque."
+        "Le butin ne dépend pas de votre voiture : chaque véhicule peut tout emporter, même à la National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Gardez le City Van un moment. Son coffre de 20 000 $ suffit pour toutes les cibles sauf la National Bank, et quelques améliorations de blindage le rendent étonnamment robuste. Lancez une longue amélioration juste avant d'arrêter de jouer, car la recherche continue quand le jeu est fermé."
+      "text": "Gardez le City Van un moment. Il peut emporter le butin de n'importe quelle cible, et quelques améliorations de blindage le rendent étonnamment robuste. Lancez une longue amélioration juste avant d'arrêter de jouer, car la recherche continue quand le jeu est fermé."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "La National Bank renferme 100 000 $, mais le braquage dure 20 secondes, vous met à cinq étoiles et exige The Brain, qui réclame 12 500 $ avant chaque partie. Ne tentez pas le coup avec un petit coffre : l'Armored Van est le seul véhicule capable de tout emporter. Dressez vos barricades dès que vous êtes sur le marqueur, gardez le Hacker pour la fuite et arrivez avec le blindage au maximum."
+      "text": "La National Bank renferme 100 000 $, mais le braquage dure 20 secondes, vous met à cinq étoiles et exige The Brain, qui réclame 12 500 $ avant chaque partie. Un véhicule solide comme l'Armored Van vous donne les meilleures chances de vous en sortir. Dressez vos barricades dès que vous êtes sur le marqueur, gardez le Hacker pour la fuite et arrivez avec le blindage au maximum."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "La partie la plus longue récompense la patience : semez souvent, braquez peu et réparez dès que vous le pouvez. Le classement du cash récompense les grosses cibles et un grand coffre. SURVIVAL est le test le plus pur, avec trois étoiles dès le départ, aucun braquage et rien d'autre que votre conduite. Connectez-vous avant de jouer pour que vos scores comptent, puis envoyez votre lien de défi à un ami : l'objectif, c'est le cash que vous avez réussi à emporter."
+      "text": "La partie la plus longue récompense la patience : semez souvent, braquez peu et réparez dès que vous le pouvez. Le classement du cash récompense les grosses cibles. SURVIVAL est le test le plus pur, avec trois étoiles dès le départ, aucun braquage et rien d'autre que votre conduite. Connectez-vous avant de jouer pour que vos scores comptent, puis envoyez votre lien de défi à un ami : l'objectif, c'est le cash que vous avez réussi à emporter."
     }
   ]
 }

@@ -25,7 +25,7 @@ export default {
       "items": [
         "Nader langzaam: boven een bepaalde snelheid rijdt de auto over de markering zonder te stoppen.",
         "Een doelwit sluit na een klus twee en een halve minuut, dus plan een route met meerdere stops.",
-        "Je kofferbak beperkt wat je per klus kunt meenemen. Een snelle auto met een kleine kofferbak is bij een bank verspild."
+        "De buit hangt niet af van je auto: elk voertuig kan alles meenemen, zelfs uit de National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Houd de City Van nog even. Zijn kofferbak van $20.000 volstaat voor elk doelwit behalve de National Bank, en een paar pantserupgrades maken hem verrassend taai. Start een lange upgrade vlak voordat je stopt met spelen, want het onderzoek loopt door terwijl het spel gesloten is."
+      "text": "Houd de City Van nog even. Hij kan de buit van elk doelwit meenemen, en een paar pantserupgrades maken hem verrassend stevig. Start een lange upgrade vlak voordat je stopt met spelen, want het onderzoek loopt door terwijl het spel gesloten is."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "De National Bank bevat $100.000, maar de klus duurt 20 seconden, brengt je op vijf sterren en vereist The Brain, die voor elke run $12.500 vraagt. Probeer het niet met een kleine kofferbak: de Armored Van is het enige voertuig dat alles kan meenemen. Zet je barricades neer zodra je op de markering staat, bewaar de Hacker voor de ontsnapping en kom aan met vol pantser."
+      "text": "De National Bank bevat $100.000, maar de klus duurt 20 seconden, brengt je op vijf sterren en vereist The Brain, die voor elke run $12.500 vraagt. Een stevig voertuig zoals de Armored Van geeft je de beste kans om weg te komen. Zet je barricades neer zodra je op de markering staat, bewaar de Hacker voor de ontsnapping en kom aan met vol pantser."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "De langste run beloont geduld: vaak ontsnappen, weinig roven en repareren wanneer het kan. De geldranglijst beloont grote doelwitten en een grote kofferbak. SURVIVAL is de zuiverste test, met drie sterren vanaf het begin, geen overvallen en niets dan je rijkunst. Log in voordat je speelt zodat je scores meetellen en stuur daarna je uitdagingslink naar een vriend: het doel is het geld waarmee je bent ontsnapt."
+      "text": "De langste run beloont geduld: vaak ontsnappen, weinig roven en repareren wanneer het kan. De geldranglijst beloont grote doelwitten. SURVIVAL is de zuiverste test, met drie sterren vanaf het begin, geen overvallen en niets dan je rijkunst. Log in voordat je speelt zodat je scores meetellen en stuur daarna je uitdagingslink naar een vriend: het doel is het geld waarmee je bent ontsnapt."
     }
   ]
 }

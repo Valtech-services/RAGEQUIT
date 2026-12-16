@@ -25,7 +25,7 @@ export default {
       "items": [
         "Podjeżdżaj powoli: powyżej pewnej prędkości auto przejeżdża po znaczniku bez zatrzymania.",
         "Cel zamyka się na dwie i pół minuty po robocie, więc zaplanuj trasę z kilkoma postojami.",
-        "Bagażnik ogranicza, ile możesz zabrać z każdej roboty. Szybkie auto z małym bagażnikiem jest zmarnowane przy banku."
+        "Łup nie zależy od auta: każdy pojazd może zabrać wszystko, nawet z National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Zostań na City Van jeszcze przez jakiś czas. Jego bagażnik na 20 000 $ wystarcza do każdego celu poza National Bank, a kilka ulepszeń pancerza czyni go zaskakująco wytrzymałym. Zacznij długie ulepszenie tuż przed zakończeniem gry, bo badania trwają dalej, gdy gra jest zamknięta."
+      "text": "Zostań na City Van jeszcze przez jakiś czas. Może zabrać łup z każdego celu, a kilka ulepszeń pancerza czyni go zaskakująco wytrzymałym. Zacznij długie ulepszenie tuż przed zakończeniem gry, bo badania trwają dalej, gdy gra jest zamknięta."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "W National Bank leży 100 000 $, ale robota trwa 20 sekund, wprowadza cię na pięć gwiazdek i wymaga The Brain, który przed każdym przejazdem pobiera 12 500 $. Nie próbuj z małym bagażnikiem: Armored Van to jedyny pojazd, który uniesie wszystko. Postaw barykady od razu po wjechaniu na znacznik, zostaw Hackera na ucieczkę i przyjedź z pełnym pancerzem."
+      "text": "W National Bank leży 100 000 $, ale robota trwa 20 sekund, wprowadza cię na pięć gwiazdek i wymaga The Brain, który przed każdym przejazdem pobiera 12 500 $. Wytrzymały pojazd, taki jak Armored Van, daje największe szanse na ucieczkę. Postaw barykady od razu po wjechaniu na znacznik, zostaw Hackera na ucieczkę i przyjedź z pełnym pancerzem."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Najdłuższy przejazd nagradza cierpliwość: często gub pościg, mało rabuj i naprawiaj się przy każdej okazji. Ranking gotówki nagradza duże cele i duży bagażnik. SURVIVAL to najczystszy sprawdzian: trzy gwiazdki od początku, żadnych skoków i tylko twoja jazda. Zaloguj się przed grą, żeby twoje wyniki się liczyły, a potem wyślij znajomemu link z wyzwaniem: celem jest gotówka, z którą udało ci się uciec."
+      "text": "Najdłuższy przejazd nagradza cierpliwość: często gub pościg, mało rabuj i naprawiaj się przy każdej okazji. Ranking gotówki nagradza duże cele. SURVIVAL to najczystszy sprawdzian: trzy gwiazdki od początku, żadnych skoków i tylko twoja jazda. Zaloguj się przed grą, żeby twoje wyniki się liczyły, a potem wyślij znajomemu link z wyzwaniem: celem jest gotówka, z którą udało ci się uciec."
     }
   ]
 }

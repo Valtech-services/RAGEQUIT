@@ -25,7 +25,7 @@ export default {
       "items": [
         "Avvicinati piano: oltre una certa velocità, l'auto supera il segnalino senza fermarsi.",
         "Un bersaglio resta chiuso per due minuti e mezzo dopo un colpo, quindi pianifica un percorso con più tappe.",
-        "Il bagagliaio limita quanto puoi portare via da ogni colpo. Un'auto veloce con un bagagliaio piccolo è sprecata su una banca."
+        "Il bottino non dipende dalla tua auto: ogni veicolo può portare via tutto, anche dalla National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Tieni il City Van per un po'. Il suo bagagliaio da 20.000 $ basta per tutti i bersagli tranne la National Bank, e qualche potenziamento della corazza lo rende sorprendentemente robusto. Avvia un potenziamento lungo poco prima di smettere di giocare, perché la ricerca continua a gioco chiuso."
+      "text": "Tieni il City Van per un po'. Può portare via il bottino di qualsiasi bersaglio, e qualche potenziamento della corazza lo rende sorprendentemente resistente. Avvia un potenziamento lungo poco prima di smettere di giocare, perché la ricerca continua a gioco chiuso."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "La National Bank custodisce 100.000 $, ma il colpo dura 20 secondi, ti porta a cinque stelle e richiede The Brain, che chiede 12.500 $ prima di ogni partita. Non provarci con un bagagliaio piccolo: l'Armored Van è l'unico veicolo che può portare via tutto. Erigi le barricate appena sei sul segnalino, tieni l'Hacker per la fuga e arriva con la corazza al massimo."
+      "text": "La National Bank custodisce 100.000 $, ma il colpo dura 20 secondi, ti porta a cinque stelle e richiede The Brain, che chiede 12.500 $ prima di ogni partita. Un veicolo robusto come l'Armored Van ti dà le migliori possibilità di farla franca. Erigi le barricate appena sei sul segnalino, tieni l'Hacker per la fuga e arriva con la corazza al massimo."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "La partita più lunga premia la pazienza: semina spesso, rapina poco e ripara ogni volta che puoi. La classifica dei contanti premia i grossi bersagli e un grande bagagliaio. SURVIVAL è la prova più pura, con tre stelle fin dall'inizio, nessun colpo e solo la tua guida. Accedi prima di giocare, così i tuoi punteggi contano, poi manda il tuo link di sfida a un amico: l'obiettivo sono i soldi con cui sei riuscito a scappare."
+      "text": "La partita più lunga premia la pazienza: semina spesso, rapina poco e ripara ogni volta che puoi. La classifica dei contanti premia i grossi bersagli. SURVIVAL è la prova più pura, con tre stelle fin dall'inizio, nessun colpo e solo la tua guida. Accedi prima di giocare, così i tuoi punteggi contano, poi manda il tuo link di sfida a un amico: l'obiettivo sono i soldi con cui sei riuscito a scappare."
     }
   ]
 }
