@@ -25,7 +25,7 @@ export default {
       "items": [
         "Yavaş yaklaş: belli bir hızın üstünde araba işaretin üstünden durmadan geçer.",
         "Bir hedef, işten sonra iki buçuk dakika boyunca kapanır, bu yüzden birkaç duraklı bir rota planla.",
-        "Bagajın, her işten alabileceğin miktarı sınırlar. Küçük bagajlı hızlı bir araba bir bankada boşa gider."
+        "Ganimet arabana bağlı değildir: her araç, National Bank dahil, her şeyi taşıyabilir."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "City Van'ı bir süre tut. 20.000 $'lık bagajı National Bank dışındaki her hedef için yeter ve birkaç zırh geliştirmesi onu şaşırtıcı derecede sağlam yapar. Oynamayı bırakmadan hemen önce uzun bir geliştirme başlat, çünkü araştırma oyun kapalıyken de sürer."
+      "text": "City Van'ı bir süre tut. Her hedefin ganimetini taşıyabilir ve birkaç zırh geliştirmesi onu şaşırtıcı derecede sağlam yapar. Oynamayı bırakmadan hemen önce uzun bir geliştirme başlat, çünkü araştırma oyun kapalıyken de sürer."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "National Bank 100.000 $ tutar, ama 20 saniye sürer, seni beş yıldıza çıkarır ve her oyundan önce 12.500 $ ücret alan The Brain'i gerektirir. Küçük bir bagajla denemeye kalkma: her şeyi taşıyabilen tek araç Armored Van'dır. İşaretin üstüne gelir gelmez barikatlarını kur, Hacker'ı kaçış için sakla ve zırhın dolu şekilde gel."
+      "text": "National Bank 100.000 $ tutar, ama 20 saniye sürer, seni beş yıldıza çıkarır ve her oyundan önce 12.500 $ ücret alan The Brain'i gerektirir. Armored Van gibi sağlam bir araç, kaçmak için sana en iyi şansı verir. İşaretin üstüne gelir gelmez barikatlarını kur, Hacker'ı kaçış için sakla ve zırhın dolu şekilde gel."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "En uzun oyun sabrı ödüllendirir: sık sık atlat, az soy ve fırsat buldukça onar. Nakit sıralaması büyük hedefleri ve büyük bir bagajı ödüllendirir. SURVIVAL en saf testtir: baştan üç yıldız, soygun yok ve yalnızca senin sürüşün. Skorların sayılsın diye oynamadan önce giriş yap, sonra meydan okuma bağlantını bir arkadaşına gönder: hedef, senin kaçırdığın nakittir."
+      "text": "En uzun oyun sabrı ödüllendirir: sık sık atlat, az soy ve fırsat buldukça onar. Nakit sıralaması büyük hedefleri ödüllendirir. SURVIVAL en saf testtir: baştan üç yıldız, soygun yok ve yalnızca senin sürüşün. Skorların sayılsın diye oynamadan önce giriş yap, sonra meydan okuma bağlantını bir arkadaşına gönder: hedef, senin kaçırdığın nakittir."
     }
   ]
 }

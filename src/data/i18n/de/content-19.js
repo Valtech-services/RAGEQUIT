@@ -25,7 +25,7 @@ export default {
       "items": [
         "Fahr langsam heran: Ab einer bestimmten Geschwindigkeit rollt das Auto über die Markierung, ohne anzuhalten.",
         "Ein Ziel schließt nach einem Job für zweieinhalb Minuten, plane also eine Route mit mehreren Stopps.",
-        "Dein Kofferraum begrenzt, was du pro Job mitnehmen kannst. Ein schnelles Auto mit kleinem Kofferraum ist bei einer Bank verschwendet."
+        "Die Beute hängt nicht von deinem Auto ab: Jedes Fahrzeug kann alles mitnehmen, sogar aus der National Bank."
       ]
     },
     {
@@ -63,7 +63,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Behalte den City Van noch eine Weile. Sein Kofferraum mit 20.000 $ reicht für jedes Ziel außer der National Bank, und ein paar Panzerungs-Upgrades machen ihn überraschend zäh. Starte ein langes Upgrade kurz bevor du aufhörst zu spielen, denn die Forschung läuft weiter, während das Spiel geschlossen ist."
+      "text": "Behalte den City Van noch eine Weile. Er kann die Beute jedes Ziels mitnehmen, und ein paar Panzerungs-Upgrades machen ihn erstaunlich robust. Starte ein langes Upgrade kurz bevor du aufhörst zu spielen, denn die Forschung läuft weiter, während das Spiel geschlossen ist."
     },
     {
       "type": "h2",
@@ -71,7 +71,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Die National Bank birgt 100.000 $, aber der Job dauert 20 Sekunden, bringt dich auf fünf Sterne und erfordert The Brain, der vor jedem Run 12.500 $ verlangt. Versuch es nicht mit einem kleinen Kofferraum: Der Armored Van ist das einzige Fahrzeug, das alles transportieren kann. Stell deine Barrikaden auf, sobald du auf der Markierung stehst, spar dir den Hacker für die Flucht auf und komm mit voller Panzerung an."
+      "text": "Die National Bank birgt 100.000 $, aber der Job dauert 20 Sekunden, bringt dich auf fünf Sterne und erfordert The Brain, der vor jedem Run 12.500 $ verlangt. Ein robustes Fahrzeug wie der Armored Van gibt dir die besten Chancen, davonzukommen. Stell deine Barrikaden auf, sobald du auf der Markierung stehst, spar dir den Hacker für die Flucht auf und komm mit voller Panzerung an."
     },
     {
       "type": "h2",
@@ -87,7 +87,7 @@ export default {
     },
     {
       "type": "p",
-      "text": "Der längste Run belohnt Geduld: oft abhängen, wenig rauben und reparieren, wann immer es geht. Die Geld-Bestenliste belohnt große Ziele und einen großen Kofferraum. SURVIVAL ist der reinste Test, mit drei Sternen von Anfang an, ohne Überfälle und mit nichts als deinem Fahrkönnen. Melde dich an, bevor du spielst, damit deine Ergebnisse zählen, und schick dann deinen Herausforderungslink an einen Freund: Das Ziel ist das Geld, mit dem du entkommen bist."
+      "text": "Der längste Run belohnt Geduld: oft abhängen, wenig rauben und reparieren, wann immer es geht. Die Geld-Bestenliste belohnt große Ziele. SURVIVAL ist der reinste Test, mit drei Sternen von Anfang an, ohne Überfälle und mit nichts als deinem Fahrkönnen. Melde dich an, bevor du spielst, damit deine Ergebnisse zählen, und schick dann deinen Herausforderungslink an einen Freund: Das Ziel ist das Geld, mit dem du entkommen bist."
     }
   ]
 }
