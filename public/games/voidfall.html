@@ -422,6 +422,8 @@ const T_BOOST        = 3;
 const BAR_H          = 0.3;     // hauteur des barrières (saut toujours suffisant)
 const SLIDE_H        = 0.5;
 const BOOST_FRAMES   = 80;      // ~1,3 s de survol
+const HOVER_FRAMES   = 60;      // sursis au-dessus du vide à la fin du boost
+const BOOST_GRACE    = 12;      // frames : le clic de saut qui touche le pad n'annule pas le boost
 const UNLOCK_AT = { boost: 400, barrier: 700, slider: 1200 };
 
 /* ---------------- Utilitaires ---------------- */
@@ -564,6 +566,7 @@ const S = {
   ringPhase: 0,
   // entrées
   keys: {}, steerTarget: null,
+  mouseX: 0, mouseSteer: false, follow: 0.85,   // souris : la boule reste sous le curseur
   roll: 0, spinRate: 0.26,
   // partie
   frames: 0, jumps: 0, airStart: -1, airTotal: 0,
@@ -832,11 +835,26 @@ function project(x, y, z) {
   return true;
 }
 
+/* Pixels par unité de piste, à la profondeur de la boule */
+function ballScale() {
+  const vy = S.py + PLAYER_R - S.camY;
+  return FE / Math.max(0.5, camBack * cosP - vy * sinP);
+}
+/* Part du suivi de caméra qui garde les deux bords de la piste à l'écran */
+function mouseFollow() { return clamp(1 - 0.45 * W / (3.4 * ballScale()), 0.2, 0.85); }
+/* Position sur la piste qui place la boule exactement sous le curseur */
+function mouseTarget() {
+  return clamp((S.mouseX - CX) / (ballScale() * (1 - S.follow)), -3.4, 3.4);
+}
+
 function updateCamera(snap) {
   const g = groundAt(S.pz);
   const followY = Math.max(S.py, g - 0.8) * 0.35 + g * 0.65;
   const k = snap ? 1 : 0.12;
-  S.camX += (S.px * 0.85 - S.camX) * k;
+  // À la souris, la caméra se décale peu et sans retard : la boule peut rester sous le curseur
+  const mouse = S.mouseSteer && S.mode === 'playing';
+  S.follow += ((mouse ? mouseFollow() : 0.85) - S.follow) * (snap ? 1 : 0.12);
+  S.camX += (S.px * S.follow - S.camX) * (mouse ? Math.max(k, 0.5) : k);
   S.camY += (followY + camUp - S.camY) * (snap ? 1 : 0.15);
   S.camZ = S.pz - camBack;
   const look = 9;
@@ -878,8 +896,10 @@ function stepPhysics() {
   const k = S.keys;
   if (k.ArrowLeft || k.a || k.q || k.A || k.Q) dx -= STEER_KEYS;
   if (k.ArrowRight || k.d || k.D) dx += STEER_KEYS;
+  if (S.mouseSteer) S.steerTarget = mouseTarget();
   if (dx === 0 && S.steerTarget !== null) {
-    dx = clamp((S.steerTarget - S.px) * 0.3, -0.2, 0.2);
+    dx = S.mouseSteer ? clamp((S.steerTarget - S.px) * 0.5, -0.34, 0.34)
+                      : clamp((S.steerTarget - S.px) * 0.3, -0.2, 0.2);
   }
   if (S.modifier === 'ice') {             // glace : la direction répond avec de l'inertie
     S.slideV += ((S.steerTarget !== null ? dx * 0.4 : dx) - S.slideV) * 0.13;
@@ -910,7 +930,7 @@ function stepPhysics() {
   if (S.boost > 0 || S.hover > 0) {
     if (S.boost > 0) S.boost--;
     else S.hover--;
-    if (S.boost === 0 && S.hover === 0 && !S.hoverArmed) { S.hover = 60; S.hoverArmed = true; }
+    if (S.boost === 0 && S.hover === 0 && !S.hoverArmed) { S.hover = HOVER_FRAMES; S.hoverArmed = true; }
     S.py += (g + 0.4 - S.py) * 0.25;
     S.vy = 0; S.grounded = false; S.airStart = -1;
     if (S.boost === 0 && solid) { S.hover = 0; S.hoverArmed = false; land(g); }
@@ -964,6 +984,14 @@ function startBoost() {
   S.flash = 0; S.shake = Math.max(S.shake, 6);
   Sound.boost();
   burst(S.px, S.py, S.pz, 16, 0.08);
+}
+
+/* Clic pendant le boost : la boule retombe tout de suite (dans le vide s'il y a un trou dessous) */
+function cancelBoost() {
+  if (S.boost > BOOST_FRAMES - BOOST_GRACE) return;
+  S.boost = 0; S.hover = 0; S.hoverArmed = false;
+  S.vy = 0; S.jumpBuf = 0; S.coyote = 0; S.airStart = S.pz;
+  Sound.boostEnd();
 }
 
 // Barrières et blocs glissants : collision si la balle les traverse trop bas
@@ -1341,6 +1369,32 @@ const Q = [];
 for (let i = 0; i < 8; i++) Q.push([0, 0]);
 function q(i, x, y, z) { if (!project(x, y, z)) return false; Q[i][0] = P[0]; Q[i][1] = P[1]; return true; }
 
+/* Trous : fond noir opaque sous la piste, pour qu'aucun décor ne se confonde avec une dalle */
+function drawVoids(rFirst, rLast, fogNear, fogFar) {
+  ctx.fillStyle = '#000';
+  for (let r = rLast; r >= rFirst; r--) {
+    const row = S.tiles[r];
+    if (!row) continue;
+    const alpha = clamp(1 - (r + 0.5 - S.camZ - fogNear) / (fogFar - fogNear), 0, 1);
+    if (alpha <= 0.01) continue;
+    const z0 = Math.max(r, S.camZ + 0.4), z1 = r + 1, h0 = groundAt(z0), h1 = S.H[r + 1];
+    ctx.globalAlpha = alpha * 0.88;
+    ctx.beginPath();
+    for (let j = 0; j < LANES; j++) {
+      if (row[j]) continue;
+      let e = j;
+      while (e + 1 < LANES && !row[e + 1]) e++;
+      if (q(0, j - 3.5, h0, z0) && q(1, e - 2.5, h0, z0) && q(2, e - 2.5, h1, z1) && q(3, j - 3.5, h1, z1)) {
+        ctx.moveTo(Q[0][0], Q[0][1]); ctx.lineTo(Q[1][0], Q[1][1]);
+        ctx.lineTo(Q[2][0], Q[2][1]); ctx.lineTo(Q[3][0], Q[3][1]); ctx.closePath();
+      }
+      j = e;
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawTrack() {
   const p = pal();
   const dark = S.modifier === 'dark';
@@ -1348,6 +1402,8 @@ function drawTrack() {
   const fogFar = dark ? 13 : VIEW_ROWS - 1;
   const rFirst = Math.max(0, Math.floor(S.camZ + 0.4));
   const rLast = Math.min(S.tiles.length - 2, Math.floor(S.camZ) + VIEW_ROWS);
+
+  drawVoids(rFirst, rLast, fogNear, fogFar);
 
   for (let r = rLast; r >= rFirst; r--) {
     const row = S.tiles[r];
@@ -1362,7 +1418,8 @@ function drawTrack() {
     const prev = S.tiles[r - 1];
     const hue = p.hues[Math.floor(r / 250) % p.hues.length];
 
-    const topA = new Path2D(), topB = new Path2D(), sides = new Path2D(), edges = new Path2D();
+    const topA = new Path2D(), topB = new Path2D(), sides = new Path2D(), edges = new Path2D(), walls = new Path2D(), lips = new Path2D();
+    const next = S.tiles[r + 1];
     let any = false;
     const boosts = [];
     const solidN = function (v) { return v === 1 || v === T_BOOST; };
@@ -1377,9 +1434,12 @@ function drawTrack() {
 
       // face avant (visible au bord d'un trou)
       if ((!prev || !solidN(prev[j]) || z0 > r) && q(4, x1, h0 - T, z0) && q(5, x0, h0 - T, z0)) {
-        sides.moveTo(Q[0][0], Q[0][1]); sides.lineTo(Q[1][0], Q[1][1]);
-        sides.lineTo(Q[4][0], Q[4][1]); sides.lineTo(Q[5][0], Q[5][1]); sides.closePath();
+        const face = z0 > r ? sides : walls;
+        face.moveTo(Q[0][0], Q[0][1]); face.lineTo(Q[1][0], Q[1][1]);
+        face.lineTo(Q[4][0], Q[4][1]); face.lineTo(Q[5][0], Q[5][1]); face.closePath();
       }
+      // bord d'attaque d'un trou : la dernière dalle avant le vide
+      if (next && !next[j]) { lips.moveTo(Q[3][0], Q[3][1]); lips.lineTo(Q[2][0], Q[2][1]); }
       // flanc gauche / droit
       if ((j === 0 || !solidN(row[j - 1])) && S.camX < x0 && q(6, x0, h1 - T, z1) && q(7, x0, h0 - T, z0)) {
         sides.moveTo(Q[0][0], Q[0][1]); sides.lineTo(Q[3][0], Q[3][1]);
@@ -1402,9 +1462,11 @@ function drawTrack() {
     ctx.globalAlpha = alpha;
     ctx.fillStyle = 'hsl(' + hue + ',75%,7%)';
     ctx.fill(sides);
-    ctx.fillStyle = 'hsl(' + hue + ',65%,11%)';
+    ctx.fillStyle = 'hsl(' + hue + ',80%,' + (dark ? 20 : 34) + '%)';   // paroi éclairée au fond d'un trou
+    ctx.fill(walls);
+    ctx.fillStyle = 'hsl(' + hue + ',62%,' + (dark ? 13 : 21) + '%)';
     ctx.fill(topA);
-    ctx.fillStyle = 'hsl(' + hue + ',65%,15%)';
+    ctx.fillStyle = 'hsl(' + hue + ',62%,' + (dark ? 17 : 27) + '%)';
     ctx.fill(topB);
     const near = clamp(1 - vz / 30, 0.25, 1);
     ctx.lineJoin = 'round';
@@ -1414,6 +1476,16 @@ function drawTrack() {
     ctx.strokeStyle = 'hsl(' + hue + ',100%,' + (dark ? 45 : 62) + '%)';
     ctx.lineWidth = 0.6 + 0.9 * near;
     ctx.stroke(edges);
+
+    // liseré d'alerte au bord du vide
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,140,30,' + (0.45 * near) + ')';
+    ctx.lineWidth = 3 + 7 * near;
+    ctx.stroke(lips);
+    ctx.strokeStyle = '#ffd9a0';
+    ctx.lineWidth = 1 + 2 * near;
+    ctx.stroke(lips);
+    ctx.lineCap = 'butt';
 
     for (let b = 0; b < boosts.length; b++) drawBoostPad(boosts[b], p, near);
     const ob = S.obst[r];
@@ -2052,6 +2124,31 @@ function drawHUD() {
   }
 }
 
+/* Temps de boost restant : barre qui se vide, puis sursis en orange au-dessus du vide */
+function drawBoostBar() {
+  const hover = S.boost <= 0;
+  if (hover && S.hover <= 0) return;
+  const k = hover ? S.hover / HOVER_FRAMES : S.boost / BOOST_FRAMES;
+  const bw = Math.round(clamp(W * 0.5, 170, 300)), bh = 12;
+  const x = Math.round((W - bw) / 2), y = Math.round(Math.max(H * 0.2, 128));
+  const low = hover || k < 0.3;
+  const col = low ? '#ff9a2e' : pal().accent;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '900 16px ' + DISPLAY_FONT;
+  ctx.fillStyle = low && (S.time >> 2) % 2 && !reducedMotion ? '#ffffff' : col;
+  ctx.fillText(hover ? 'FALLING SOON' : 'BOOST', W / 2, y - 8);
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(x - 3, y - 3, bw + 6, bh + 6);
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 3, y - 3, bw + 6, bh + 6);
+  ctx.fillStyle = col; ctx.fillRect(x, y, bw * k, bh);
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x, y, bw * k, 3);
+  if (S.mouseSteer) {
+    ctx.font = '600 13px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.fillText('Click to stop', W / 2, y + bh + 20);
+  }
+  ctx.textAlign = 'left';
+}
+
 function drawReplayTag() {
   const pulse = 0.5 + 0.5 * Math.sin(S.time * 0.2);
   const label = 'REPLAY';
@@ -2102,6 +2199,7 @@ function render() {
     drawReplayTag();
   }
   if (S.mode === 'playing' || S.mode === 'paused' || S.mode === 'continue') drawHUD();
+  if (S.mode === 'playing' || S.mode === 'paused') drawBoostBar();
 }
 
 /* =========================================================================
@@ -2175,6 +2273,7 @@ const Sound = {
     this.tone({ f: 180, f2: 900, d: 0.35, type: 'sawtooth', v: 0.07 });
     this.hit({ d: 0.35, v: 0.08, filter: 'bandpass', freq: 2500 });
   },
+  boostEnd: function () { this.tone({ f: 620, f2: 160, d: 0.18, type: 'sawtooth', v: 0.05 }); },
   smash: function () {
     this.hit({ d: 0.25, v: 0.16, filter: 'lowpass', freq: 1400 });
     this.tone({ f: 220, f2: 60, d: 0.2, type: 'square', v: 0.06 });
@@ -2405,7 +2504,7 @@ function continueRun() {
     S.pz = z0 + 0.2; S.px = 0;
     S.py = groundAt(S.pz); S.vy = 0; S.grounded = true;
     S.ramp = 0; S.trail = []; S.jumpBuf = 0; S.stick = 0; S.slideV = 0; S.keys = {};
-    S.steerTarget = isTouch ? S.px : null;
+    S.steerTarget = isTouch ? S.px : null; S.mouseSteer = false;
     S.continueUsed = true;
     updateCamera(true);
     S.mode = 'playing';
@@ -2624,7 +2723,7 @@ function showScreen(kind) {
     ui.controls.style.display = '';
     ui.controls.innerHTML = isTouch
       ? '<b>Drag</b> your thumb to steer.<br><b>Tap</b> or swipe up to jump.'
-      : '<b>Mouse</b> or <b>← →</b> to steer. <b>Click</b> or <b>Space</b> to jump.<br><b>Esc</b> pause, <b>R</b> restart, <b>P</b> photo, <b>M</b> sound.';
+      : '<b>Mouse</b> or <b>← →</b> to steer. <b>Click</b> or <b>Space</b> to jump.<br><b>Click</b> during a boost to stop it.<br><b>Esc</b> pause, <b>R</b> restart, <b>P</b> photo, <b>M</b> sound.';
 
     if (S.challenge) {
       ui.challenge.classList.remove('hidden');
@@ -2965,23 +3064,24 @@ window.addEventListener('keydown', function (e) {
     startGame(); return;
   }
   if (S.mode !== 'playing') return;
-  if (STEER_KEY_LIST[e.key]) { S.keys[e.key] = true; S.steerTarget = null; }
+  if (STEER_KEY_LIST[e.key]) { S.keys[e.key] = true; S.steerTarget = null; S.mouseSteer = false; }
   if (JUMP_KEYS[e.key]) { if (!e.repeat) S.jumpBuf = JUMP_BUFFER; }
 });
 window.addEventListener('keyup', function (e) {
   S.keys[e.key] = false;
 });
 
-/* Souris : position horizontale = position sur la piste */
+/* Souris : la boule se place sous le curseur ; clic = saut, ou arrêt du boost */
 let lastTouchAt = 0;
 window.addEventListener('mousemove', function (e) {
   if (Date.now() - lastTouchAt < 800) return;
   if (S.mode !== 'playing') return;
-  S.steerTarget = clamp((e.clientX / W - 0.5) * 8.4, -3.4, 3.4);
+  S.mouseX = e.clientX; S.mouseSteer = true;
 });
 canvas.addEventListener('mousedown', function (e) {
   if (Date.now() - lastTouchAt < 800 || S.mode !== 'playing') return;
   Sound.init();
+  if (S.boost > 0 || S.hover > 0) { cancelBoost(); return; }
   S.jumpBuf = JUMP_BUFFER;
 });
 
@@ -2997,7 +3097,7 @@ canvas.addEventListener('touchstart', function (e) {
     const t = e.changedTouches[i];
     if (!steerT) {
       steerT = { id: t.identifier, x0: t.clientX, y0: t.clientY, t0: performance.now(), p0: S.px, moved: false, swiped: false };
-      S.steerTarget = S.px;
+      S.steerTarget = S.px; S.mouseSteer = false;
     } else if (!extraT) {
       extraT = t.identifier;
       S.jumpBuf = JUMP_BUFFER;
