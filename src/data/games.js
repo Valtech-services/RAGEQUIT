@@ -999,7 +999,7 @@ export const games = [
     category: 'challenge',
     alsoIn: ['idle', 'sports'], // A-028 : aussi listé dans ces catégories
     tags: ['click speed test', 'cps test', 'tap', 'clicker', 'boxing', 'speed', 'reflex', 'challenge', 'neon', 'mobile', 'two players', 'leaderboard'],
-    size: 'large',
+    size: 'medium',
     shimmer: true,
     isNew: true,
     addedAt: '2026-11-22',
