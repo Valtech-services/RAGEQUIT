@@ -5,6 +5,11 @@
      { type: 'p',  text }      → paragraphe
      { type: 'h2', text }      → sous-titre
      { type: 'ul', items:[] }  → liste à puces
+     { type: 'ol', items:[] }  → étapes numérotées
+     { type: 'short', items:[] }            → encadré « En bref » (titre traduit seul)
+     { type: 'table', head:[], rows:[[]] }  → tableau
+     { type: 'sources', items:[{ label, url }] } → liste de sources (titre traduit seul)
+   Liens dans p, ul, ol, short et table : [texte](/game/<id>) ou [texte](https://...).
    Un article peut aussi garder son champ content dans blog.js : il est lu
    en priorité.
    ===================================================================== */
@@ -688,7 +693,7 @@ export const postContent = {
     { type: 'p', text: "Your best run on each piste becomes a ghost skier, and split times tell you during the run whether you are ahead or behind. Use the ghost to see where you lose time: often it is one late gate that ruins the next three. When your time is good enough, sign in with a free account to put it on the leaderboard. Reach the top three of a piste and a gold, silver or bronze medal appears on its card in the menu. Then send a challenge link to a friend and let them try to beat your time on the same piste." },
   ],
   'how-a-ragequit-arcade-game-is-made': [
-    { type: 'p', text: "People often ask how a game ends up on Ragequit Arcade. There is no big studio behind the site and no publisher deciding what comes next: just a small independent team in France, a long list of ideas and one rule that never changes. A game only goes online when it is fun to play on a phone, in a browser, in less time than it takes to drink a coffee." },
+    { type: 'p', text: "People often ask how a game ends up on Ragequit Arcade. There is no big studio behind the site and no publisher deciding what comes next: just one independent developer in France, a long list of ideas and one rule that never changes. A game only goes online when it is fun to play on a phone, in a browser, in less time than it takes to drink a coffee." },
     { type: 'p', text: "Here is the full journey, from the first idea to the moment your score lands on a leaderboard." },
     { type: 'h2', text: "Step 1: the idea" },
     { type: 'p', text: "Ideas come from everywhere. Some are classics we loved as kids and want to see again with a twist. Some come from friends and players. RAGE TAP, our clicks-per-second test, started as a challenge between friends about who could tap the fastest. Every idea goes into a queue of upcoming games, and each one has to answer three questions before any work starts:" },

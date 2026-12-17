@@ -38,6 +38,8 @@ export default function BlogPage() {
         ) : (
           <>
             {[
+              { id: 'learn', label: t('ui.blog.sectionLearn') },
+              { id: 'culture', label: t('ui.blog.sectionCulture') },
               { id: 'about', label: t('ui.blog.sectionAbout') },
               { id: 'guides', label: t('ui.blog.sectionGuides') },
             ].map(section => {

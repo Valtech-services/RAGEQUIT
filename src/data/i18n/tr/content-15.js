@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "Bir oyunun Ragequit Arcade'e nasıl geldiği bize sık sık soruluyor. Sitenin arkasında büyük bir stüdyo ya da sırada ne olacağına karar veren bir yayıncı yok: sadece Fransa'da küçük, bağımsız bir ekip, uzun bir fikir listesi ve hiç değişmeyen tek bir kural var. Bir oyun ancak telefonda, tarayıcıda ve bir kahve içmekten daha kısa sürede eğlenceli olduğunda yayına girer."
+      "text": "Bir oyunun Ragequit Arcade'e nasıl geldiği bize sık sık soruluyor. Sitenin arkasında büyük bir stüdyo ya da sırada ne olacağına karar veren bir yayıncı yok: sadece Fransa'da tek başına çalışan bağımsız bir geliştirici, uzun bir fikir listesi ve hiç değişmeyen tek bir kural var. Bir oyun ancak telefonda, tarayıcıda ve bir kahve içmekten daha kısa sürede eğlenceli olduğunda yayına girer."
     },
     {
       "type": "p",

@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "Banyak yang bertanya bagaimana sebuah game bisa sampai di Ragequit Arcade. Tidak ada studio besar di balik situs ini dan tidak ada penerbit yang menentukan game berikutnya: hanya tim independen kecil di Prancis, daftar ide yang panjang, dan satu aturan yang tidak pernah berubah. Sebuah game hanya dirilis jika seru dimainkan di ponsel, di browser, dalam waktu lebih singkat daripada menghabiskan secangkir kopi."
+      "text": "Banyak yang bertanya bagaimana sebuah game bisa sampai di Ragequit Arcade. Tidak ada studio besar di balik situs ini dan tidak ada penerbit yang menentukan game berikutnya: hanya seorang pengembang independen yang bekerja sendiri di Prancis, daftar ide yang panjang, dan satu aturan yang tidak pernah berubah. Sebuah game hanya dirilis jika seru dimainkan di ponsel, di browser, dalam waktu lebih singkat daripada menghabiskan secangkir kopi."
     },
     {
       "type": "p",

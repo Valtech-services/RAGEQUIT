@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "Ci chiedono spesso come fa un gioco ad arrivare su Ragequit Arcade. Dietro il sito non c'è un grande studio né un editore che decide cosa viene dopo: solo un piccolo team indipendente in Francia, una lunga lista di idee e una regola che non cambia mai. Un gioco va online solo quando è divertente da giocare sul telefono, nel browser, in meno tempo di quello che serve per bere un caffè."
+      "text": "Ci chiedono spesso come fa un gioco ad arrivare su Ragequit Arcade. Dietro il sito non c'è un grande studio né un editore che decide cosa viene dopo: solo uno sviluppatore indipendente che lavora da solo in Francia, una lunga lista di idee e una regola che non cambia mai. Un gioco va online solo quando è divertente da giocare sul telefono, nel browser, in meno tempo di quello che serve per bere un caffè."
     },
     {
       "type": "p",
