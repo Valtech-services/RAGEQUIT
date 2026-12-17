@@ -30,6 +30,49 @@ function PlayCard({ game, where, t }) {
   )
 }
 
+/* Liens dans le texte d'un article : [texte](/page-du-site) ou [texte](https://...). */
+function rich(text) {
+  return String(text).split(/(\[[^\]]+\]\((?:https:\/\/|\/)[^\s)]+\))/g).map((part, i) => {
+    const m = /^\[([^\]]+)\]\(([^\s)]+)\)$/.exec(part)
+    if (!m) return part
+    return m[2][0] === '/'
+      ? <Link key={i} to={m[2]} className="blog__link">{m[1]}</Link>
+      : <a key={i} href={m[2]} className="blog__link" target="_blank" rel="noopener">{m[1]}</a>
+  })
+}
+
+/* Un bloc d'article. Types : voir l'en-tête de blogContent.js. */
+function Block({ block, t }) {
+  switch (block.type) {
+    case 'h2': return <h2 className="blog__h2">{block.text}</h2>
+    case 'ul': return <ul className="blog__ul">{block.items.map((it, j) => <li key={j}>{rich(it)}</li>)}</ul>
+    case 'ol': return <ol className="blog__ol">{block.items.map((it, j) => <li key={j}>{rich(it)}</li>)}</ol>
+    case 'short': return (
+      <aside className="blog__short">
+        <p className="blog__short-title">{t('ui.blog.inShort')}</p>
+        <ul className="blog__ul">{block.items.map((it, j) => <li key={j}>{rich(it)}</li>)}</ul>
+      </aside>
+    )
+    case 'table': return (
+      <div className="blog__table-wrap" tabIndex={0}>
+        <table className="blog__table">
+          <thead><tr>{block.head.map((c, j) => <th key={j} scope="col">{c}</th>)}</tr></thead>
+          <tbody>{block.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{rich(c)}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+    )
+    case 'sources': return (
+      <div className="blog__sources">
+        <h2 className="blog__h2">{t('ui.blog.sources')}</h2>
+        <ul className="blog__ul">{block.items.map((s, j) => (
+          <li key={j}><a href={s.url} className="blog__link" target="_blank" rel="noopener">{s.label}</a></li>
+        ))}</ul>
+      </div>
+    )
+    default: return <p className="blog__p">{rich(block.text)}</p>
+  }
+}
+
 export default function ArticlePage() {
   const posts = usePosts()
   const games = useGames()
@@ -84,15 +127,7 @@ export default function ArticlePage() {
 
         <div className="blog__article-body">
           {post.excerpt && <p className="blog__lede">{post.excerpt}</p>}
-          {getPostContent(post.slug, lang).map((block, i) => {
-            if (block.type === 'h2') return <h2 key={i} className="blog__h2">{block.text}</h2>
-            if (block.type === 'ul') return (
-              <ul key={i} className="blog__ul">
-                {block.items.map((it, j) => <li key={j}>{it}</li>)}
-              </ul>
-            )
-            return <p key={i} className="blog__p">{block.text}</p>
-          })}
+          {getPostContent(post.slug, lang).map((block, i) => <Block key={i} block={block} t={t} />)}
         </div>
 
         {game && <PlayCard game={game} where="bottom" t={t} />}

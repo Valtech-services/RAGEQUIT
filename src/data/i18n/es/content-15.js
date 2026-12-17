@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "A menudo nos preguntan cómo llega un juego a Ragequit Arcade. Detrás de la web no hay un gran estudio ni una editora que decida qué viene después: solo un pequeño equipo independiente en Francia, una larga lista de ideas y una regla que nunca cambia. Un juego solo se publica cuando es divertido de jugar en un móvil, en un navegador, en menos tiempo del que tardas en tomarte un café."
+      "text": "A menudo nos preguntan cómo llega un juego a Ragequit Arcade. Detrás de la web no hay un gran estudio ni una editora que decida qué viene después: solo un desarrollador independiente que trabaja solo en Francia, una larga lista de ideas y una regla que nunca cambia. Un juego solo se publica cuando es divertido de jugar en un móvil, en un navegador, en menos tiempo del que tardas en tomarte un café."
     },
     {
       "type": "p",

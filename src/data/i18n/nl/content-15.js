@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "Mensen vragen ons vaak hoe een game op Ragequit Arcade terechtkomt. Er zit geen grote studio achter de site en geen uitgever die beslist wat er hierna komt: alleen een klein onafhankelijk team in Frankrijk, een lange lijst ideeën en één regel die nooit verandert. Een game gaat pas online als hij leuk is om te spelen op een telefoon, in een browser, in minder tijd dan je nodig hebt om een kop koffie te drinken."
+      "text": "Mensen vragen ons vaak hoe een game op Ragequit Arcade terechtkomt. Er zit geen grote studio achter de site en geen uitgever die beslist wat er hierna komt: alleen één onafhankelijke ontwikkelaar in Frankrijk, een lange lijst ideeën en één regel die nooit verandert. Een game gaat pas online als hij leuk is om te spelen op een telefoon, in een browser, in minder tijd dan je nodig hebt om een kop koffie te drinken."
     },
     {
       "type": "p",

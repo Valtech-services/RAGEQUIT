@@ -3,7 +3,7 @@ export default {
   "how-a-ragequit-arcade-game-is-made": [
     {
       "type": "p",
-      "text": "Często pytacie, jak gra trafia do Ragequit Arcade. Za stroną nie stoi wielkie studio ani wydawca, który decyduje, co będzie dalej: tylko mały, niezależny zespół we Francji, długa lista pomysłów i jedna zasada, która nigdy się nie zmienia. Gra trafia do sieci dopiero wtedy, gdy daje frajdę na telefonie, w przeglądarce, w krótszym czasie, niż zajmuje wypicie kawy."
+      "text": "Często pytacie, jak gra trafia do Ragequit Arcade. Za stroną nie stoi wielkie studio ani wydawca, który decyduje, co będzie dalej: tylko jeden niezależny twórca we Francji, długa lista pomysłów i jedna zasada, która nigdy się nie zmienia. Gra trafia do sieci dopiero wtedy, gdy daje frajdę na telefonie, w przeglądarce, w krótszym czasie, niż zajmuje wypicie kawy."
     },
     {
       "type": "p",
