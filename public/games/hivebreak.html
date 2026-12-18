@@ -207,6 +207,10 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 .pdot .ring { position: absolute; inset: -3px; border-radius: 50%; background: conic-gradient(currentColor var(--p, 100%), rgba(255,255,255,.07) 0);
   -webkit-mask: radial-gradient(circle closest-side, transparent 82%, #000 86%); mask: radial-gradient(circle closest-side, transparent 82%, #000 86%); }
 .pdot.low .ring { animation: lowBlink .35s ease-in-out infinite alternate; }
+.pdot.plate svg { width: 24px; height: 24px; }
+.pdot.plate b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 900; color: #fff; }
+.pdot.plate i { position: absolute; left: 0; right: 0; top: -19px; text-align: center; font: 900 11px var(--font); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 4px #000, 0 1px 2px #000; }
+.pdot.plate.none svg { opacity: .35; }
 
 /* OVERDRIVE ready: the screen edge glows gold (HB-11) */
 #odEdge { position: fixed; top: 0; bottom: 0; left: var(--fx); right: var(--fx); pointer-events: none; opacity: 0; transition: opacity .3s ease;
@@ -225,50 +229,75 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 @keyframes biFade { 0% { opacity: 0; } 8% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes biName { 0% { transform: scale(2.2); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.06); opacity: 1; } }
 
-/* ---------- Hangar ---------- */
-#hangar { justify-content: flex-start; }
-#hangar .panel { width: min(100%, 460px); display: flex; flex-direction: column; gap: 10px; padding: 8px 4px; }
-#hTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-#hTop h2 { font-size: 26px; color: #9ab8ff; text-shadow: 0 0 14px rgba(47,107,255,.9); margin: 0; }
-#hBal { font-size: 20px; padding: 6px 12px; border-radius: 99px; background: rgba(255,194,26,.1); box-shadow: inset 0 0 0 1.5px rgba(255,194,26,.5); }
-#hTabs { display: flex; gap: 6px; padding: 4px; border-radius: 16px; background: rgba(16,10,48,.75); box-shadow: inset 0 0 0 1.5px rgba(47,107,255,.4); }
-#hTabs button { flex: 1; padding: 9px 4px; border: 0; border-radius: 12px; background: transparent; color: #c9d7ff; font-size: 14px; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
-#hTabs button.on { background: linear-gradient(135deg, #6f9bff, var(--ultra)); color: #fff; box-shadow: 0 0 14px rgba(47,107,255,.6); }
-#hTabs button i { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); vertical-align: middle; }
+/* ---------- Hangar: steel and amber, square and flat ---------- */
+#hangar { --steel: #8fa3c4; --edge: rgba(143,163,196,.28); --plate: #121826; justify-content: flex-start; background: linear-gradient(180deg, #0d1220, #080b14 60%, #0b0f1a); transform: none; }
+#hangar .panel { width: min(100%, 460px); display: flex; flex-direction: column; gap: 7px; padding: 0; }
+#hTop { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-left: 46px; min-height: 36px; }
+#hTop h2 { font-size: 21px; font-style: normal; letter-spacing: 6px; color: #eaf0ff; margin: 0; }
+#hBal { font-size: 17px; padding: 5px 11px; border-radius: 3px; background: var(--plate); box-shadow: inset 0 0 0 1px rgba(255,194,26,.45); }
+#hTabs { display: flex; box-shadow: inset 0 -1px 0 var(--edge); }
+#hTabs button { flex: 1; padding: 9px 4px; border: 0; background: transparent; color: var(--steel); font-size: 13px; font-weight: 900; letter-spacing: 4px; cursor: pointer; }
+#hTabs button.on { color: #fff; box-shadow: inset 0 -3px 0 var(--gold); }
+#hTabs button i { display: inline-block; width: 7px; height: 7px; margin-left: 6px; background: var(--mint); vertical-align: middle; }
+#hangar .authBar { justify-content: space-between; border-radius: 3px; padding: 6px 10px; font-size: 11px; background: var(--plate); box-shadow: inset 3px 0 0 var(--ultra), inset 0 0 0 1px var(--edge); }
+#hangar .authBar button { border-radius: 3px; }
+#hangar .btn { border-radius: 4px; }
+#hangar .labRow { border-radius: 4px; background: var(--plate); box-shadow: inset 0 0 0 1px var(--edge); }
+#hangar .labIc, #hangar .labBtn { border-radius: 4px; }
 .authBar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(47,107,255,.14); box-shadow: inset 0 0 0 1.5px rgba(111,155,255,.5); font-size: 12px; font-weight: 800; color: #dbe6ff; text-align: left; }
 .authBar button { flex: none; padding: 7px 12px; border: 0; border-radius: 10px; font-weight: 900; font-size: 12px; letter-spacing: 1px; color: #fff; background: var(--ultra); cursor: pointer; }
 .authBar.off { display: none; }
 #hBody { display: flex; flex-direction: column; gap: 10px; }
-#shipPrev { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: radial-gradient(ellipse at 30% 50%, rgba(47,107,255,.22), rgba(12,7,34,.9)); box-shadow: inset 0 0 0 1.5px rgba(154,184,255,.25); }
-#shipCv { width: 104px; height: 104px; flex: none; }
-#shipInfo { flex: 1; text-align: left; min-width: 0; }
-#shipName { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: 1px; }
-#shipLine { font-size: 10px; font-weight: 900; letter-spacing: 3px; opacity: .75; }
-.bar { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 6px; margin-top: 5px; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; color: rgba(225,230,255,.7); }
-.bar span { height: 6px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
-.bar span i { display: block; height: 100%; border-radius: 4px; background: currentColor; box-shadow: 0 0 8px currentColor; transform-origin: left; animation: barIn .5s ease-out both; }
-@keyframes barIn { from { transform: scaleX(0); } }
-#shipPerk { font-size: 11px; font-weight: 800; color: #ffe9a8; margin-top: 6px; }
-#shipAct { margin-top: 0; padding: 12px 10px; font-size: 15px; }
-.lineLbl { font-size: 10px; font-weight: 900; letter-spacing: 4px; text-align: left; margin: 2px 0 -4px 4px; }
-.shipRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.sCard { position: relative; padding: 6px 4px 7px; border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.12); transition: transform .12s ease; }
-.sCard:active { transform: scale(.94); }
-.sCard canvas { width: 92px; height: 92px; max-width: 100%; display: block; margin: -9px auto -14px; }
-.sCard b { display: block; font-size: 11px; font-weight: 900; letter-spacing: 1px; }
-.sCard small { display: block; font-size: 9px; font-weight: 800; opacity: .7; margin-top: 1px; }
-.sCard.view { box-shadow: inset 0 0 0 2px currentColor, 0 0 14px currentColor; }
-.sCard.locked canvas { filter: saturate(.55) brightness(.6); }
-.sCard.locked small svg { width: 9px; height: 10px; margin-right: 3px; vertical-align: -1px; }
-.sCard.buy { background: rgba(255,194,26,.1); box-shadow: inset 0 0 0 2px var(--gold), 0 0 12px rgba(255,194,26,.35); }
-.sCard.buy small { display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 99px; opacity: 1; font-weight: 900; color: #1d1000; background: var(--gold); }
-.sCard.row { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 2px 10px; }
-.sCard.row canvas { width: 58px; height: 58px; margin: -5px 0; }
-#nextBuy { font-size: 10px; font-weight: 900; letter-spacing: 1px; color: #ffe9a8; text-align: left; }
-#nextBuy div { display: flex; justify-content: space-between; }
-#nextBuy span { display: block; height: 7px; margin-top: 4px; border-radius: 5px; background: rgba(255,194,26,.14); box-shadow: inset 0 0 0 1px rgba(255,194,26,.4); overflow: hidden; }
-#nextBuy i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #ff9a1a, var(--gold), #fff1a8); }
-.sCard .eq { position: absolute; top: 5px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); }
+#bayBox { position: relative; height: clamp(150px, 21vh, 222px); flex: none; overflow: hidden; border-radius: 4px; box-shadow: 0 0 0 1px var(--edge); touch-action: pan-y; }
+#shipCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+#bayBox::after { content: ''; position: absolute; inset: 0 0 auto; height: 74px; background: linear-gradient(180deg, rgba(8,11,20,.92), rgba(8,11,20,.55) 55%, transparent); pointer-events: none; }
+#bayTag, #bayState { z-index: 1; }
+#bayTag { position: absolute; left: 12px; top: 10px; text-align: left; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,.8); }
+#shipLine { font-size: 10px; font-weight: 900; letter-spacing: 3px; color: currentColor; }
+#shipName { font-size: 27px; font-weight: 900; letter-spacing: 2px; line-height: 1.05; color: #fff; }
+#bayState { position: absolute; right: 10px; top: 12px; padding: 4px 8px; font-size: 10px; font-weight: 900; letter-spacing: 2px; border-radius: 2px; color: #dfe8fa; background: rgba(8,11,20,.8); box-shadow: inset 0 0 0 1px var(--edge); }
+#bayState.eq { color: #06251b; background: var(--mint); }
+.bayNav { position: absolute; top: 50%; width: 40px; height: 52px; margin-top: -20px; border: 0; padding: 0; display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(8,11,20,.55); }
+.bayNav svg { width: 16px; height: 16px; } .bayNav.p { left: 0; } .bayNav.n { right: 0; }
+#spec { display: grid; gap: 1px; border-radius: 4px; overflow: hidden; background: var(--edge); box-shadow: 0 0 0 1px var(--edge); }
+.sp { display: grid; grid-template-columns: 112px 1fr auto; align-items: center; gap: 10px; height: 25px; padding: 0 11px; background: var(--plate); font-size: 10px; font-weight: 900; letter-spacing: 1.5px; color: var(--steel); text-align: left; }
+.sp b { font-size: 12px; letter-spacing: .5px; color: #fff; font-variant-numeric: tabular-nums; }
+.sp .seg { display: flex; gap: 3px; } .sp .seg i { flex: 1; height: 8px; background: rgba(143,163,196,.16); } .sp .seg i.on { background: #ff7a3c; }
+.sp .ics { display: flex; gap: 3px; } .sp .ics svg { width: 16px; height: 16px; } .sp .ics .x { opacity: .18; filter: grayscale(1); }
+#shipPerk { padding: 6px 11px; background: var(--plate); font-size: 11.5px; font-weight: 700; line-height: 1.3; min-height: 42px; display: flex; align-items: center; color: #cfdaf0; text-align: left; }
+#shipPerk b { color: #fff; }
+#shipAct { margin: 0; padding: 10px; font-size: 15px; }
+#shipAct:disabled { color: var(--steel); background: var(--plate); box-shadow: inset 0 0 0 1px var(--edge); cursor: default; }
+/* Rack: the starter on the left, one row per line */
+#rack { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 5px 6px; }
+#rack .lineLbl { grid-column: 2 / 5; display: flex; align-items: baseline; gap: 8px; font-size: 10px; font-weight: 900; letter-spacing: 3px; text-align: left; margin: 1px 0 -2px; }
+#rack .lineLbl small { font-size: 9px; font-weight: 700; letter-spacing: .3px; color: var(--steel); }
+.sCard { position: relative; min-width: 0; padding: 3px 2px 6px; border: 0; border-radius: 4px; cursor: pointer; color: #fff; background: linear-gradient(180deg, #1a2234, #101624); box-shadow: inset 0 0 0 1px var(--edge); }
+.sCard:active { filter: brightness(1.25); }
+.sCard canvas { width: 62px; height: 57px; max-width: 100%; display: block; margin: 0 auto -2px; }
+.sCard b { display: block; font-size: 10px; font-weight: 900; letter-spacing: .6px; color: #fff; }
+.sCard small { display: block; font-size: 9px; font-weight: 800; color: var(--steel); margin-top: 1px; white-space: nowrap; }
+.sCard small svg { width: 8px; height: 9px; margin-right: 3px; vertical-align: -1px; }
+.sCard.base { grid-row: span 4; grid-column: 1; display: flex; flex-direction: column; justify-content: center; }
+.sCard.view { box-shadow: inset 0 0 0 2px currentColor; }
+.sCard.locked canvas { filter: saturate(.5) brightness(.55); }
+.sCard.buy small { color: #1d1000; background: var(--gold); margin: 2px 8px 0; border-radius: 2px; font-weight: 900; }
+.sCard.mine small { color: var(--mint); }
+#nextBuy { font-size: 10px; font-weight: 900; letter-spacing: 1px; color: var(--steel); text-align: left; }
+#nextBuy div { display: flex; justify-content: space-between; } #nextBuy b:last-child { color: #ffe9a8; }
+#nextBuy span { display: block; height: 4px; margin-top: 4px; background: rgba(143,163,196,.18); }
+#nextBuy i { display: block; height: 100%; background: var(--gold); }
+#hSide { display: flex; flex-direction: column; gap: 8px; }
+#hBody { gap: 8px; }
+@media (min-width: 900px) and (min-height: 560px) {
+  #hangar .panel { width: min(100%, 1040px); }
+  #hBody.ships { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: stretch; }
+  #hBody.ships #bayBox { height: auto; min-height: 430px; }
+  #shipName { font-size: 40px; } #hTop { padding-left: 0; }
+  .sCard canvas { width: 92px; height: 84px; }
+  #hBody:not(.ships) { width: min(100%, 560px); margin: 0 auto; }
+  #hBack { width: min(100%, 320px); align-self: center; }
+}
 .labRow { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; text-align: left; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1); }
 .labIc { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(10,6,32,.8); box-shadow: inset 0 0 0 1.5px currentColor; }
 .labIc svg { width: 22px; height: 22px; filter: drop-shadow(0 0 5px currentColor); }
@@ -283,7 +312,7 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 .labBtn.max { color: var(--mint); background: rgba(25,217,160,.1); box-shadow: inset 0 0 0 1px rgba(25,217,160,.5); }
 .labProg { grid-column: 1 / -1; height: 6px; border-radius: 4px; background: rgba(25,217,160,.15); overflow: hidden; }
 .labProg i { display: block; height: 100%; background: linear-gradient(90deg, #0c9c72, var(--mint)); box-shadow: 0 0 10px var(--mint); transform-origin: left; }
-#hBack { margin-top: 0; padding: 13px 10px; position: sticky; bottom: 0; z-index: 2; flex: none; box-shadow: 0 -10px 18px rgba(8,4,28,.85), inset 0 -3px 0 rgba(120,50,0,.35); }
+#hBack { margin-top: 0; padding: 13px 10px; position: sticky; bottom: 0; z-index: 2; flex: none; font-size: 15px; letter-spacing: 4px; color: #dfe8fa; background: #1a2234; box-shadow: 0 -8px 14px rgba(8,11,20,.9), inset 0 0 0 1px var(--edge); }
 #hangarBtn { display: flex; align-items: center; justify-content: center; gap: 10px; }
 #hangarBtn .cr { font-size: 14px; }
 #hangarBtn i { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 8px var(--mint); display: none; }
@@ -358,7 +387,7 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 
 <div class="ov dim" id="hangar"><div class="panel">
   <div id="hTop"><h2>HANGAR</h2><div id="hBal" class="cr"></div></div>
-  <div class="authBar off" id="hAuth"><span>Sign in to keep your ships, research and credits on all your devices.</span><button id="hLogin">SIGN IN</button></div>
+  <div class="authBar off" id="hAuth"><span>Sign in to keep your ships on all your devices.</span><button id="hLogin">SIGN IN</button></div>
   <div id="hTabs"><button data-t="ships" class="on">SHIPS</button><button data-t="lab">LAB</button></div>
   <div id="hBody"></div>
   <button class="btn" id="hBack">BACK</button>
@@ -805,8 +834,8 @@ function newGame(mode, opts = {}) {
   G = {
     mode, M, seed, rng: mulberry(seed), wrng: mulberry(seed ^ 0x9e3779b9), challenge: opts.challenge || null, loan: !!loan, res: R,
     t: 0, score: 0, lives: M.oneHit ? 1 : M.lives + SH.lives + HULL_HEARTS[R.hull], maxLives: M.oneHit ? 1 : 5 + SH.lives + (R.hull >= 5 ? 1 : 0), wave: 0, sector: 1,
-    ship: null, shipId: SH.id, dmgMul: SH.dmg, fireMul: SH.fire, hitMul: SH.hit, magMul: SH.mag * (1 + R.magnet * 0.25),
-    pwMul: 1 + R.power * 0.12, shieldMul: SH.shield, odDur: 6.5 + R.od * 0.6, odGain: 1 + R.od * 0.08, magnetBonus: R.magnet * 1.5,
+    ship: null, shipId: SH.id, dmgMul: SH.dmg, fireMul: SH.fire, magMul: 1 + R.magnet * 0.25, plates: new Array(SH.plates).fill(0), boltCol: SH.line === 'atk' ? SH.col : PAL.gold,
+    pwMul: 1 + R.power * 0.12, odDur: 6.5 + R.od * 0.6, odGain: SH.od * (1 + R.od * 0.08), magnetBonus: R.magnet * 1.5,
     wT: 0, wDur: 1, cr: 0, waveHit: false, lastGraze: 0,
     weapon: 'blaster', wlv: 1, od: 0, odT: 0, chain: 0, chainT: 0, mult: 1, bestMult: 1, graze: 0, kills: 0,
     pw: { shield: 0, magnet: 0, drones: 0, slow: 0 },
@@ -837,14 +866,18 @@ const RESEARCH = {
 };
 function wDur(l) { return 10 + l * 2; }
 const HULL_HEARTS = [0, 0, 1, 1, 2, 2], HULL_SHIELD = [0, 4, 4, 6, 6, 8];
+/* Two ways to play. ATTACK: much more damage and a faster OVERDRIVE, but no protection.
+   DEFENSE: starter firepower, extra hearts and front shields. A front shield stops one hit, breaks in a shockwave that hurts enemies
+   and feeds OVERDRIVE, and is back after PLATE_T seconds. */
+const PLATE_T = 20;
 const SHIPS = [
-  { id: 'hornet', line: 'base', name: 'HORNET', hue: 0, sat: 1, lum: 1, col: '#9ab8ff', cost: 0, wave: 0, dmg: 1, fire: 1, lives: 0, hit: 1, mag: 1, shield: 1, perk: 'Balanced starter fighter' },
-  { id: 'stingray', line: 'atk', tier: 1, name: 'STINGRAY', hue: 115, sat: 1.25, lum: 1.05, col: '#ff6aa6', cost: 500, wave: 0, dmg: 1.12, fire: 1, lives: 0, hit: 1, mag: 1, shield: 1, perk: '+12 % damage' },
-  { id: 'viper', line: 'atk', tier: 2, name: 'VIPER', hue: 145, sat: 1.35, lum: 1.05, col: '#ff4d4d', cost: 1500, wave: 10, dmg: 1.22, fire: 1.1, lives: 0, hit: 1, mag: 1, shield: 1, perk: '+22 % damage · +10 % fire rate' },
-  { id: 'ravager', line: 'atk', tier: 3, name: 'RAVAGER', hue: 172, sat: 1.5, lum: 1.15, col: '#ff8a1a', cost: 4000, wave: 20, dmg: 1.35, fire: 1.18, lives: 0, hit: 1, mag: 1, shield: 1, perk: '+35 % damage · +18 % fire rate' },
-  { id: 'warden', line: 'def', tier: 1, name: 'WARDEN', hue: -62, sat: 1.15, lum: 1.05, col: '#19d9a0', cost: 500, wave: 0, dmg: 1, fire: 1, lives: 1, hit: 1, mag: 1, shield: 1, perk: '+1 starting heart' },
-  { id: 'aegis', line: 'def', tier: 2, name: 'AEGIS', hue: -38, sat: 1.25, lum: 1.12, col: '#3fe6ff', cost: 1500, wave: 10, dmg: 1, fire: 1, lives: 1, hit: 0.85, mag: 1.15, shield: 1.5, perk: '+1 heart · smaller core · SHIELD +50 %' },
-  { id: 'bastion', line: 'def', tier: 3, name: 'BASTION', hue: 62, sat: 1.3, lum: 1.12, col: '#b98aff', cost: 4000, wave: 20, dmg: 1, fire: 1, lives: 2, hit: 0.75, mag: 1.4, shield: 1.5, perk: '+2 hearts · tiny core · magnet +40 %' },
+  { id: 'hornet', line: 'base', tier: 0, name: 'HORNET', hue: 0, sat: 1, lum: 1, col: '#9ab8ff', cost: 0, wave: 0, dmg: 1, fire: 1, od: 1, lives: 0, plates: 0, perk: 'Balanced starter fighter. Nothing extra, nothing missing.' },
+  { id: 'stingray', line: 'atk', tier: 1, name: 'STINGRAY', hue: 115, sat: 1.25, lum: 1.05, col: '#ff6aa6', cost: 500, wave: 0, dmg: 1.25, fire: 1, od: 1.1, lives: 0, plates: 0, perk: 'Hits harder and charges OVERDRIVE faster. Nothing protects you: dodge.' },
+  { id: 'viper', line: 'atk', tier: 2, name: 'VIPER', hue: 145, sat: 1.35, lum: 1.05, col: '#ff4d4d', cost: 1500, wave: 10, dmg: 1.35, fire: 1.12, od: 1.2, lives: 0, plates: 0, perk: 'Fast twin cannons that melt elites. Nothing protects you: dodge.' },
+  { id: 'ravager', line: 'atk', tier: 3, name: 'RAVAGER', hue: 172, sat: 1.5, lum: 1.15, col: '#ff8a1a', cost: 4000, wave: 20, dmg: 1.5, fire: 1.2, od: 1.3, lives: 0, plates: 0, perk: 'The strongest guns in the hangar. Kill it before it shoots.' },
+  { id: 'warden', line: 'def', tier: 1, name: 'WARDEN', hue: -62, sat: 1.15, lum: 1.05, col: '#19d9a0', cost: 500, wave: 0, dmg: 1, fire: 1, od: 1, lives: 1, plates: 1, perk: 'The front shield takes one hit for you, then breaks in a shockwave that hurts enemies and feeds OVERDRIVE.' },
+  { id: 'aegis', line: 'def', tier: 2, name: 'AEGIS', hue: -38, sat: 1.25, lum: 1.12, col: '#3fe6ff', cost: 1500, wave: 10, dmg: 1.08, fire: 1, od: 1, lives: 2, plates: 2, perk: 'Two shields, left and right: show the intact side. Each one breaks in a shockwave that feeds OVERDRIVE.' },
+  { id: 'bastion', line: 'def', tier: 3, name: 'BASTION', hue: 62, sat: 1.3, lum: 1.12, col: '#b98aff', cost: 4000, wave: 20, dmg: 1.15, fire: 1, od: 1, lives: 3, plates: 3, perk: 'Three shields guard the front and both sides. Each one breaks in a shockwave that feeds OVERDRIVE.' },
 ];
 const SHIP = {}; SHIPS.forEach((sh) => { SHIP[sh.id] = sh; });
 function defaultProg() { return { v: 1, cr: 0, total: 0, res: { spread: 1, laser: 1, homing: 1, hull: 0, magnet: 0, od: 0, power: 0 }, job: null, ship: 'hornet', owned: ['hornet'], bestWave: 0, ads: { d: '', n: 0 } }; }
@@ -1184,7 +1217,7 @@ function collectPickup(p) {
 }
 function pwDur(k) {
   if (k === 'magnet') return POWERS.magnet.dur + G.magnetBonus;
-  return POWERS[k].dur * G.pwMul * (k === 'shield' ? G.shieldMul : 1);
+  return POWERS[k].dur * G.pwMul;
 }
 function pickName(kind) {
   if (kind.indexOf('w_') === 0) return WEAPONS[kind.slice(2)].name;
@@ -1297,9 +1330,40 @@ function damageEnemy(e, d) {
   }
   if (e.hp <= 0) kill(e);
 }
-function hurtShip() {
+/* ---------- Front shields (DEFENSE ships) ---------- */
+const PLATE_R = 33;
+const PLATES = { 1: { half: 0.8, at: [0] }, 2: { half: 0.68, at: [-0.66, 0.66] }, 3: { half: 0.57, at: [-1.12, 0, 1.12] } }; // angles from straight ahead; neighbours overlap, no blind spot
+function breakPlate(i) {
+  const s = G.ship, sh = SHIP[G.shipId], a = -Math.PI / 2 + PLATES[G.plates.length].at[i];
+  const x = s.x + Math.cos(a) * PLATE_R, y = s.y + Math.sin(a) * PLATE_R;
+  // HARD: each shield works once per run
+  G.plates[i] = G.M.oneHit ? Infinity : PLATE_T;
+  s.inv = Math.max(s.inv, 0.45); s.sq = 1;
+  SND.play('shield', 0.8, 1.25); vibrate(25); shake(5); hitStop(40);
+  emit(x, y, 22, sh.col, { speed: 240, life: 0.55, size: 11 }); ring(x, y, 46, sh.col, 0.35, 5);
+  floatTxt(s.x, s.y - 48, 'SHIELD BROKEN', sh.col, 14);
+  clearNear(s.x, s.y, 120); ring(s.x, s.y, 170, sh.col, 0.45, 7);
+  for (const e of G.enemies) if (!e.dead && Math.hypot(e.x - s.x, e.y - s.y) < 190 + e.rx) damageEnemy(e, 14 * hpScale()); // shockwave
+  addOD(18); updatePw();
+}
+function plateHit(ang, d, r) { // does a bullet at this angle and distance touch an intact shield?
+  const s = G.ship;
+  if (d > PLATE_R + r * 0.6 || d < PLATE_R - 14 || s.inv > 0 || G.odT > 0 || G.pw.shield > 0 || G.god || G.over) return false;
+  const P = PLATES[G.plates.length];
+  for (let i = 0; i < P.at.length; i++) if (G.plates[i] <= 0 && Math.abs(angDiff(-Math.PI / 2 + P.at[i], ang)) < P.half) { breakPlate(i); return true; }
+  return false;
+}
+function plateTick(dt) {
+  for (let i = 0; i < G.plates.length; i++) {
+    if (G.plates[i] <= 0 || G.plates[i] === Infinity) continue;
+    G.plates[i] -= dt;
+    if (G.plates[i] <= 0) { G.plates[i] = 0; const s = G.ship, c = SHIP[G.shipId].col; SND.play('power', 0.4, 1.5); ring(s.x, s.y, 50, c, 0.4, 4); floatTxt(s.x, s.y - 48, 'SHIELD BACK', c, 13); updatePw(); }
+  }
+}
+function hurtShip(ang) { // ang: where the hit comes from (bodies and beams), undefined for a bullet that got through
   const s = G.ship;
   if (s.inv > 0 || G.odT > 0 || G.over || G.god) return;
+  if (ang !== undefined && G.plates.length && G.pw.shield <= 0 && plateHit(ang, PLATE_R, 0)) { s.inv = Math.max(s.inv, 1); return; }
   if (G.pw.shield > 0) {
     G.pw.shield = 0; updatePw(); s.inv = 1.2;
     SND.play('shield', 0.8, 0.8); ring(s.x, s.y, 120, PAL.mint, 0.5, 7); shake(6); flash(0.2, PAL.mint);
@@ -1582,14 +1646,14 @@ function update(dt) {
   for (const e of G.enemies) {
     if (e.dead) continue;
     const dx = (s.x - e.x) / (e.rx * 0.72 + 5), dy = (s.y - e.y) / (e.ry * 0.72 + 5);
-    if (dx * dx + dy * dy < 1) { hurtShip(); if (!ETYPES[e.type].boss) damageEnemy(e, 6); }
+    if (dx * dx + dy * dy < 1) { hurtShip(Math.atan2(e.y - s.y, e.x - s.x)); if (!ETYPES[e.type].boss) damageEnemy(e, 6); }
   }
   G.enemies = G.enemies.filter((e) => !e.dead && (e.parent ? !e.parent.dead : e.y < WH + 90 && !(e.y < -160 && e.t > 4) && e.x > -200 && e.x < WW + 200));
   // beams
   for (const bm of G.beams) {
     bm.t += sdt;
     if (bm.t > bm.warn && bm.t < bm.warn + bm.dur) {
-      if (Math.abs(s.x - bm.x) < bm.w / 2) hurtShip();
+      if (Math.abs(s.x - bm.x) < bm.w / 2) hurtShip(-Math.PI / 2);
       if (Math.random() < 0.6) emit(bm.x + (Math.random() - 0.5) * bm.w, Math.random() * WH, 1, PAL.venom, { speed: 90, life: 0.3, size: 9 });
       if (!bm.boom) { bm.boom = true; shake(7); SND.play('boom', 0.5, 1.3); }
     }
@@ -1626,7 +1690,8 @@ function update(dt) {
     if (b.acc) { b.vx *= 1 + b.acc * sdt; b.vy *= 1 + b.acc * sdt; }
     b.x += b.vx * sdt; b.y += b.vy * sdt; b.life -= sdt;
     if (b.life <= 0 || b.y < -40 || b.y > WH + 40 || b.x < -40 || b.x > WW + 40) { b.on = false; continue; }
-    const dx = b.x - s.x, dy = b.y - s.y, d2 = dx * dx + dy * dy, hr = (b.r * 0.7 + 4) * G.hitMul;
+    const dx = b.x - s.x, dy = b.y - s.y, d2 = dx * dx + dy * dy, hr = b.r * 0.7 + 4;
+    if (G.plates.length && d2 < 1600 && plateHit(Math.atan2(dy, dx), Math.sqrt(d2), b.r)) { b.on = false; continue; }
     if (d2 < hr * hr && s.inv <= 0 && !G.god) { b.on = false; hurtShip(); continue; }
     if (!b.grazed && d2 < gr2 && G.odT <= 0) {
       b.grazed = true; G.graze++; addOD(2.6); addScore(15);
@@ -1658,6 +1723,7 @@ function update(dt) {
   }
   G.pickups = G.pickups.filter((p) => !p.got && p.y < WH + 30);
   // timers
+  plateTick(dt);
   chalTick(); if (G.chal && (G.chal.k === 'elite' || G.chal.k === 'fast') && G.chal.ok === null && G.chal.t0) renderChal();
   if (G.chain > 0) { G.chainT -= dt; if (G.chainT <= 0) { G.chain = 0; G.mult = 1; } }
   let pwChanged = false;
@@ -1911,27 +1977,32 @@ function drawPickup(p) {
   ctx.restore();
 }
 function heartPath(c, x, y, s) { c.beginPath(); c.moveTo(x, y + s * 0.8); c.bezierCurveTo(x - s * 1.3, y - s * 0.1, x - s * 0.6, y - s * 1.1, x, y - s * 0.35); c.bezierCurveTo(x + s * 0.6, y - s * 1.1, x + s * 1.3, y - s * 0.1, x, y + s * 0.8); c.closePath(); }
-function drawShip(s, scale = 1, alpha = 1, id) {
+function drawShip(s, scale = 1, alpha = 1, id, plates) {
   const sh = SHIP[id || (G ? G.shipId : PROG.ship)] || SHIP.hornet;
   const w = 62 * scale, bank = s.bank || 0, sq = s.sq || 0, t = performance.now() / 1000;
   const key = IMG['ship_' + sh.id] ? 'ship_' + sh.id : 'ship';
-  shipAccentBack(ctx, sh, s.x, s.y, w, t, alpha);
+  shipAccentBack(ctx, sh, s.x, s.y, w, t, alpha, plates);
   if (!drawSprite(key, s.x, s.y, w, bank * 0.12, alpha, (1 - Math.abs(bank) * 0.22) * (1 + sq * 0.15), 1 - sq * 0.12)) fallbackShape(s.x, s.y, 22 * scale, sh.col, false);
   shipAccentFront(ctx, sh, s.x, s.y, w, t, alpha);
 }
 /* Skin details drawn in code: ATTACK ships grow glowing blades and spikes, DEFENSE ships a plated hex aura. */
-function shipAccentBack(c, sh, x, y, w, t, alpha) {
-  if (sh.line !== 'def') return;
-  c.save(); c.globalAlpha = alpha * (0.55 + 0.15 * Math.sin(t * 3)); c.translate(x, y + w * 0.04);
-  c.strokeStyle = sh.col;
-  const R = w * (0.56 + sh.tier * 0.05), lw = Math.max(1.5, w * 0.035);
-  c.beginPath();
-  for (let k = 0; k < sh.tier + 1; k++) { // plate arcs around the hull
-    const a0 = -Math.PI / 2 + (k - sh.tier / 2) * 0.9 + Math.sin(t * 1.5) * 0.08;
-    c.moveTo(Math.cos(a0 - 0.32) * R, Math.sin(a0 - 0.32) * R); c.arc(0, 0, R, a0 - 0.32, a0 + 0.32);
+function shipAccentBack(c, sh, x, y, w, t, alpha, plates) { // front shields: solid when up, thin dotted outline filling up while they recharge
+  if (!sh.plates) return;
+  const P = PLATES[sh.plates], k = w / 62, R = PLATE_R * k;
+  c.save(); c.translate(x, y); c.lineCap = 'round';
+  for (let i = 0; i < P.at.length; i++) {
+    const left = plates ? plates[i] : 0, a0 = -Math.PI / 2 + P.at[i] - P.half + 0.07, a1 = -Math.PI / 2 + P.at[i] + P.half - 0.07;
+    c.strokeStyle = sh.col;
+    if (left <= 0) {
+      c.beginPath(); c.arc(0, 0, R, a0, a1);
+      c.globalAlpha = alpha * (0.28 + 0.08 * Math.sin(t * 4 + i)); c.lineWidth = 11 * k; c.stroke();
+      c.globalAlpha = alpha; c.lineWidth = 4.2 * k; c.stroke();
+      c.strokeStyle = '#fff'; c.globalAlpha = alpha * 0.85; c.lineWidth = 1.3 * k; c.stroke();
+    } else if (left !== Infinity) {
+      c.lineWidth = 1.6 * k; c.globalAlpha = alpha * 0.25; c.beginPath(); c.arc(0, 0, R, a0, a1); c.stroke();
+      c.globalAlpha = alpha * 0.8; c.beginPath(); c.arc(0, 0, R, a0, a0 + (a1 - a0) * (1 - left / PLATE_T)); c.stroke();
+    }
   }
-  const ga = c.globalAlpha; c.globalAlpha = ga * 0.3; c.lineWidth = lw * 3.2; c.stroke(); c.globalAlpha = ga; c.lineWidth = lw; c.stroke();
-  if (sh.tier >= 3) { c.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3 + t * 0.4; const px = Math.cos(a) * R * 1.12, py = Math.sin(a) * R * 1.12; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); c.globalAlpha = alpha * 0.25; c.stroke(); }
   c.restore();
 }
 function shipAccentFront(c, sh, x, y, w, t, alpha) {
@@ -1984,7 +2055,7 @@ function render(dt) {
     }
     // player bullets
     ctx.globalCompositeOperation = 'lighter';
-    const b0 = boltSprite(G.odT > 0 ? '#ffd24a' : PAL.gold, 5, 18), b1 = boltSprite(PAL.sky, 4, 16), b2 = boltSprite(PAL.venom, 6, 14), b3 = boltSprite(G.odT > 0 ? '#ffd24a' : PAL.gold, 9, 24);
+    const b0 = boltSprite(G.odT > 0 ? '#ffd24a' : G.boltCol, 5, 18), b1 = boltSprite(PAL.sky, 4, 16), b2 = boltSprite(PAL.venom, 6, 14), b3 = boltSprite(G.odT > 0 ? '#ffd24a' : G.boltCol, 9, 24);
     for (const b of PB) {
       if (!b.on) continue;
       const im = b.kind === 2 ? b2 : b.kind === 1 ? b1 : b.kind === 3 ? b3 : b0;
@@ -2003,7 +2074,7 @@ function render(dt) {
       const blink = s.inv > 0 && Math.floor(G.t * 14) % 2 === 0;
       if (G.pw.drones > 0) { for (let i = -1; i <= 1; i += 2) { const dx = s.x + i * 46, dy = s.y + 8 + Math.sin(G.t * 5 + i) * 4; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(tinted('soft', PAL.sky), dx - 16, dy - 16, 32, 32); ctx.globalCompositeOperation = 'source-over'; drawSprite('ship', dx, dy, 26, 0, 0.95); } }
       if (G.odT > 0) { ctx.globalCompositeOperation = 'lighter'; const r = 46 + Math.sin(G.t * 20) * 4; ctx.drawImage(tinted('soft', PAL.gold), s.x - r, s.y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; }
-      drawShip(s, 1, blink ? 0.35 : 1);
+      drawShip(s, 1, blink ? 0.35 : 1, undefined, G.plates);
       if (G.pw.shield > 0) {
         const a = G.pw.shield < 2 ? 0.4 + 0.4 * Math.abs(Math.sin(G.t * 10)) : 0.8;
         ctx.beginPath(); ctx.arc(s.x, s.y, 36, 0, TAU); ctx.strokeStyle = 'rgba(25,217,160,' + a.toFixed(2) + ')'; ctx.lineWidth = 3; ctx.stroke();
@@ -2138,8 +2209,12 @@ function updatePw(pop) {
   d.className = base ? 'base' : '';
   if (pop && !base) { void d.offsetWidth; d.classList.add('pop'); }
   let html = '';
+  if (G.plates.length) { // front shields: how many are up, and seconds before the next one is back
+    const up = G.plates.filter((p) => p <= 0).length;
+    html += '<div class="pdot plate' + (up ? '' : ' none') + '" style="color:' + SHIP[G.shipId].col + '"><div class="ring"></div>' + PW_ICON.shield + '<b>' + up + '</b><i></i></div>';
+  }
   for (const k in POWERS) if (G.pw[k] > 0) html += '<div class="pdot" data-k="' + k + '" style="color:' + POWERS[k].col + '"><div class="ring"></div>' + PW_ICON[k] + '</div>';
-  const key = Object.keys(POWERS).filter((k) => G.pw[k] > 0).join();
+  const key = Object.keys(POWERS).filter((k) => G.pw[k] > 0).join() + '|' + G.plates.filter((p) => p <= 0).length + '/' + G.plates.length;
   if (key !== dockKey || pop) { dockKey = key; $('pwDots').innerHTML = html; }
 }
 function updateCombo() {
@@ -2162,7 +2237,13 @@ function updateHud(dt) {
   // countdown rings
   const wd = $('wpnDot');
   if (G.wT > 0) { wd.style.setProperty('--p', (G.wT / G.wDur * 100).toFixed(1) + '%'); wd.classList.toggle('low', G.wT < 3); }
-  $('pwDots').querySelectorAll('.pdot').forEach((el) => { const k = el.dataset.k, v = G.pw[k], mx = pwDur(k); el.style.setProperty('--p', Math.max(0, Math.min(1, v / mx) * 100).toFixed(1) + '%'); el.classList.toggle('low', v < 2.5); });
+  const pl = $('pwDots').querySelector('.plate');
+  if (pl) {
+    const next = Math.min(...G.plates.filter((p) => p > 0), Infinity), run = next !== Infinity;
+    pl.style.setProperty('--p', (run ? (1 - next / PLATE_T) * 100 : G.plates.some((p) => p <= 0) ? 100 : 0).toFixed(1) + '%');
+    const tx = run ? Math.ceil(next) + 's' : ''; if (pl.lastChild.textContent !== tx) pl.lastChild.textContent = tx;
+  }
+  $('pwDots').querySelectorAll('.pdot[data-k]').forEach((el) => { const k = el.dataset.k, v = G.pw[k], mx = pwDur(k); el.style.setProperty('--p', Math.max(0, Math.min(1, v / mx) * 100).toFixed(1) + '%'); el.classList.toggle('low', v < 2.5); });
   if (G.cr !== hudCr) { hudCr = G.cr; $('crHud').innerHTML = crHtml(G.cr); if (OX >= 190) $('sCr').innerHTML = crHtml(G.cr); }
   if (OX >= 190) {
     $('sOdFill').style.transform = 'scaleY(' + od.toFixed(3) + ')';
@@ -2186,9 +2267,9 @@ function openHangar(tab) {
   clearInterval(hTick); hTick = setInterval(() => { if (state !== 'hangar') { clearInterval(hTick); return; } if (checkJob()) renderHangar(); else if (hTab === 'lab') labTick(); }, 1000);
 }
 function shipUnlocked(sh) { return PROG.owned.indexOf(sh.id) >= 0; }
-function shipStats(sh) { return { pow: Math.min(1, (sh.dmg * sh.fire - 0.8) / 0.85), arm: Math.min(1, (sh.lives * 0.5 + (1 - sh.hit) * 2 + (sh.shield - 1)) / 1.9 + 0.15), mag: Math.min(1, (sh.mag - 0.7) / 0.8) }; }
 function renderHangar(soft) {
   $('hBal').innerHTML = crHtml(PROG.cr);
+  $('hBody').className = hTab;
   document.querySelectorAll('#hTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === hTab));
   const labBtn = document.querySelector('#hTabs button[data-t="lab"]');
   labBtn.innerHTML = 'LAB' + (!PROG.job && canResearchSomething() ? '<i></i>' : '');
@@ -2201,33 +2282,45 @@ function nextBuy() { // progress toward the cheapest ship still to buy
   const k = Math.min(1, PROG.cr / n.cost), wave = n.wave > PROG.bestWave;
   return '<div id="nextBuy"><div><b>NEXT SHIP · ' + n.name + (wave ? ' (REACH WAVE ' + n.wave + ')' : '') + '</b><b>' + fmt(Math.min(PROG.cr, n.cost)) + ' / ' + fmt(n.cost) + '</b></div><span><i style="width:' + Math.round(k * 100) + '%"></i></span></div>';
 }
+const HANGAR_ORDER = ['hornet', 'stingray', 'viper', 'ravager', 'warden', 'aegis', 'bastion'];
+function viewShip(id) { SND.play('tick', 0.35, 1.3); hView = id; BAY.t0 = performance.now(); renderShips(); }
+function stepShip(d) { const n = HANGAR_ORDER.length; viewShip(HANGAR_ORDER[(HANGAR_ORDER.indexOf(hView) + d + n) % n]); }
 function renderShips() {
-  const sh = SHIP[hView], st = shipStats(sh), own = shipUnlocked(sh), eq = PROG.ship === sh.id;
-  const lockWave = sh.wave > PROG.bestWave;
+  const sh = SHIP[hView], own = shipUnlocked(sh), eq = PROG.ship === sh.id, lockWave = sh.wave > PROG.bestWave, short = sh.cost - PROG.cr;
   let act;
-  if (eq) act = '<button class="btn alt" id="shipAct" disabled>SELECTED</button>';
-  else if (own) act = '<button class="btn blue" id="shipAct" data-a="sel">SELECT ' + sh.name + '</button>';
-  else if (lockWave) act = '<button class="btn alt" id="shipAct" disabled>REACH WAVE ' + sh.wave + ' TO UNLOCK</button>';
-  else act = '<button class="btn" id="shipAct" data-a="buy"' + (PROG.cr < sh.cost ? ' disabled style="opacity:.5"' : '') + '>UNLOCK · <span class="cr" style="color:#1d1000;text-shadow:none">' + crHtml(sh.cost) + '</span></button>';
-  const line = sh.line === 'atk' ? 'ATTACK · TIER ' + ROMAN[sh.tier] : sh.line === 'def' ? 'DEFENSE · TIER ' + ROMAN[sh.tier] : 'STARTER';
-  const LOCK = '<svg viewBox="0 0 18 20"><path d="M5 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2" y="9" width="14" height="10" rx="2.5" fill="currentColor"/></svg>';
-  const card = (x) => {
-    const o = shipUnlocked(x), can = !o && x.wave <= PROG.bestWave && PROG.cr >= x.cost;
-    return '<button class="sCard' + (x.line === 'base' ? ' row' : '') + (can ? ' buy' : '') + (x.id === hView ? ' view' : '') + (o || can ? '' : ' locked') + '" data-s="' + x.id + '" style="color:' + x.col + '">' + (PROG.ship === x.id ? '<span class="eq"></span>' : '') +
-      '<canvas width="184" height="184" data-c="' + x.id + '"></canvas><span><b>' + x.name + '</b><small>' + (can ? 'BUY · ' + fmt(x.cost) : o ? (PROG.ship === x.id ? 'EQUIPPED' : 'OWNED') : LOCK + (x.wave > PROG.bestWave ? 'WAVE ' + x.wave : fmt(x.cost) + ' CR')) + '</small></span></button>';
+  if (eq) act = '<button class="btn" id="shipAct" disabled>READY FOR LAUNCH</button>';
+  else if (own) act = '<button class="btn blue" id="shipAct" data-a="sel">EQUIP ' + sh.name + '</button>';
+  else if (lockWave) act = '<button class="btn" id="shipAct" disabled>REACH WAVE ' + sh.wave + ' TO UNLOCK</button>';
+  else if (short > 0) act = '<button class="btn" id="shipAct" disabled>' + fmt(short) + ' CREDITS MISSING</button>';
+  else act = '<button class="btn" id="shipAct" data-a="buy">BUY FOR <span class="cr" style="color:#1d1000;text-shadow:none">' + crHtml(sh.cost) + '</span></button>';
+  const line = sh.line === 'atk' ? 'ATTACK · MARK ' + ROMAN[sh.tier] : sh.line === 'def' ? 'DEFENSE · MARK ' + ROMAN[sh.tier] : 'STARTER';
+  const LOCK = '<svg viewBox="0 0 18 20"><path d="M5 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="2" y="9" width="14" height="10" rx="2" fill="currentColor"/></svg>';
+  const card = (id) => {
+    const x = SHIP[id], o = shipUnlocked(x), can = !o && x.wave <= PROG.bestWave && PROG.cr >= x.cost;
+    return '<button class="sCard' + (x.line === 'base' ? ' base' : '') + (can ? ' buy' : o ? ' mine' : ' locked') + (id === hView ? ' view' : '') + '" data-s="' + id + '" style="color:' + x.col + '">' +
+      '<canvas width="184" height="168" data-c="' + id + '"></canvas><b>' + x.name + '</b><small>' + (can ? 'BUY ' + fmt(x.cost) : o ? (PROG.ship === id ? 'EQUIPPED' : 'OWNED') : LOCK + (x.wave > PROG.bestWave ? 'WAVE ' + x.wave : fmt(x.cost))) + '</small></button>';
   };
+  const pow = sh.dmg * sh.fire, seg = Math.round(pow / 1.8 * 10), hearts = MODES.classic.lives + sh.lives;
+  let segs = ''; for (let i = 0; i < 10; i++) segs += '<i class="' + (i < seg ? 'on' : '') + '"></i>';
+  const PLATE = '<svg viewBox="0 0 24 24" style="color:' + sh.col + '"><path d="M3 15A11 11 0 0 1 21 15" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>';
+  let hs = '', ps = ''; for (let i = 0; i < 6; i++) hs += i < hearts ? HEART : HEART.replace('<svg', '<svg class="x"'); for (let i = 0; i < 3; i++) ps += i < sh.plates ? PLATE : PLATE.replace('<svg', '<svg class="x"');
+  const row = (n, mid, v) => '<div class="sp">' + n + mid + '<b>' + v + '</b></div>';
   $('hBody').innerHTML =
-    '<div id="shipPrev"><canvas id="shipCv" width="224" height="224"></canvas><div id="shipInfo" style="color:' + sh.col + '">' +
-    '<div id="shipLine">' + line + '</div><div id="shipName">' + sh.name + '</div>' +
-    '<div class="bar" style="color:#ff6aa6">FIREPOWER<span><i style="width:' + Math.round(st.pow * 100) + '%"></i></span></div>' +
-    '<div class="bar" style="color:#19d9a0">ARMOR<span><i style="width:' + Math.round(st.arm * 100) + '%"></i></span></div>' +
-    '<div class="bar" style="color:#ffc21a">MAGNET<span><i style="width:' + Math.round(st.mag * 100) + '%"></i></span></div>' +
-    '<div id="shipPerk">' + sh.perk + '</div></div></div>' + act + nextBuy() +
-    '<div class="shipRow" style="grid-template-columns:1fr">' + card(SHIP.hornet) + '</div>' +
-    '<div class="lineLbl" style="color:#ff6aa6">ATTACK</div><div class="shipRow">' + SHIPS.filter((x) => x.line === 'atk').map(card).join('') + '</div>' +
-    '<div class="lineLbl" style="color:#19d9a0">DEFENSE</div><div class="shipRow">' + SHIPS.filter((x) => x.line === 'def').map(card).join('') + '</div>';
-  document.querySelectorAll('#hBody canvas[data-c]').forEach((c) => drawShipThumb(c, SHIP[c.dataset.c], 0));
-  document.querySelectorAll('#hBody .sCard').forEach((b) => b.addEventListener('click', () => { SND.play('tick', 0.35, 1.3); hView = b.dataset.s; renderShips(); }));
+    '<div id="bayBox"><canvas id="shipCv"></canvas><div id="bayTag" style="color:' + sh.col + '"><div id="shipLine">' + line + '</div><div id="shipName">' + sh.name + '</div></div>' +
+    '<div id="bayState" class="' + (eq ? 'eq' : '') + '">' + (eq ? 'EQUIPPED' : own ? 'OWNED' : lockWave ? 'WAVE ' + sh.wave : fmt(sh.cost) + ' CR') + '</div>' +
+    '<button class="bayNav p" aria-label="Previous ship"><svg viewBox="0 0 24 24"><path d="M16 3L7 12l9 9" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></button><button class="bayNav n" aria-label="Next ship"><svg viewBox="0 0 24 24"><path d="M8 3l9 9-9 9" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></button></div>' +
+    '<div id="hSide"><div id="spec">' + row('FIREPOWER', '<span class="seg">' + segs + '</span>', Math.round(pow * 100) + ' %') + row('HEARTS', '<span class="ics">' + hs + '</span>', hearts) +
+    row('FRONT SHIELDS', '<span class="ics">' + ps + '</span>', sh.plates ? 'BACK IN ' + PLATE_T + ' s' : 'NONE') + row('OVERDRIVE', '<span></span>', sh.od > 1 ? 'CHARGES +' + Math.round((sh.od - 1) * 100) + ' %' : 'STANDARD') +
+    '<div id="shipPerk">' + sh.perk + '</div></div>' + act +
+    '<div id="rack">' + card('hornet') + '<div class="lineLbl" style="color:#ff6aa6">ATTACK<small>more firepower, no shield</small></div>' + ['stingray', 'viper', 'ravager'].map(card).join('') +
+    '<div class="lineLbl" style="color:#19d9a0">DEFENSE<small>more hearts, front shields</small></div>' + ['warden', 'aegis', 'bastion'].map(card).join('') + '</div>' + nextBuy() + '</div>';
+  document.querySelectorAll('#hBody canvas[data-c]').forEach((c) => drawShipThumb(c, SHIP[c.dataset.c]));
+  document.querySelectorAll('#hBody .sCard').forEach((b) => b.addEventListener('click', () => viewShip(b.dataset.s)));
+  document.querySelector('.bayNav.p').addEventListener('click', () => stepShip(-1)); document.querySelector('.bayNav.n').addEventListener('click', () => stepShip(1));
+  const box = $('bayBox'); let x0 = null;
+  box.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  box.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) stepShip(e.clientX < x0 ? 1 : -1); x0 = null; });
+  drawBay(performance.now() / 1000);
   const a = $('shipAct');
   if (a && a.dataset.a) a.addEventListener('click', () => {
     if (a.dataset.a === 'buy') {
@@ -2237,11 +2330,113 @@ function renderShips() {
     saveProg(); renderHangar();
   });
 }
-function drawShipThumb(c, sh, t) {
+function drawShipThumb(c, sh) {
   const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
-  const m = c.width / 2;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(tinted('soft', sh.col), m - c.width * 0.42, m - c.width * 0.42, c.width * 0.84, c.width * 0.84); g.restore();
-  ctxSwap(g, () => drawShip({ x: m, y: m + Math.sin(t * 2) * 3, bank: Math.sin(t * 0.9) * 0.4, sq: 0 }, c.width / (c.id === 'shipCv' ? 100 : 94), 1, sh.id));
+  ctxSwap(g, () => drawShip({ x: c.width / 2, y: c.height * 0.56, bank: 0, sq: 0 }, 1.95, 1, sh.id));
+}
+/* The bay: a landing pad open on an endless city at dusk. Everything is drawn in code; the still parts are cached. */
+const BAY = { key: '', still: null, cars: [], t0: 0 };
+function bayStill(w, h) {
+  const c = mkCanvas(w, h), g = c.getContext('2d'), rnd = mulberry(4207);
+  const box = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); };
+  const poly = (pts, col) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0] * w, p[1] * h) : g.moveTo(p[0] * w, p[1] * h))); g.closePath(); g.fillStyle = col; g.fill(); };
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.72);
+  [[0, '#1b2346'], [0.45, '#5a3f6e'], [0.75, '#c7694f'], [1, '#ffc27a']].forEach(([k, col]) => sky.addColorStop(k, col));
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const sun = g.createRadialGradient(w * 0.66, h * 0.6, 0, w * 0.66, h * 0.6, h * 0.5); sun.addColorStop(0, 'rgba(255,232,180,.75)'); sun.addColorStop(1, 'rgba(255,190,120,0)');
+  g.fillStyle = sun; g.fillRect(0, 0, w, h);
+  // three depths of towers, hazier with distance
+  [['#9c6470', 0.4, 0.24, 0.030], ['#5b4264', 0.34, 0.3, 0.046], ['#251f3d', 0.3, 0.34, 0.07]].forEach(([col, top, varr, tw], li) => {
+    for (let x = -0.02; x < 1.02;) {
+      const bw = tw * (0.6 + rnd() * 0.9), y = top + li * 0.06 + rnd() * varr, X = x * w, Y = y * h, B = bw * w;
+      g.fillStyle = col;
+      const kind = rnd();
+      if (kind < 0.35) { g.beginPath(); g.moveTo(X, h); g.lineTo(X + B * 0.14, Y); g.lineTo(X + B * 0.86, Y); g.lineTo(X + B, h); g.fill(); }
+      else if (kind < 0.6) { g.fillRect(X, Y + h * 0.05, B, h); g.fillRect(X + B * 0.22, Y, B * 0.56, h); }
+      else g.fillRect(X, Y, B, h);
+      if (rnd() < 0.4) g.fillRect(X + B * 0.47, Y - h * (0.04 + rnd() * 0.07), Math.max(1, w * 0.0025), h * 0.12);
+      if (li) { // lit windows
+        const s = Math.max(1, h * 0.006);
+        for (let yy = Y + s * 4; yy < h * 0.8; yy += s * 3.2) for (let xx = X + B * 0.2; xx < X + B * 0.8; xx += s * 2.6) if (rnd() < (li === 2 ? 0.3 : 0.2)) { g.fillStyle = rnd() < 0.75 ? 'rgba(255,214,150,' + (0.35 + rnd() * 0.55).toFixed(2) + ')' : 'rgba(150,205,255,.6)'; g.fillRect(xx, yy, s, s); }
+      }
+      x += bw * (0.8 + rnd() * 0.5);
+    }
+    const hz = g.createLinearGradient(0, h * 0.4, 0, h * 0.8); hz.addColorStop(0, 'rgba(255,170,110,0)'); hz.addColorStop(1, 'rgba(255,170,110,' + [0.42, 0.26, 0.1][li] + ')'); g.fillStyle = hz; g.fillRect(0, 0, w, h);
+  });
+  return c;
+}
+function bayFrame(w, h) { // walls, ceiling and floor around the opening
+  const c = mkCanvas(w, h), g = c.getContext('2d');
+  const poly = (pts, col) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0] * w, p[1] * h) : g.moveTo(p[0] * w, p[1] * h))); g.closePath(); g.fillStyle = col; g.fill(); };
+  const L = 0.13, R = 0.87, T = 0.13, F = 0.72;
+  const wl = g.createLinearGradient(0, 0, w * L, 0); wl.addColorStop(0, '#0c111d'); wl.addColorStop(1, '#2a3550');
+  const wr = g.createLinearGradient(w, 0, w * R, 0); wr.addColorStop(0, '#0c111d'); wr.addColorStop(1, '#3a3a52');
+  poly([[0, -0.1], [L, T], [L, F], [0, 1]], wl); poly([[1, -0.1], [R, T], [R, F], [1, 1]], wr);
+  const ce = g.createLinearGradient(0, 0, 0, h * T); ce.addColorStop(0, '#080c16'); ce.addColorStop(1, '#1d2740');
+  poly([[0, -0.1], [1, -0.1], [R, T], [L, T]], ce);
+  const fl = g.createLinearGradient(0, h * F, 0, h); fl.addColorStop(0, '#5a4650'); fl.addColorStop(0.25, '#2b2f42'); fl.addColorStop(1, '#0e1320');
+  poly([[L, F], [R, F], [1, 1], [0, 1]], fl);
+  g.lineWidth = Math.max(1, h * 0.005);
+  // panel seams and light strips on the walls
+  for (const s of [0, 1]) {
+    const X = (v) => (s ? 1 - v : v);
+    for (const k of [0.3, 0.58, 0.82]) { g.strokeStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.moveTo(X(L * k) * w, (-0.1 + (T + 0.1) * k) * h); g.lineTo(X(L * k) * w, (1 - (1 - F) * k) * h); g.stroke(); }
+    g.strokeStyle = 'rgba(255,205,140,.9)'; g.lineWidth = Math.max(1.5, h * 0.011); g.beginPath(); g.moveTo(X(0.01) * w, 0.3 * h); g.lineTo(X(L * 0.92) * w, 0.335 * h); g.stroke();
+    g.strokeStyle = 'rgba(143,170,215,.5)'; g.lineWidth = Math.max(1, h * 0.005); g.beginPath(); g.moveTo(X(0) * w, 0.74 * h); g.lineTo(X(L) * w, 0.585 * h); g.stroke();
+  }
+  // ceiling lamps
+  g.fillStyle = 'rgba(225,238,255,.92)'; for (const x of [0.3, 0.5, 0.7]) g.fillRect((x - 0.055) * w, 0.072 * h, 0.11 * w, h * 0.014);
+  // floor lines to the vanishing point, then the edge markings
+  g.strokeStyle = 'rgba(150,175,220,.2)'; g.lineWidth = Math.max(1, h * 0.004);
+  for (let i = 0; i <= 10; i++) { const a = i / 10; g.beginPath(); g.moveTo((L + (R - L) * a) * w, F * h); g.lineTo((-0.35 + 1.7 * a) * w, h); g.stroke(); }
+  for (const y of [0.755, 0.81, 0.885]) { g.beginPath(); g.moveTo(0, y * h); g.lineTo(w, y * h); g.stroke(); }
+  for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#15181f' : '#ffb63a'; const x = L + (R - L) * i / 26, d = (R - L) / 26; poly([[x, F], [x + d, F], [x + d - 0.006, F + 0.02], [x - 0.006, F + 0.02]], g.fillStyle); }
+  g.strokeStyle = 'rgba(190,210,245,.55)'; g.lineWidth = Math.max(1.5, h * 0.008); g.strokeRect(L * w, T * h, (R - L) * w, (F - T) * h);
+  return c;
+}
+function drawBay(t) {
+  const c = $('shipCv'); if (!c || !c.clientWidth) return;
+  const d = Math.min(2, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d), key = w + 'x' + h;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  if (BAY.key !== key) {
+    BAY.key = key; BAY.still = bayStill(w, h); BAY.frame = bayFrame(w, h); BAY.cars = [];
+    const rnd = mulberry(99);
+    for (let i = 0; i < 54; i++) { const l = i % 6; BAY.cars.push({ y: [0.25, 0.31, 0.38, 0.455, 0.53, 0.6][l], x: rnd(), v: (l % 2 ? -1 : 1) * (0.018 + l * 0.009) * (0.85 + rnd() * 0.3), s: 0.5 + l * 0.18, c: rnd() < 0.5 }); }
+  }
+  const g = c.getContext('2d'), sh = SHIP[hView], cx = w / 2, py = h * 0.86, k = Math.min(h / 222, w / 300), on = Math.min(1, (performance.now() - BAY.t0) / 320), ez = easeOut(on);
+  g.globalAlpha = 1; g.drawImage(BAY.still, 0, 0);
+  for (const a of BAY.cars) { // air traffic
+    const x = (((a.x + a.v * (REDUCED ? 0 : t)) % 1) + 1) % 1 * w, s = a.s * h * 0.0085;
+    g.fillStyle = 'rgba(20,16,36,.85)'; g.fillRect(x - s * 2, a.y * h - s * 0.5, s * 4, s);
+    g.fillStyle = a.v > 0 ? '#fff2cf' : '#ff6a4a'; g.fillRect(x + s * 1.4, a.y * h - s * 0.45, s * 0.9, s * 0.9);
+    g.fillStyle = a.v > 0 ? 'rgba(255,240,200,.25)' : 'rgba(255,110,80,.25)'; g.fillRect(x - (a.v > 0 ? s * 9 : -s * 2), a.y * h - s * 0.2, s * 7, s * 0.4);
+  }
+  g.drawImage(BAY.frame, 0, 0);
+  // landing pad with the ship's colour
+  const el = (rx, y, col, lw) => { g.beginPath(); g.ellipse(cx, y, rx, rx * 0.17, 0, 0, TAU); if (lw) { g.strokeStyle = col; g.lineWidth = lw; g.stroke(); } else { g.fillStyle = col; g.fill(); } };
+  el(106 * k, py + 7 * k, '#05080f'); el(106 * k, py, '#222c42'); el(92 * k, py, '#111827'); el(92 * k, py, sh.col, 2.4 * k); el(58 * k, py, 'rgba(143,163,196,.35)', 1 * k);
+  const cone = g.createLinearGradient(0, h * 0.08, 0, py); cone.addColorStop(0, 'rgba(225,238,255,.30)'); cone.addColorStop(1, 'rgba(225,238,255,.03)');
+  g.fillStyle = cone; g.beginPath(); g.moveTo(cx - 22 * k, h * 0.085); g.lineTo(cx + 22 * k, h * 0.085); g.lineTo(cx + 92 * k, py); g.lineTo(cx - 92 * k, py); g.fill();
+  const y = h * 0.53 + Math.sin(t * 1.6) * 3 * k - (1 - ez) * 26 * k, S = 1.75 * k;
+  g.save(); g.globalAlpha = 0.5; el(44 * k, py, '#000'); g.restore();
+  // demo: ATTACK fires, DEFENSE loses then recovers its shields
+  let plates;
+  if (sh.line === 'atk' && !REDUCED) {
+    const im = boltSprite(sh.col, 9, 24), per = 0.5 / (sh.dmg * sh.fire), rows = 4;
+    g.save(); g.beginPath(); g.rect(0, h * 0.1, w, y - h * 0.1); g.clip(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < rows; i++) { const u = (t / per + i) % rows / rows; g.globalAlpha = (1 - u) * 0.95; const yy = y - 26 * S - u * h * 0.42; for (const side of sh.tier >= 3 ? [-1, 0, 1] : [-1, 1]) g.drawImage(im, cx + side * (sh.tier >= 2 ? 13 : 8) * S - im.width * k * 0.5, yy - im.height * k * 0.5, im.width * k, im.height * k); }
+    g.restore();
+  } else if (sh.plates) {
+    const u = REDUCED ? 0 : t % 7, n = Math.floor(t / 7) % sh.plates; plates = new Array(sh.plates).fill(0);
+    if (u > 3) plates[n] = PLATE_T * (1 - Math.min(1, (u - 3) / 3.4));
+    const A = -Math.PI / 2 + PLATES[sh.plates].at[n], hit = 3 - u;
+    if (hit > 0 && hit < 0.9) { const rr = PLATE_R * S + hit * 95 * k, im = bulletSprite(PAL.venom, 6); g.drawImage(im, cx + Math.cos(A) * rr - im.width * k * 0.6, y + Math.sin(A) * rr - im.height * k * 0.6, im.width * k * 1.2, im.height * k * 1.2); }
+    if (hit <= 0 && hit > -0.5) { g.beginPath(); g.arc(cx, y, (PLATE_R - hit * 110) * S, 0, TAU); g.strokeStyle = sh.col; g.globalAlpha = 1 + hit * 2; g.lineWidth = 3 * k; g.stroke(); g.globalAlpha = 1; }
+  }
+  ctxSwap(g, () => {
+    const fl = tinted('soft', sh.col), z = (26 + Math.sin(t * 22) * 4) * S; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.9; ctx.drawImage(fl, cx - z / 2, y + 24 * S - z / 2, z, z); ctx.restore();
+    drawShip({ x: cx, y, bank: REDUCED ? 0 : Math.sin(t * 0.8) * 0.22, sq: 0 }, S, ez, sh.id, plates);
+  });
 }
 function ctxSwap(g, fn) { const keep = ctx; ctx = g; try { fn(); } finally { ctx = keep; } }
 function renderLab() {
@@ -2296,8 +2491,7 @@ function labAd() {
 }
 function hangarAnim(dt) { // animated preview of the ship being looked at
   if (state !== 'hangar' || hTab !== 'ships') return;
-  const c = $('shipCv'); if (!c) return;
-  drawShipThumb(c, SHIP[hView], performance.now() / 1000);
+  drawBay(performance.now() / 1000);
 }
 
 /* ================= STATES ================= */
@@ -2513,7 +2707,7 @@ function frame(now) {
     }
     updateHud(dt);
   } else if (state === 'title' || state === 'loading') { updateFx(dt); render(dt); }
-  else if (state === 'hangar') { updateFx(dt); render(dt); hangarAnim(dt); }
+  else if (state === 'hangar') hangarAnim(dt); // opaque screen: the game behind is not drawn
   else { render(0); }
   requestAnimationFrame(frame);
 }
