@@ -515,6 +515,20 @@ export const posts = [
       metaDescription: "A guide to CASH DASH, the free police chase game: first heists, losing the cops, best crew and cars to buy, and how to survive at five stars.",
     },
   },
+  {
+    slug: 'free-game-assets-and-sounds',
+    category: 'learn',
+    games: ['cash-dash', 'slalom-cup', 'croaknight'],
+    title: "Where to Find Free Art and Sounds for Your Game",
+    date: '2026-12-18',
+    author: 'Ragequit Arcade',
+    excerpt: "Eight sources of free art, 3D models and sounds, what their licenses really allow, and a simple method to use them without nasty surprises.",
+    image: '/blog/free-game-assets-and-sounds.jpg',
+    seo: {
+      title: "Free Game Assets and Sounds: 8 Safe Sources | Ragequit Arcade",
+      metaDescription: "Kenney, Quaternius, Poly Haven, Freesound and more: where to find free game assets, even for commercial games, and how to check a license in two minutes.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.
