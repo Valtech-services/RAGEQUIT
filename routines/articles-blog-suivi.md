@@ -4,7 +4,7 @@ Règles : `routines/articles-blog.md`. Statuts : `à valider`, `publié (PR #n)`
 
 | Date | Slug | Rubrique | Typologie | Statut | Remarques de Laurent |
 |---|---|---|---|---|---|
-| 2026-12-18 | `free-game-assets-and-sounds` | learn | tutoriel avec tableau | à valider | |
+| 2026-12-18 | `free-game-assets-and-sounds` | learn | tutoriel avec tableau | publié (PR #256) | « article OK » le 2026-12-18 |
 
 ## Sujets à venir (dans l'ordre, la routine peut réordonner et compléter)
 
