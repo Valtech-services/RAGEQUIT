@@ -43,8 +43,8 @@ button { font-family: var(--font); }
 #subRow { margin-top: 1px; display: flex; gap: 8px; justify-content: center; align-items: center; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: #c9d7ff; text-shadow: 0 0 8px rgba(47,107,255,.8); }
 #combo { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 900; color: var(--venom);
   background: rgba(255,46,126,.12); box-shadow: inset 0 0 0 1.5px rgba(255,46,126,.6), 0 0 12px rgba(255,46,126,.35); font-variant-numeric: tabular-nums;
-  opacity: 0; transform: scale(.6); transition: opacity .2s ease, transform .2s cubic-bezier(.3,1.6,.5,1); }
-#combo.on { opacity: 1; transform: scale(1); }
+  display: none; }
+#combo.on { display: inline-flex; animation: dotPop .25s cubic-bezier(.3,1.7,.5,1); transform: scale(1); }
 #combo.big { color: #fff; background: rgba(255,46,126,.5); }
 @keyframes odGlow { from { filter: brightness(1); } to { filter: brightness(1.6); } }
 #chal { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 2px 9px; border-radius: 99px; font-size: 10px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
@@ -273,7 +273,7 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 .sCard b { display: block; font-size: 10px; font-weight: 900; letter-spacing: .6px; color: #fff; }
 .sCard small { display: block; font-size: 9px; font-weight: 800; color: var(--steel); margin-top: 1px; white-space: nowrap; }
 .sCard small svg { width: 8px; height: 9px; margin-right: 3px; vertical-align: -1px; }
-.sCard.base { grid-row: span 4; grid-column: 1; display: flex; flex-direction: column; justify-content: center; }
+.sCard.base { grid-row: span 4; grid-column: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .sCard.view { box-shadow: inset 0 0 0 2px currentColor; }
 .sCard.locked canvas { filter: saturate(.5) brightness(.55); }
 .sCard.buy small { color: #1d1000; background: var(--gold); margin: 2px 8px 0; border-radius: 2px; font-weight: 900; }
@@ -284,6 +284,12 @@ h2 { margin: 0 0 4px; font-size: 34px; font-weight: 900; font-style: italic; let
 #nextBuy i { display: block; height: 100%; background: var(--gold); }
 #hSide { display: flex; flex-direction: column; gap: 8px; }
 #hBody { gap: 8px; }
+/* iPhone with the Safari bar shown: the whole hangar fits without scrolling */
+@media (max-height: 760px) and (max-width: 899px) {
+  #hangar { padding-top: calc(8px + var(--safe-top)); padding-bottom: calc(8px + var(--safe-bottom)); }
+  #bayBox { height: 112px; } #hBody, #hSide { gap: 6px; } #hBack { padding: 10px; }
+  .sp { height: 23px; } #shipPerk { min-height: 38px; padding: 4px 11px; } #shipAct { padding: 8px; } #rack { gap: 4px 6px; }
+}
 @media (min-width: 900px) and (min-height: 560px) {
   #hangar .panel { width: min(100%, 1040px); }
   #hBody.ships { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: stretch; }
@@ -1088,7 +1094,7 @@ function startWave() {
   const inS = ((G.wave - 1) % 5) + 1;
   pickChallenge(inS);
   banner(inS === 5 ? 'BOSS WAVE' : 'WAVE ' + G.wave, '★ ' + G.chal.label, inS === 5 ? PAL.venom : PAL.gold);
-  if (G.wave === 1) { dropPickup(WW * 0.5, WH * 0.12, true); G.pickups[G.pickups.length - 1].vy = 130; } // first weapon right away
+  if (G.wave === 1) { dropPickup(WW * 0.5, -70, true); G.pickups[G.pickups.length - 1].vy = 130; } // first weapon right away
   else if (inS !== 5 && G.rng() < 0.55) dropPickup(WW * (0.25 + G.rng() * 0.5), -20, true);
 }
 
