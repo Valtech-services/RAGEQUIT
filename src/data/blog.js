@@ -529,6 +529,20 @@ export const posts = [
       metaDescription: "Kenney, Quaternius, Poly Haven, Freesound and more: where to find free game assets, even for commercial games, and how to check a license in two minutes.",
     },
   },
+  {
+    slug: 'hivebreak-tips',
+    game: 'hivebreak',
+    category: 'guides',
+    title: "HIVEBREAK Tips: Graze More, Time Your OVERDRIVE and Beat the Bosses",
+    date: '2026-12-19',
+    author: 'Ragequit Arcade',
+    excerpt: "Learn how to graze bullets safely, when to launch OVERDRIVE, how to handle the three hive bosses, and which ship and research to buy first with your Galactic Credits.",
+    image: '/blog/hivebreak-tips.jpg',
+    seo: {
+      title: "HIVEBREAK Tips: OVERDRIVE, Bosses and Best Ships | Ragequit Arcade",
+      metaDescription: "A guide to HIVEBREAK, the free space shooter: safe grazing, OVERDRIVE timing, boss patterns, first research to buy and ATTACK or DEFENSE ships.",
+    },
+  },
 ]
 
 // Trouve un article par son slug.

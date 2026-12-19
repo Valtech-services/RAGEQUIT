@@ -12,5 +12,6 @@ import g11 from './games-11.js'
 import g12 from './games-12.js'
 import g13 from './games-13.js'
 import g14 from './games-14.js'
+import g15 from './games-15.js'
 
-export default { ...g1, ...g2, ...g3, ...g4, ...g5, ...g6, ...g7, ...g8, ...g9, ...g10, ...g11, ...g12, ...g13, ...g14 }
+export default { ...g1, ...g2, ...g3, ...g4, ...g5, ...g6, ...g7, ...g8, ...g9, ...g10, ...g11, ...g12, ...g13, ...g14, ...g15 }
